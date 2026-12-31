@@ -1,0 +1,74 @@
+name: Build & Deploy Underwater Acoustics Book
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install Python scientific and validation dependencies
+        run: |
+          sudo apt-get update && sudo apt-get install -y jq
+          pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Validate LEDGER.md JSONL audit log
+        run: |
+          jq -e . LEDGER.md > /dev/null
+          python3 scripts/append_ledger.py --validate-only
+
+      - name: Validate bibliography merge and book quality gates
+        run: |
+          python3 scripts/merge_bib.py --check
+          python3 scripts/validate_book.py --stage all
+
+      - name: Run offline physics and invariant unit tests
+        run: pytest -v
+
+      - name: Set up Quarto
+        uses: quarto-dev/quarto-actions/setup@v2
+        with:
+          tinytex: true
+
+      - name: Install required LaTeX packages
+        run: |
+          tlmgr install koma-script booktabs xurl float caption mdframed framed needspace multirow enumitem microtype longtable || true
+
+      - name: Render HTML and LuaLaTeX PDF book
+        run: quarto render
+
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _book
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

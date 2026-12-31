@@ -328,7 +328,6 @@ def run_detector_roc_benchmark(
     f_ref, t_ref, _ = compute_normalized_spectrogram_db(np.zeros(n_samples), fs_hz=fs_hz)
     dt_s = float(t_ref[1] - t_ref[0])
     kernel = build_upcall_kernel(f_ref, dt_s)
-    band_mask = (f_ref >= 65.0) & (f_ref <= 225.0)
 
     y_true = np.concatenate((np.ones(n_pos, dtype=int), np.zeros(n_neg, dtype=int)))
     scores_mf = np.empty(n_pos + n_neg, dtype=float)

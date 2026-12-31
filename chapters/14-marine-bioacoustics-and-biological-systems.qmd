@@ -235,7 +235,7 @@ Key institutional and commercial PAM platforms—summarized in @tbl-ch14-pam-har
 
 **NASA GCMD Keywords:** [Passive Acoustic Recorder](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/e455f0cf-b95e-4b05-9aab-fb0a2bfae36f) · [HYDROPHONES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/8adf0af6-f62f-4559-a17b-d9d7cb1bba14) · [ACOUSTIC TAGS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/ed6cf3ed-3323-4946-9dd7-897581cc0a38) · [SEAGLIDER](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/platforms/51edfe40-a819-400d-9067-5d114b27b825) · [Wave Glider](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/platforms/ef8c4927-8814-482c-947d-002a2b3342a7) · [MOORINGS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/platforms/fbcd0c2b-f8ac-4199-9a37-5e7a39150730)
 
-## Signal Processing, Automated Detection, Open-Source Software, and Kaggle Benchmarks
+## Signal Processing, Detection, Software, and Kaggle ML
 
 ### Spectrogram Correlation, Teager--Kaiser Energy, PCEN, and Deep Learning
 
@@ -307,7 +307,7 @@ Practicing bioacousticians rarely write spectrogram viewers or neural-network da
 The two concise, **Application Programming Interface (API)**-accurate ecosystem snippets below illustrate modern PyTorch (`opensoundscape`) and TensorFlow (`ketos`) inference workflows on continuous underwater **Waveform Audio File Format (WAV)** recordings.
 
 ```python
-# Non-executed ecosystem example: requires `pip install opensoundscape`
+# Non-executed ecosystem example: requires pip install opensoundscape
 from opensoundscape import CNN, Audio, Spectrogram
 
 # Inspect a 2 kHz right whale clip and build an STFT spectrogram
@@ -332,7 +332,7 @@ scores_df = model.predict(
 ```
 
 ```python
-# Non-executed ecosystem example: requires `pip install ketos`
+# Non-executed ecosystem example: requires pip install ketos
 from ketos.audio.audio_loader import AudioFrameLoader
 from ketos.data_handling.parsing import load_audio_representation
 from ketos.neural_networks.dev_utils.detection import (

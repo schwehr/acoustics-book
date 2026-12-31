@@ -135,7 +135,7 @@ Linking scientific text to controlled Earth-science vocabularies makes oceanogra
 
 To guarantee 100\% exact membership of every GCMD link in this book, `scripts/fetch_gcmd_kms.py` downloads all **11** concept schemes as authoritative **Comma-Separated Values (CSV)** exports from the [NASA CMR KMS API](https://cmr.earthdata.nasa.gov/kms/) (endpoint path `/concepts/concept_scheme/<scheme>?format=csv` via HTTP `GET`; note that HTTP `HEAD` requests to that endpoint return `404`), preserves each raw CSV in `data/gcmd/`, compiles the unified lookup table `data/gcmd/index.json` (**14,130** concepts total across Keyword Version **25.5**, upstream revision `2026-12-22T14:40:38.794Z`, local snapshot fetched `2026-12-31T09:17:53Z`), and writes an automated taxonomic and formatting coverage audit to `data/gcmd/audit_report.json` (@tbl-appD-kms-snapshot).
 
-| KMS Scheme (`scheme`) | Snapshot Concept Count | CSV File (`data/gcmd/`) | Role in Book Metadata |
+| KMS Scheme (`scheme`) | Count | CSV File (`data/gcmd/`) | Role in Book Metadata |
 |:---|---:|:---|:---|
 | `sciencekeywords` | 3,792 | `sciencekeywords.csv` | Core physical, biological, geophysical and data-science topics |
 | `platforms` | 1,333 | `platforms.csv` | Research vessels, AUVs, gliders, moorings, cabled observatories |
@@ -196,47 +196,47 @@ print(f"Verified: {entry['label']} :: {entry['full_path']}")
 
 ## NASA GCMD KMS v25.5 Master Concept Index {#sec-app-d-gcmd-index}
 
-This master index compiles every verified **NASA GCMD KMS v25.5** concept cited across `index.qmd` (Preface), Chapters 00--19, and Appendices A--D (**295** unique concepts across **8** active KMS schemes, accounting for **1,334** section-level keyword tags excluding the Master Index listing rows below to avoid double-counting) [@appD_nasa_gcmd_kms]. Every entry resolves to its canonical NASA GKV deep link (`https://gkv-keyword.earthdatacloud.nasa.gov/scheme/<scheme>/<uuid>`), displays its official KMS preferred label and parent hierarchy (explicitly disambiguating homonymous concepts such as `CALIBRATION`, `EARTHQUAKES`, `FISHERIES`, and `PLATE TECTONICS`), and maps every book chapter and appendix where that concept appears. *(Note: Glossary keyword cross-references in Appendix E will be synchronized in the final release pass.)*
+This master index compiles every verified **NASA GCMD KMS v25.5** concept cited across `index.qmd` (Preface), Chapters 00--19, and Appendices A--E (**297** unique concepts across **8** active KMS schemes, accounting for **2,023** total concept references excluding the Master Index listing rows below to avoid double-counting) [@appD_nasa_gcmd_kms]. Every entry resolves to its canonical NASA GKV deep link (`https://gkv-keyword.earthdatacloud.nasa.gov/scheme/<scheme>/<uuid>`), displays its official KMS preferred label and parent hierarchy (explicitly disambiguating homonymous concepts such as `CALIBRATION`, `EARTHQUAKES`, `FISHERIES`, and `PLATE TECTONICS`), and maps every book chapter and appendix where that concept appears.
 
-| KMS Scheme | KMS v25.5 Total Concepts | Unique Concepts Cited | Section-Level Occurrences |
+| KMS Scheme | KMS v25.5 Total Concepts | Unique Concepts Cited | Total Occurrences |
 |:---|---:|---:|---:|
-| `sciencekeywords` | 3,792 | 162 | 816 |
-| `instruments` | 2,118 | 46 | 262 |
-| `platforms` | 1,333 | 21 | 95 |
-| `providers` | 3,728 | 42 | 110 |
-| `DataFormat` | 172 | 14 | 40 |
-| `projects` | 2,124 | 5 | 5 |
+| `sciencekeywords` | 3,792 | 162 | 1,262 |
+| `instruments` | 2,118 | 46 | 410 |
+| `platforms` | 1,333 | 21 | 130 |
+| `providers` | 3,728 | 42 | 143 |
+| `DataFormat` | 172 | 16 | 65 |
+| `projects` | 2,124 | 5 | 7 |
 | `rucontenttype` | 119 | 4 | 5 |
 | `locations` | 658 | 1 | 1 |
-| **Total (8 active schemes)** | **14,044** | **295** | **1,334** |
+| **Total (8 active schemes)** | **14,044** | **297** | **2,023** |
 
-: Summary of verified NASA GCMD KMS v25.5 concepts cited across `index.qmd` (Preface), Chapters 00--19, and Appendices A--D (25 documents total; excluding Master Index listing rows to prevent self-indexing inflation). {#tbl-appD-gcmd-summary tbl-colwidths="[28,24,24,24]"}
+: Summary of verified NASA GCMD KMS v25.5 concepts cited across all 26 content documents (`index.qmd`, Chapters 00--19, and Appendices A--E; excluding Master Index listing rows to prevent self-indexing inflation). {#tbl-appD-gcmd-summary tbl-colwidths="[28,24,24,24]"}
 
 ### Science Keywords (`sciencekeywords`) {#sec-app-d-gcmd-science}
 
 The `sciencekeywords` scheme supplies **162** unique physical, biological, geophysical, and data-management concepts across the book (root prefixes `EARTH SCIENCE >` are omitted and `EARTH SCIENCE SERVICES >` is abbreviated `SERVICES >` for readability).
 
-- [ABSOLUTE SALINITY](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/f1964fd8-9ab6-4f36-b761-131ff79a12bc) (*OCEANS > SALINITY/DENSITY > OCEAN SALINITY*) --- Ch. 02
-- [ACOUSTIC ATTENUATION/TRANSMISSION](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/025c1e31-1a97-4a30-a887-0b9a5127fd4d) (*OCEANS > OCEAN ACOUSTICS*) --- Ch. 00, 01, 02, 03, 04, 05, 09, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19; App. A, B, C
-- [ACOUSTIC FREQUENCY](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/7bb3c4cd-cbb4-4c82-997b-d11ecc1cdb9f) (*OCEANS > OCEAN ACOUSTICS*) --- Ch. 00, 01, 03, 04, 05, 07, 09, 10, 11, 14, 15, 16, 17; App. A, B, C
-- [ACOUSTIC REFLECTIVITY](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/6a583047-6023-4b6a-ab25-b72529721a8c) (*OCEANS > OCEAN ACOUSTICS*) --- Ch. 01, 03, 05, 06, 07, 10, 11, 13, 16, 17, 19; App. B, C
-- [ACOUSTIC SCATTERING](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/b4a924bb-0d42-4169-bad7-3856f69f0c4a) (*OCEANS > OCEAN ACOUSTICS*) --- Ch. 02, 03, 05, 06, 07, 08, 09, 10, 11, 13, 14, 16, 17, 19; App. A, B, C
-- [ACOUSTIC TOMOGRAPHY](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/1295cf9a-c345-40eb-9b79-82bddc6acf50) (*OCEANS > OCEAN ACOUSTICS*) --- Ch. 02, 03, 11, 12, 13, 19; App. B
-- [ACOUSTIC VELOCITY](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/e4aae1a4-b4d5-4b13-9cc0-c0df6234ce3b) (*OCEANS > OCEAN ACOUSTICS*) --- Ch. 00, 01, 02, 03, 05, 06, 07, 08, 09, 11, 13, 14, 16, 17, 18, 19; App. A, B, C
+- [ABSOLUTE SALINITY](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/f1964fd8-9ab6-4f36-b761-131ff79a12bc) (*OCEANS > SALINITY/DENSITY > OCEAN SALINITY*) --- Ch. 02; App. E
+- [ACOUSTIC ATTENUATION/TRANSMISSION](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/025c1e31-1a97-4a30-a887-0b9a5127fd4d) (*OCEANS > OCEAN ACOUSTICS*) --- Ch. 00, 01, 02, 03, 04, 05, 09, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19; App. A, B, C, E
+- [ACOUSTIC FREQUENCY](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/7bb3c4cd-cbb4-4c82-997b-d11ecc1cdb9f) (*OCEANS > OCEAN ACOUSTICS*) --- Ch. 00, 01, 03, 04, 05, 07, 09, 10, 11, 14, 15, 16, 17; App. A, B, C, E
+- [ACOUSTIC REFLECTIVITY](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/6a583047-6023-4b6a-ab25-b72529721a8c) (*OCEANS > OCEAN ACOUSTICS*) --- Ch. 01, 03, 05, 06, 07, 10, 11, 13, 16, 17, 19; App. B, C, E
+- [ACOUSTIC SCATTERING](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/b4a924bb-0d42-4169-bad7-3856f69f0c4a) (*OCEANS > OCEAN ACOUSTICS*) --- Ch. 02, 03, 05, 06, 07, 08, 09, 10, 11, 13, 14, 16, 17, 19; App. A, B, C, E
+- [ACOUSTIC TOMOGRAPHY](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/1295cf9a-c345-40eb-9b79-82bddc6acf50) (*OCEANS > OCEAN ACOUSTICS*) --- Ch. 02, 03, 11, 12, 13, 19; App. B, E
+- [ACOUSTIC VELOCITY](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/e4aae1a4-b4d5-4b13-9cc0-c0df6234ce3b) (*OCEANS > OCEAN ACOUSTICS*) --- Ch. 00, 01, 02, 03, 05, 06, 07, 08, 09, 11, 13, 14, 16, 17, 18, 19; App. A, B, C, E
 - [ALKALINITY](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/4eab7956-e59e-4615-8d5c-39a16faa1f27) (*OCEANS > OCEAN CHEMISTRY*) --- Ch. 03
-- [AMBIENT NOISE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/a74abbc1-dd75-4f22-bbec-7d45091a4593) (*OCEANS > OCEAN ACOUSTICS*) --- Ch. 00, 03, 04, 05, 09, 11, 12, 14, 15, 16, 17, 18, 19; App. A, C
-- [ANIMAL ECOLOGY AND BEHAVIOR](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/5d1b53b2-7d69-4b7c-903f-d8cf29430f93) (*AGRICULTURE > ANIMAL SCIENCE*) --- Ch. 15
+- [AMBIENT NOISE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/a74abbc1-dd75-4f22-bbec-7d45091a4593) (*OCEANS > OCEAN ACOUSTICS*) --- Ch. 00, 03, 04, 05, 09, 11, 12, 14, 15, 16, 17, 18, 19; App. A, C, E
+- [ANIMAL ECOLOGY AND BEHAVIOR](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/5d1b53b2-7d69-4b7c-903f-d8cf29430f93) (*AGRICULTURE > ANIMAL SCIENCE*) --- Ch. 15; App. E
 - [ANIMALS/INVERTEBRATES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/abc6f016-d1f0-4725-b847-639de054d13f) (*BIOLOGICAL CLASSIFICATION*) --- Ch. 15
 - [APHOTIC/PHOTIC ZONE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/4e8943e7-daf9-41f2-8a5e-b415b82e6381) (*OCEANS > OCEAN OPTICS*) --- Ch. 00
 - [ARCHAEOLOGICAL AREAS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/bf703f22-9775-460d-86bd-149aaef1acde) (*HUMAN DIMENSIONS > HUMAN SETTLEMENTS*) --- Ch. 10
 - [ATMOSPHERIC PRESSURE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/08fd82a1-4370-46a2-82ea-94c0f91498a7) (*ATMOSPHERE*) --- App. A
 - [ATTENUATION/TRANSMISSION](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/71c78d69-9cfe-48e9-8dd2-9c75acf22283) (*OCEANS > OCEAN OPTICS*) --- Ch. 00
-- [BALEEN WHALES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/5e0ce993-df7c-46e2-9942-3a242df75705) (*BIOLOGICAL CLASSIFICATION > ANIMALS/VERTEBRATES > MAMMALS > CETACEANS*) --- Ch. 00, 14, 15, 17
-- [BATHYMETRY](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/80d79c7e-6c64-4ada-bfcc-4093969758a5) (*OCEANS > BATHYMETRY/SEAFLOOR TOPOGRAPHY*) --- Ch. 01, 03, 06, 07, 09, 12, 13, 18, 19; App. B
-- [BATHYMETRY/SEAFLOOR TOPOGRAPHY](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/c16bda61-353b-4668-af2f-bbb98785b6fa) (*OCEANS*) --- Ch. 06, 07, 09, 13, 16, 19
-- [BENTHIC](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/09a78997-581b-4d1b-ae71-b2b3f96ef719) (*BIOSPHERE > ECOSYSTEMS > MARINE ECOSYSTEMS*) --- Ch. 07
-- [BIOLOGICAL AMBIENT NOISE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/96f15c48-4ea1-4c68-92f0-d59218856bb5) (*OCEANS > OCEAN ACOUSTICS > AMBIENT NOISE*) --- Ch. 09, 13, 14; App. C
-- [BIOMASS DYNAMICS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/a0eb9268-0333-4442-9bc6-efbe338d9836) (*BIOSPHERE > ECOLOGICAL DYNAMICS > ECOSYSTEM FUNCTIONS*) --- Ch. 08; App. A
+- [BALEEN WHALES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/5e0ce993-df7c-46e2-9942-3a242df75705) (*BIOLOGICAL CLASSIFICATION > ANIMALS/VERTEBRATES > MAMMALS > CETACEANS*) --- Ch. 00, 14, 15, 17; App. E
+- [BATHYMETRY](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/80d79c7e-6c64-4ada-bfcc-4093969758a5) (*OCEANS > BATHYMETRY/SEAFLOOR TOPOGRAPHY*) --- Ch. 01, 03, 06, 07, 09, 12, 13, 18, 19; App. B, E
+- [BATHYMETRY/SEAFLOOR TOPOGRAPHY](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/c16bda61-353b-4668-af2f-bbb98785b6fa) (*OCEANS*) --- Ch. 06, 07, 09, 13, 16, 19; App. E
+- [BENTHIC](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/09a78997-581b-4d1b-ae71-b2b3f96ef719) (*BIOSPHERE > ECOSYSTEMS > MARINE ECOSYSTEMS*) --- Ch. 07; App. E
+- [BIOLOGICAL AMBIENT NOISE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/96f15c48-4ea1-4c68-92f0-d59218856bb5) (*OCEANS > OCEAN ACOUSTICS > AMBIENT NOISE*) --- Ch. 09, 13, 14; App. C, E
+- [BIOMASS DYNAMICS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/a0eb9268-0333-4442-9bc6-efbe338d9836) (*BIOSPHERE > ECOLOGICAL DYNAMICS > ECOSYSTEM FUNCTIONS*) --- Ch. 08; App. A, E
 - [CALIBRATION](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/ecf29317-bd5e-447b-b911-f8bfb153c83b) (*SERVICES > DATA ANALYSIS AND VISUALIZATION > CALIBRATION/VALIDATION*) --- Ch. 18
 - [CALIBRATION](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/7995f479-ea09-43f2-b48f-a3ea7e9a8bcd) (*SPECTRAL/ENGINEERING > PLATFORM CHARACTERISTICS*) --- Ch. 04; App. A, C
 - [CALIBRATION/VALIDATION](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/4f938731-d686-4d89-b72b-ff60474bb1f0) (*SERVICES > DATA ANALYSIS AND VISUALIZATION*) --- Ch. 04, 18; App. C, D
@@ -249,88 +249,88 @@ The `sciencekeywords` scheme supplies **162** unique physical, biological, geoph
 - [COMMUNICATIONS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/db692676-a2f6-4fd9-91b6-92ae4f9c04fd) (*HUMAN DIMENSIONS > INFRASTRUCTURE*) --- Ch. 09
 - [CONSERVATION](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/40869a25-edea-4438-80f9-47c9e6910b9b) (*HUMAN DIMENSIONS > ENVIRONMENTAL IMPACTS*) --- Ch. 15, 17
 - [CORAL REEF](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/fa3bc02d-31a7-4456-b716-a8b8f8393c86) (*BIOSPHERE > ECOSYSTEMS > MARINE ECOSYSTEMS > REEF*) --- Ch. 14
-- [CRUSTACEANS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/f2044dcf-40da-4fcc-97ab-914343d885a5) (*BIOLOGICAL CLASSIFICATION > ANIMALS/INVERTEBRATES > ARTHROPODS*) --- Ch. 14
-- [DATA ANALYSIS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/51273f3b-9024-46eb-a0dd-4981e1ad268f) (*SERVICES > DATA ANALYSIS AND VISUALIZATION*) --- Ch. 18
+- [CRUSTACEANS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/f2044dcf-40da-4fcc-97ab-914343d885a5) (*BIOLOGICAL CLASSIFICATION > ANIMALS/INVERTEBRATES > ARTHROPODS*) --- Ch. 14; App. E
+- [DATA ANALYSIS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/51273f3b-9024-46eb-a0dd-4981e1ad268f) (*SERVICES > DATA ANALYSIS AND VISUALIZATION*) --- Ch. 18; App. E
 - [DATA ANALYSIS AND VISUALIZATION](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/41adc080-c182-4753-9666-435f8b1c913f) (*SERVICES*) --- App. D
-- [DATA MANAGEMENT/DATA HANDLING](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/02d92216-70c6-437c-8c15-2b76f2132921) (*SERVICES*) --- Ch. 18; App. D
+- [DATA MANAGEMENT/DATA HANDLING](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/02d92216-70c6-437c-8c15-2b76f2132921) (*SERVICES*) --- Ch. 18; App. D, E
 - [DATA PROCESSING SERVICES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/431eca76-9d34-4f86-b1d3-a0b40221e905) (*SERVICES > WEB SERVICES*) --- Ch. 18
-- [DATA VISUALIZATION](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/f4c2557c-e958-4ea4-b7fb-249469f2c0db) (*SERVICES > DATA ANALYSIS AND VISUALIZATION*) --- Ch. 18
+- [DATA VISUALIZATION](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/f4c2557c-e958-4ea4-b7fb-249469f2c0db) (*SERVICES > DATA ANALYSIS AND VISUALIZATION*) --- Ch. 18; App. E
 - [DECAPODS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/e631c681-5dad-48b2-83ce-943a1f0df47a) (*BIOLOGICAL CLASSIFICATION > ANIMALS/INVERTEBRATES > ARTHROPODS > CRUSTACEANS*) --- Ch. 14
 - [DENSITY](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/007ab607-2ee1-484d-85fb-0bfb89f18c9b) (*OCEANS > SALINITY/DENSITY*) --- Ch. 01, 02; App. A
 - [DUGONGS/MANATEES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/af5fb4da-260e-4e4e-a332-36dfd5084e5d) (*BIOLOGICAL CLASSIFICATION > ANIMALS/VERTEBRATES > MAMMALS*) --- Ch. 14
-- [EARTHQUAKE MAGNITUDE/INTENSITY](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/4bc185d3-e2c5-4acc-bce8-37fea7d8fc0b) (*SOLID EARTH > TECTONICS > EARTHQUAKES*) --- Ch. 13
-- [EARTHQUAKE OCCURRENCES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/752d4f80-a418-4a75-a9eb-772222af1746) (*SOLID EARTH > TECTONICS > EARTHQUAKES*) --- Ch. 13
+- [EARTHQUAKE MAGNITUDE/INTENSITY](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/4bc185d3-e2c5-4acc-bce8-37fea7d8fc0b) (*SOLID EARTH > TECTONICS > EARTHQUAKES*) --- Ch. 13; App. E
+- [EARTHQUAKE OCCURRENCES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/752d4f80-a418-4a75-a9eb-772222af1746) (*SOLID EARTH > TECTONICS > EARTHQUAKES*) --- Ch. 13; App. E
 - [EARTHQUAKES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/b3406120-9faa-4c00-874e-ce8878ae129f) (*HUMAN DIMENSIONS > NATURAL HAZARDS*) --- App. B
-- [EARTHQUAKES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/601d36fc-8171-475c-a1c5-84802aecb77e) (*SOLID EARTH > TECTONICS*) --- Ch. 00, 12, 13, 19
-- [ELECTRICAL PROPERTIES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/914a7dba-82ae-4419-97cf-397007ad9c30) (*SPECTRAL/ENGINEERING > SENSOR CHARACTERISTICS*) --- Ch. 04; App. C
-- [ENDANGERED SPECIES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/f930dcf2-ddb4-4242-9079-9c8d5ceeaa35) (*BIOSPHERE > ECOLOGICAL DYNAMICS > SPECIES/POPULATION INTERACTIONS*) --- Ch. 14
+- [EARTHQUAKES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/601d36fc-8171-475c-a1c5-84802aecb77e) (*SOLID EARTH > TECTONICS*) --- Ch. 00, 12, 13, 19; App. E
+- [ELECTRICAL PROPERTIES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/914a7dba-82ae-4419-97cf-397007ad9c30) (*SPECTRAL/ENGINEERING > SENSOR CHARACTERISTICS*) --- Ch. 04; App. C, E
+- [ENDANGERED SPECIES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/f930dcf2-ddb4-4242-9079-9c8d5ceeaa35) (*BIOSPHERE > ECOLOGICAL DYNAMICS > SPECIES/POPULATION INTERACTIONS*) --- Ch. 14; App. E
 - [ENVIRONMENTAL ASSESSMENTS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/079724fa-ff86-4195-aee0-51a4d6dd73bb) (*HUMAN DIMENSIONS > ENVIRONMENTAL GOVERNANCE/MANAGEMENT*) --- Ch. 15
-- [ENVIRONMENTAL GOVERNANCE/MANAGEMENT](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/d81b77be-0177-4e26-942c-aa911239482d) (*HUMAN DIMENSIONS*) --- Ch. 15
-- [ENVIRONMENTAL IMPACTS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/3f4cfc81-7745-43d9-b313-f68cdf72359b) (*HUMAN DIMENSIONS*) --- Ch. 15, 17, 19
-- [ENVIRONMENTAL REGULATIONS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/57df059e-578a-4371-9484-7a34d63edfa5) (*HUMAN DIMENSIONS > ENVIRONMENTAL GOVERNANCE/MANAGEMENT*) --- Ch. 15
-- [EUPHAUSIIDS (KRILL)](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/4095dea9-3da1-4679-bccf-7fe637414910) (*BIOLOGICAL CLASSIFICATION > ANIMALS/INVERTEBRATES > ARTHROPODS > CRUSTACEANS*) --- Ch. 08
+- [ENVIRONMENTAL GOVERNANCE/MANAGEMENT](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/d81b77be-0177-4e26-942c-aa911239482d) (*HUMAN DIMENSIONS*) --- Ch. 15; App. E
+- [ENVIRONMENTAL IMPACTS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/3f4cfc81-7745-43d9-b313-f68cdf72359b) (*HUMAN DIMENSIONS*) --- Ch. 15, 17, 19; App. E
+- [ENVIRONMENTAL REGULATIONS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/57df059e-578a-4371-9484-7a34d63edfa5) (*HUMAN DIMENSIONS > ENVIRONMENTAL GOVERNANCE/MANAGEMENT*) --- Ch. 15; App. E
+- [EUPHAUSIIDS (KRILL)](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/4095dea9-3da1-4679-bccf-7fe637414910) (*BIOLOGICAL CLASSIFICATION > ANIMALS/INVERTEBRATES > ARTHROPODS > CRUSTACEANS*) --- Ch. 08; App. E
 - [FAULT MOVEMENT](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/51ce7da1-b441-474f-b7e5-cedaa04903f7) (*SOLID EARTH > TECTONICS > PLATE TECTONICS*) --- Ch. 13
 - [FAULTS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/6107d1c4-5aea-4bfa-861d-d77083a4476e) (*SOLID EARTH > GEOMORPHIC LANDFORMS/PROCESSES > TECTONIC LANDFORMS*) --- Ch. 11, 13
-- [FISH](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/ea855d4c-f132-44f9-b31c-447e1101684d) (*BIOLOGICAL CLASSIFICATION > ANIMALS/VERTEBRATES*) --- Ch. 03, 06, 08, 14, 15, 17
+- [FISH](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/ea855d4c-f132-44f9-b31c-447e1101684d) (*BIOLOGICAL CLASSIFICATION > ANIMALS/VERTEBRATES*) --- Ch. 03, 06, 08, 14, 15, 17; App. E
 - [FISHERIES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/c7112a64-be39-414a-9125-f63ab44ecb5b) (*AGRICULTURE > AGRICULTURAL AQUATIC SCIENCES*) --- App. B
-- [FISHERIES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/fa57b0a0-9723-4195-bdd1-4f26aefa0e07) (*OCEANS > AQUATIC SCIENCES*) --- Ch. 07, 08, 15, 16, 17, 18, 19; App. A
+- [FISHERIES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/fa57b0a0-9723-4195-bdd1-4f26aefa0e07) (*OCEANS > AQUATIC SCIENCES*) --- Ch. 07, 08, 15, 16, 17, 18, 19; App. A, E
 - [FRONTS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/22b339b5-1af5-46e3-8191-d93729001eeb) (*OCEANS > OCEAN CIRCULATION*) --- Ch. 02
-- [GAS HYDRATES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/a654a922-8b69-46f2-be40-d4d830ce999c) (*SOLID EARTH > ROCKS/MINERALS/CRYSTALS*) --- Ch. 06, 10, 11
+- [GAS HYDRATES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/a654a922-8b69-46f2-be40-d4d830ce999c) (*SOLID EARTH > ROCKS/MINERALS/CRYSTALS*) --- Ch. 06, 10, 11; App. E
 - [GEOLOGIC/TECTONIC/PALEOCLIMATE MODELS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/f96bf6c8-2f34-412a-b734-b2644f08a329) (*SERVICES > MODELS*) --- Ch. 13
-- [GLOBAL POSITIONING SYSTEMS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/f082ad51-4ce4-4ffe-be50-6753c4f997ae) (*SERVICES > DATA ANALYSIS AND VISUALIZATION*) --- Ch. 09
-- [GRAVITY WAVES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/dc9fcd27-58ac-4705-a522-6475d59cfb81) (*OCEANS > OCEAN WAVES*) --- Ch. 12
-- [HALOCLINE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/04305c55-14f0-42a3-a099-79eb326946d7) (*OCEANS > SALINITY/DENSITY*) --- Ch. 02, 03
-- [HYDROCARBONS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/6d8eb011-ffb5-4e18-ac59-2d8f84353734) (*OCEANS > OCEAN CHEMISTRY*) --- Ch. 11
-- [HYDROGRAPHY](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/916b2963-6c1d-48ee-8f97-8606febf8db7) (*OCEANS*) --- Ch. 06, 16, 18
-- [HYDROTHERMAL VENTS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/b677862b-7921-458f-a6db-0eb46469df33) (*OCEANS > MARINE VOLCANISM*) --- Ch. 13
+- [GLOBAL POSITIONING SYSTEMS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/f082ad51-4ce4-4ffe-be50-6753c4f997ae) (*SERVICES > DATA ANALYSIS AND VISUALIZATION*) --- Ch. 09; App. E
+- [GRAVITY WAVES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/dc9fcd27-58ac-4705-a522-6475d59cfb81) (*OCEANS > OCEAN WAVES*) --- Ch. 12; App. E
+- [HALOCLINE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/04305c55-14f0-42a3-a099-79eb326946d7) (*OCEANS > SALINITY/DENSITY*) --- Ch. 02, 03; App. E
+- [HYDROCARBONS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/6d8eb011-ffb5-4e18-ac59-2d8f84353734) (*OCEANS > OCEAN CHEMISTRY*) --- Ch. 11; App. E
+- [HYDROGRAPHY](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/916b2963-6c1d-48ee-8f97-8606febf8db7) (*OCEANS*) --- Ch. 06, 16, 18; App. E
+- [HYDROTHERMAL VENTS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/b677862b-7921-458f-a6db-0eb46469df33) (*OCEANS > MARINE VOLCANISM*) --- Ch. 13; App. E
 - [ICE DRAFT](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/ae4869cc-65f4-4f24-a77b-b77637f8818c) (*OCEANS > SEA ICE*) --- Ch. 03
 - [ICE ROUGHNESS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/a6c3e78f-f408-4b72-941a-f40e3d83dd60) (*OCEANS > SEA ICE*) --- Ch. 03
 - [ICEBERGS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/1151dc7e-7441-4a21-95b6-1d03a1053f60) (*OCEANS > SEA ICE*) --- Ch. 13
 - [IMPULSE RESPONSE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/030b4439-8a69-408a-b365-ccdf148d0854) (*SPECTRAL/ENGINEERING > SENSOR CHARACTERISTICS*) --- Ch. 04; App. C
-- [LANDSLIDES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/f81d3752-d97c-4caf-9a79-5709ee693158) (*HUMAN DIMENSIONS > NATURAL HAZARDS*) --- Ch. 10, 13
-- [MACHINE LEARNING MODELS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/fe4392b0-13a9-43ff-bacc-f44a65aed4fa) (*SERVICES > MODELS*) --- Ch. 18
-- [MACHINE LEARNING TRAINING DATA](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/676bb4aa-1452-4527-aa05-83233ad5d01d) (*SERVICES*) --- Ch. 18
-- [MARINE ECOSYSTEMS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/f6350232-b1c7-458c-bc43-bda357ebb6db) (*BIOSPHERE > ECOSYSTEMS*) --- Ch. 15, 17
+- [LANDSLIDES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/f81d3752-d97c-4caf-9a79-5709ee693158) (*HUMAN DIMENSIONS > NATURAL HAZARDS*) --- Ch. 10, 13; App. E
+- [MACHINE LEARNING MODELS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/fe4392b0-13a9-43ff-bacc-f44a65aed4fa) (*SERVICES > MODELS*) --- Ch. 18; App. E
+- [MACHINE LEARNING TRAINING DATA](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/676bb4aa-1452-4527-aa05-83233ad5d01d) (*SERVICES*) --- Ch. 18; App. E
+- [MARINE ECOSYSTEMS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/f6350232-b1c7-458c-bc43-bda357ebb6db) (*BIOSPHERE > ECOSYSTEMS*) --- Ch. 15, 17; App. E
 - [MARINE ENVIRONMENT MONITORING](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/ca154e02-a226-4cc7-8e4a-4474e7eb1eeb) (*OCEANS*) --- Ch. 11, 15, 16, 19
-- [MARINE GEOPHYSICS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/bb04ee83-bf49-4f96-898d-20bb6e92bc93) (*OCEANS*) --- Ch. 03, 10, 11, 19; App. A
-- [MARINE MAMMALS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/4cf1a3bd-20ce-42d7-95ac-9a4ece7be12c) (*BIOLOGICAL CLASSIFICATION > ANIMALS/VERTEBRATES*) --- Ch. 14, 15, 17; App. C
-- [MARINE SEDIMENTS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/ce4b2c6e-3d69-4cf1-8416-c36e5f9b1b2c) (*OCEANS*) --- Ch. 01, 03, 06, 07, 10, 11
-- [MARINE VESSELS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/f81de12c-5f0c-4027-8ff1-de84d1bacb60) (*OCEANS > MARINE ENVIRONMENT MONITORING > MARINE SURFACE ELEMENTS*) --- Ch. 16
-- [MARINE VOLCANISM](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/e3b178eb-2d47-41db-aba1-43a05e9e9256) (*OCEANS*) --- Ch. 13
-- [MESOSCALE EDDIES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/fc95c990-47cb-4087-a08f-235dd1eb1260) (*OCEANS > OCEAN CIRCULATION > EDDIES*) --- Ch. 02
-- [METADATA HANDLING](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/a1fedfa9-569f-4313-8ce1-db95513c5469) (*SERVICES*) --- Ch. 18; App. D
-- [MODELS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/e1f20631-b5b9-438c-b5c2-b1fa0fce100a) (*SERVICES*) --- Ch. 18; App. D
+- [MARINE GEOPHYSICS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/bb04ee83-bf49-4f96-898d-20bb6e92bc93) (*OCEANS*) --- Ch. 03, 10, 11, 19; App. A, E
+- [MARINE MAMMALS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/4cf1a3bd-20ce-42d7-95ac-9a4ece7be12c) (*BIOLOGICAL CLASSIFICATION > ANIMALS/VERTEBRATES*) --- Ch. 14, 15, 17; App. C, E
+- [MARINE SEDIMENTS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/ce4b2c6e-3d69-4cf1-8416-c36e5f9b1b2c) (*OCEANS*) --- Ch. 01, 03, 06, 07, 10, 11; App. E
+- [MARINE VESSELS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/f81de12c-5f0c-4027-8ff1-de84d1bacb60) (*OCEANS > MARINE ENVIRONMENT MONITORING > MARINE SURFACE ELEMENTS*) --- Ch. 16; App. E
+- [MARINE VOLCANISM](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/e3b178eb-2d47-41db-aba1-43a05e9e9256) (*OCEANS*) --- Ch. 13; App. E
+- [MESOSCALE EDDIES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/fc95c990-47cb-4087-a08f-235dd1eb1260) (*OCEANS > OCEAN CIRCULATION > EDDIES*) --- Ch. 02; App. E
+- [METADATA HANDLING](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/a1fedfa9-569f-4313-8ce1-db95513c5469) (*SERVICES*) --- Ch. 18; App. D, E
+- [MODELS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/e1f20631-b5b9-438c-b5c2-b1fa0fce100a) (*SERVICES*) --- Ch. 18; App. D, E
 - [MOLLUSKS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/d85c386f-e4f7-4e1c-a16e-34dbb12bb2be) (*BIOLOGICAL CLASSIFICATION > ANIMALS/INVERTEBRATES*) --- Ch. 15
-- [OCEAN ACIDIFICATION](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/a219dbe6-c095-4002-9fbe-012b31da839c) (*CLIMATE INDICATORS > ATMOSPHERIC/OCEAN INDICATORS*) --- Ch. 03
-- [OCEAN ACOUSTICS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/0517ae1f-7617-4f3b-80cb-649178032825) (*OCEANS*) --- Ch. 00, 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19; App. A, B, C, D
+- [OCEAN ACIDIFICATION](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/a219dbe6-c095-4002-9fbe-012b31da839c) (*CLIMATE INDICATORS > ATMOSPHERIC/OCEAN INDICATORS*) --- Ch. 03; App. E
+- [OCEAN ACOUSTICS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/0517ae1f-7617-4f3b-80cb-649178032825) (*OCEANS*) --- Ch. 00, 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19; App. A, B, C, D, E
 - [OCEAN CHEMISTRY](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/6eb3919b-85ce-4988-8b78-9d0018fd8089) (*OCEANS*) --- Ch. 03
-- [OCEAN CURRENTS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/510c5f78-e19e-4ce4-b59a-8937aeb84631) (*OCEANS > OCEAN CIRCULATION*) --- Ch. 08, 12, 18, 19
+- [OCEAN CURRENTS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/510c5f78-e19e-4ce4-b59a-8937aeb84631) (*OCEANS > OCEAN CIRCULATION*) --- Ch. 08, 12, 18, 19; App. E
 - [OCEAN HEAT BUDGET](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/63bc0693-52eb-4ebd-a39e-e77e96409072) (*OCEANS*) --- Ch. 03
-- [OCEAN MIXED LAYER](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/64074461-95d0-4538-869a-0114e39216aa) (*OCEANS > OCEAN TEMPERATURE*) --- Ch. 02, 03
+- [OCEAN MIXED LAYER](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/64074461-95d0-4538-869a-0114e39216aa) (*OCEANS > OCEAN TEMPERATURE*) --- Ch. 02, 03; App. E
 - [OCEAN OPTICS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/457883c4-b30c-4d26-bed8-6c2887ebbc90) (*OCEANS*) --- Ch. 00
 - [OCEAN PRESSURE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/bfa56100-6fb5-4e49-9633-298fa3b45508) (*OCEANS*) --- Ch. 01, 02, 03, 11, 12, 17; App. A
-- [OCEAN SALINITY](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/1a4e5774-7d4a-4ce7-9a4c-e2c72c8c377f) (*OCEANS > SALINITY/DENSITY*) --- Ch. 02, 03; App. C
+- [OCEAN SALINITY](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/1a4e5774-7d4a-4ce7-9a4c-e2c72c8c377f) (*OCEANS > SALINITY/DENSITY*) --- Ch. 02, 03; App. C, E
 - [OCEAN TEMPERATURE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/251c87cd-03b3-464f-8390-8ede2fec28fc) (*OCEANS*) --- Ch. 02, 03
 - [OCEAN TEMPERATURE PROFILES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/f952e80e-77de-4dc8-aa6b-0f3be186aba5) (*OCEANS > OCEAN TEMPERATURE*) --- Ch. 02
-- [OCEAN WAVES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/a04804d5-1064-48fd-a7a7-8da8e10399e1) (*OCEANS*) --- Ch. 03, 08, 12, 16
+- [OCEAN WAVES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/a04804d5-1064-48fd-a7a7-8da8e10399e1) (*OCEANS*) --- Ch. 03, 08, 12, 16; App. E
 - [OFFSHORE PLATFORMS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/50c9b6e3-4012-47c3-b0af-a140e4ba7b50) (*HUMAN DIMENSIONS > INFRASTRUCTURE*) --- Ch. 15
-- [PELAGIC](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/3d7ecc4f-e79e-40d1-8796-63059888bf5f) (*BIOSPHERE > ECOSYSTEMS > MARINE ECOSYSTEMS*) --- Ch. 08
+- [PELAGIC](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/3d7ecc4f-e79e-40d1-8796-63059888bf5f) (*BIOSPHERE > ECOSYSTEMS > MARINE ECOSYSTEMS*) --- Ch. 08; App. E
 - [PETROLEUM](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/44d0ad8f-fe22-4d17-bc47-c0b728a82baf) (*SOLID EARTH > EARTH GASES/LIQUIDS*) --- Ch. 11
 - [PH](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/4433600b-f323-458a-b295-352f939aab6b) (*OCEANS > OCEAN CHEMISTRY*) --- Ch. 03
 - [PHASE AND AMPLITUDE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/a4a3d233-581b-4171-bf16-41a1528a7dda) (*SPECTRAL/ENGINEERING > SENSOR CHARACTERISTICS*) --- Ch. 04; App. A
-- [PHYSICAL AMBIENT NOISE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/b016722f-5441-41c1-97c4-6612c87c4311) (*OCEANS > OCEAN ACOUSTICS > AMBIENT NOISE*) --- Ch. 03, 04, 17; App. C
-- [PINNIPED](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/a659fc9d-9d6a-4e47-b052-9270baa48dd4) (*BIOLOGICAL CLASSIFICATION > ANIMALS/VERTEBRATES > MARINE MAMMALS*) --- Ch. 14, 15
+- [PHYSICAL AMBIENT NOISE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/b016722f-5441-41c1-97c4-6612c87c4311) (*OCEANS > OCEAN ACOUSTICS > AMBIENT NOISE*) --- Ch. 03, 04, 17; App. C, E
+- [PINNIPED](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/a659fc9d-9d6a-4e47-b052-9270baa48dd4) (*BIOLOGICAL CLASSIFICATION > ANIMALS/VERTEBRATES > MARINE MAMMALS*) --- Ch. 14, 15; App. E
 - [PLATE TECTONICS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/78a4dbe2-2d6b-4562-988c-022c3a83f4c1) (*OCEANS > MARINE GEOPHYSICS*) --- Ch. 12
 - [PLATE TECTONICS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/71e9bc66-6f8c-41ec-8b22-2fe390223639) (*SOLID EARTH > TECTONICS*) --- Ch. 11
 - [POTENTIAL DENSITY](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/fe4a246b-4614-422b-8ca5-0481ee417318) (*OCEANS > SALINITY/DENSITY*) --- Ch. 02
-- [POTENTIAL TEMPERATURE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/e02b0b50-a0f2-4c47-841b-9689fdb99121) (*OCEANS > OCEAN TEMPERATURE*) --- Ch. 02
-- [PRACTICAL SALINITY](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/9c778b59-6ed9-442e-897e-c48ce5baa3b0) (*OCEANS > SALINITY/DENSITY > OCEAN SALINITY*) --- Ch. 02
-- [PYCNOCLINE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/2ad73f85-8bad-4e5a-a902-e83eee910b5e) (*OCEANS > SALINITY/DENSITY*) --- Ch. 02
+- [POTENTIAL TEMPERATURE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/e02b0b50-a0f2-4c47-841b-9689fdb99121) (*OCEANS > OCEAN TEMPERATURE*) --- Ch. 02; App. E
+- [PRACTICAL SALINITY](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/9c778b59-6ed9-442e-897e-c48ce5baa3b0) (*OCEANS > SALINITY/DENSITY > OCEAN SALINITY*) --- Ch. 02; App. E
+- [PYCNOCLINE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/2ad73f85-8bad-4e5a-a902-e83eee910b5e) (*OCEANS > SALINITY/DENSITY*) --- Ch. 02; App. E
 - [RAIN](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/5953d403-41e8-48f7-a4a8-06aaa633e12a) (*OCEANS > PRECIPITATION > LIQUID PRECIPITATION*) --- Ch. 03
 - [RAY-FINNED FISHES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/c69cde73-7bd9-489b-a20b-bd23cfb82d92) (*BIOLOGICAL CLASSIFICATION > ANIMALS/VERTEBRATES > FISH*) --- Ch. 03, 14
 - [SALMONS/TROUTS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/0b8d5346-d10b-4e32-8179-7a51970c5e7f) (*BIOLOGICAL CLASSIFICATION > ANIMALS/VERTEBRATES > FISH > RAY-FINNED FISHES*) --- Ch. 07
 - [SEA ICE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/d73e969a-4b66-4713-8d63-fa3cbb1e25e3) (*OCEANS*) --- Ch. 03; App. C
-- [SEA STATE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/11aca777-8a01-42ce-b076-b3059c3d8cae) (*OCEANS > OCEAN WAVES*) --- Ch. 16
+- [SEA STATE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/11aca777-8a01-42ce-b076-b3059c3d8cae) (*OCEANS > OCEAN WAVES*) --- Ch. 16; App. E
 - [SEA SURFACE TEMPERATURE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/bd24a9a9-7d52-4c29-b2a0-6cefd216ae78) (*OCEANS > OCEAN TEMPERATURE*) --- Ch. 02
 - [SEA SURFACE TOPOGRAPHY](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/68f93a0c-1525-4f5a-9545-5d94191a3dbf) (*OCEANS*) --- Ch. 01, 03
 - [SEA TURTLES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/c9cb7c91-1b1d-42d8-b5f8-596e657138f9) (*BIOLOGICAL CLASSIFICATION > ANIMALS/VERTEBRATES > REPTILES > TURTLES*) --- Ch. 15
@@ -341,204 +341,217 @@ The `sciencekeywords` scheme supplies **162** unique physical, biological, geoph
 - [SEDIMENT COMPOSITION](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/17008d04-394d-4de8-8834-dd0a3cd88093) (*OCEANS > MARINE SEDIMENTS*) --- Ch. 01, 10
 - [SEDIMENT THICKNESS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/6956aa5f-a54a-4335-a48c-8be363d267ac) (*OCEANS > MARINE SEDIMENTS*) --- Ch. 01, 10
 - [SEDIMENT TRANSPORT](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/bd55adac-4182-4441-91e2-163aa77e1320) (*OCEANS > MARINE SEDIMENTS*) --- Ch. 08
-- [SEDIMENTARY STRUCTURES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/282ea985-efd0-4113-860d-b8221f6cc6f2) (*OCEANS > MARINE SEDIMENTS*) --- Ch. 07, 11
+- [SEDIMENTARY STRUCTURES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/282ea985-efd0-4113-860d-b8221f6cc6f2) (*OCEANS > MARINE SEDIMENTS*) --- Ch. 07, 11; App. E
 - [SEDIMENTARY TEXTURES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/cddc37fd-8540-4c78-b567-add74e6b789b) (*OCEANS > MARINE SEDIMENTS*) --- Ch. 01, 06, 07
-- [SEISMIC BODY WAVES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/f66893ce-3ea6-4c52-bc27-bc322a41b748) (*SOLID EARTH > TECTONICS > EARTHQUAKES > SEISMIC PROFILE*) --- Ch. 01, 11, 12, 13, 18
-- [SEISMIC PROFILE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/688191e0-c70c-4cf9-a5b6-a26a2bca7198) (*SOLID EARTH > TECTONICS > EARTHQUAKES*) --- Ch. 01, 10, 11, 13, 18, 19; App. B
-- [SEISMIC SURFACE WAVES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/02836842-3d46-46e0-a816-bd2f407f3fb3) (*SOLID EARTH > TECTONICS > EARTHQUAKES > SEISMIC PROFILE*) --- Ch. 01, 12, 13
-- [SENSOR CHARACTERISTICS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/8799f524-e313-4d2d-9428-8d672d123513) (*SPECTRAL/ENGINEERING*) --- Ch. 04; App. A, C
+- [SEISMIC BODY WAVES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/f66893ce-3ea6-4c52-bc27-bc322a41b748) (*SOLID EARTH > TECTONICS > EARTHQUAKES > SEISMIC PROFILE*) --- Ch. 01, 11, 12, 13, 18; App. E
+- [SEISMIC PROFILE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/688191e0-c70c-4cf9-a5b6-a26a2bca7198) (*SOLID EARTH > TECTONICS > EARTHQUAKES*) --- Ch. 01, 10, 11, 13, 18, 19; App. B, E
+- [SEISMIC SURFACE WAVES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/02836842-3d46-46e0-a816-bd2f407f3fb3) (*SOLID EARTH > TECTONICS > EARTHQUAKES > SEISMIC PROFILE*) --- Ch. 01, 12, 13; App. E
+- [SENSOR CHARACTERISTICS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/8799f524-e313-4d2d-9428-8d672d123513) (*SPECTRAL/ENGINEERING*) --- Ch. 04; App. A, C, E
 - [SHARKS/RAYS/CHIMAERAS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/ed019e00-9b0a-4bdc-89aa-606cc929bd9f) (*BIOLOGICAL CLASSIFICATION > ANIMALS/VERTEBRATES > FISH*) --- Ch. 14
 - [SPECIES DISTRIBUTION](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/1041545f-8a0a-4b33-9a97-b2f772f649f3) (*BIOSPHERE > ECOLOGICAL DYNAMICS > COMMUNITY DYNAMICS*) --- Ch. 14
-- [SPECIES MIGRATION](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/0de668aa-cc97-482d-a0eb-cddcb1a705b6) (*CLIMATE INDICATORS > BIOSPHERIC INDICATORS*) --- Ch. 15
+- [SPECIES MIGRATION](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/0de668aa-cc97-482d-a0eb-cddcb1a705b6) (*CLIMATE INDICATORS > BIOSPHERIC INDICATORS*) --- Ch. 15; App. E
 - [SPECIES RECRUITMENT](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/b98b8823-3e95-4383-bbb0-414ee8832112) (*BIOSPHERE > ECOLOGICAL DYNAMICS > COMMUNITY DYNAMICS*) --- Ch. 14
 - [STRATIGRAPHIC SEQUENCE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/41b7293f-7f20-40ab-8bf7-b211c68146b9) (*OCEANS > MARINE SEDIMENTS*) --- Ch. 10, 11
-- [SUB-BOTTOM PROFILE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/8b22d265-0f46-46c1-b307-1957527c13bb) (*OCEANS > BATHYMETRY/SEAFLOOR TOPOGRAPHY*) --- Ch. 10; App. B
+- [SUB-BOTTOM PROFILE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/8b22d265-0f46-46c1-b307-1957527c13bb) (*OCEANS > BATHYMETRY/SEAFLOOR TOPOGRAPHY*) --- Ch. 10; App. B, E
 - [SUBDUCTION](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/44dd98d0-a0d0-46b2-bb98-ed887ce7fa60) (*SOLID EARTH > GEOMORPHIC LANDFORMS/PROCESSES > TECTONIC PROCESSES*) --- Ch. 11, 13
 - [SUBMARINE CANYONS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/18ce5577-26e9-4b76-860b-1ba31cafa9d0) (*OCEANS > BATHYMETRY/SEAFLOOR TOPOGRAPHY*) --- Ch. 06
 - [SURFACE WINDS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/fbc53539-ce4e-4e3e-bbd2-8270386616b4) (*OCEANS > OCEAN WINDS*) --- Ch. 03
 - [SUSPENDED SOLIDS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/bcf6975f-2a21-4a6c-9286-fb8f85d00901) (*OCEANS > MARINE SEDIMENTS*) --- Ch. 08
 - [TECTONICS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/1e17c8d3-81d0-473c-8f24-d2a4ea52b6b9) (*SOLID EARTH*) --- Ch. 13
 - [THERMAL PROPERTIES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/7d3d6c15-b328-43a4-92eb-7d3c430647c4) (*SPECTRAL/ENGINEERING > SENSOR CHARACTERISTICS*) --- Ch. 04
-- [THERMOCLINE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/68772b70-e493-48d5-b063-00b9d2dd4078) (*OCEANS > OCEAN TEMPERATURE*) --- Ch. 02, 03, 06
-- [TIDAL CURRENTS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/54ab2e0e-8e36-48e8-b020-ea9a5b453373) (*OCEANS > TIDES*) --- Ch. 08
+- [THERMOCLINE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/68772b70-e493-48d5-b063-00b9d2dd4078) (*OCEANS > OCEAN TEMPERATURE*) --- Ch. 02, 03, 06; App. E
+- [TIDAL CURRENTS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/54ab2e0e-8e36-48e8-b020-ea9a5b453373) (*OCEANS > TIDES*) --- Ch. 08; App. E
 - [TIDES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/e3bef663-6116-4f15-995c-38c7cdc9652c) (*OCEANS*) --- Ch. 06
-- [TOOTHED WHALES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/1e2a4882-d1e9-4e1a-a2a5-efc449133bf5) (*BIOLOGICAL CLASSIFICATION > ANIMALS/VERTEBRATES > MAMMALS > CETACEANS*) --- Ch. 14, 15, 17
-- [TOTAL AMBIENT NOISE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/f1f90445-4272-4390-92b1-2efc626a9ed1) (*OCEANS > OCEAN ACOUSTICS > AMBIENT NOISE*) --- Ch. 03, 15, 17; App. A
-- [TRANSPORTATION](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/37a6c8e2-f2ac-48a4-a4fa-d80f700f68db) (*HUMAN DIMENSIONS > INFRASTRUCTURE*) --- Ch. 17
-- [TREATY AGREEMENTS/RESULTS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/4dad174d-9419-4634-84f0-7eeb1d517241) (*HUMAN DIMENSIONS > ENVIRONMENTAL GOVERNANCE/MANAGEMENT*) --- Ch. 15
-- [TSUNAMIS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/7a79a3f3-1817-4c9f-8485-550a022b5a8d) (*OCEANS > OCEAN WAVES*) --- Ch. 12, 13
+- [TOOTHED WHALES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/1e2a4882-d1e9-4e1a-a2a5-efc449133bf5) (*BIOLOGICAL CLASSIFICATION > ANIMALS/VERTEBRATES > MAMMALS > CETACEANS*) --- Ch. 14, 15, 17; App. E
+- [TOTAL AMBIENT NOISE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/f1f90445-4272-4390-92b1-2efc626a9ed1) (*OCEANS > OCEAN ACOUSTICS > AMBIENT NOISE*) --- Ch. 03, 15, 17; App. A, E
+- [TRANSPORTATION](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/37a6c8e2-f2ac-48a4-a4fa-d80f700f68db) (*HUMAN DIMENSIONS > INFRASTRUCTURE*) --- Ch. 17; App. E
+- [TREATY AGREEMENTS/RESULTS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/4dad174d-9419-4634-84f0-7eeb1d517241) (*HUMAN DIMENSIONS > ENVIRONMENTAL GOVERNANCE/MANAGEMENT*) --- Ch. 15; App. E
+- [TSUNAMIS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/7a79a3f3-1817-4c9f-8485-550a022b5a8d) (*OCEANS > OCEAN WAVES*) --- Ch. 12, 13; App. E
 - [TURBIDITY](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/68e2c729-f729-4936-af2e-0ecf7ee7d231) (*OCEANS > MARINE SEDIMENTS*) --- Ch. 10
-- [TURBULENCE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/b9f343a1-0b8d-4e88-91bc-21f5d551963f) (*OCEANS > OCEAN CIRCULATION*) --- Ch. 02, 08, 16, 17
+- [TURBULENCE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/b9f343a1-0b8d-4e88-91bc-21f5d551963f) (*OCEANS > OCEAN CIRCULATION*) --- Ch. 02, 08, 16, 17; App. E
 - [VOLCANIC ACTIVITY](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/1faaede0-2cd6-4447-b28b-0a28d9e2d067) (*SOLID EARTH > TECTONICS*) --- Ch. 12
-- [WATER DEPTH](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/ca477721-473b-40d7-a72b-4ffa963e48fb) (*OCEANS > BATHYMETRY/SEAFLOOR TOPOGRAPHY*) --- Ch. 06, 07
-- [WATER MASSES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/113edd07-7b1a-4082-b054-b58d3f23b93a) (*OCEANS > OCEAN CIRCULATION*) --- Ch. 02
-- [WATER PRESSURE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/dd025312-0d27-44e0-ae05-7cfcc1aa17f0) (*OCEANS > OCEAN PRESSURE*) --- Ch. 01, 04; App. A
+- [WATER DEPTH](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/ca477721-473b-40d7-a72b-4ffa963e48fb) (*OCEANS > BATHYMETRY/SEAFLOOR TOPOGRAPHY*) --- Ch. 06, 07; App. E
+- [WATER MASSES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/113edd07-7b1a-4082-b054-b58d3f23b93a) (*OCEANS > OCEAN CIRCULATION*) --- Ch. 02; App. E
+- [WATER PRESSURE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/dd025312-0d27-44e0-ae05-7cfcc1aa17f0) (*OCEANS > OCEAN PRESSURE*) --- Ch. 01, 04; App. A, E
 - [WATER TEMPERATURE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/46206e8c-8def-406f-9e62-da4e74633a58) (*OCEANS > OCEAN TEMPERATURE*) --- App. C
-- [WAVE SPECTRA](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/e79ff727-c598-4a1c-8b4f-b6019fcf386b) (*OCEANS > OCEAN WAVES*) --- Ch. 03
-- [WIND ENERGY PRODUCTION/USE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/b3a95e10-1c1d-41cf-8802-8bb1d3a41353) (*HUMAN DIMENSIONS > ECONOMIC RESOURCES > ENERGY PRODUCTION/USE*) --- Ch. 15
+- [WAVE SPECTRA](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/e79ff727-c598-4a1c-8b4f-b6019fcf386b) (*OCEANS > OCEAN WAVES*) --- Ch. 03; App. E
+- [WIND ENERGY PRODUCTION/USE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/b3a95e10-1c1d-41cf-8802-8bb1d3a41353) (*HUMAN DIMENSIONS > ECONOMIC RESOURCES > ENERGY PRODUCTION/USE*) --- Ch. 15; App. E
 - [WIND WAVES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/0c9adb35-b203-42d7-8ccf-b7f2079db7ce) (*OCEANS > OCEAN WAVES*) --- Ch. 02, 03
-- [ZOOPLANKTON](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/0399b52c-e3de-4dcc-9eb6-b1e3acf2cf1b) (*BIOSPHERE > ECOSYSTEMS > AQUATIC ECOSYSTEMS > PLANKTON*) --- Ch. 03, 08
+- [ZOOPLANKTON](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/0399b52c-e3de-4dcc-9eb6-b1e3acf2cf1b) (*BIOSPHERE > ECOSYSTEMS > AQUATIC ECOSYSTEMS > PLANKTON*) --- Ch. 03, 08; App. E
 
 **NASA GCMD Keywords:** [OCEAN ACOUSTICS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/0517ae1f-7617-4f3b-80cb-649178032825) · [METADATA HANDLING](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/a1fedfa9-569f-4313-8ce1-db95513c5469) · [DATA MANAGEMENT/DATA HANDLING](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/02d92216-70c6-437c-8c15-2b76f2132921)
 
 ### Instruments (`instruments`) {#sec-app-d-gcmd-instruments}
 
-The `instruments` scheme indexes **46** unique acoustic, seismic, oceanographic, and auxiliary sensor concepts referenced across Parts I--VI and Appendices A--D (`In Situ/Laboratory Instruments` and `Earth Remote Sensing Instruments` prefixes are shortened to `In Situ/Lab` and `Remote Sensing`).
+The `instruments` scheme supplies **46** unique sonar, hydrophone, seismometer, oceanographic, and recording-sensor concepts across the book.
 
-- [ACCELEROMETERS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/0fdcd01a-d31f-4f34-aecc-55f541147b52) (*In Situ/Lab > Magnetic/Motion Sensors > Accelerometers*) --- Ch. 12
-- [ACOUSTIC RECEIVERS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/b15d263b-6c51-4005-ba45-bfd2958fcd7d) (*In Situ/Lab > Profilers/Sounders > Acoustic Sounders*) --- Ch. 04, 05, 09; App. A, B, C
-- [Acoustic Sounders](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/b56d53ea-511f-486f-b917-26000794ab51) (*In Situ/Lab > Profilers/Sounders*) --- Ch. 04
-- [ACOUSTIC TAGS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/ed6cf3ed-3323-4946-9dd7-897581cc0a38) (*In Situ/Lab > Profilers/Sounders > Acoustic Sounders*) --- Ch. 14
-- [ADCP](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/ca8de50f-b795-42b7-9301-8baffe2de0f3) (*In Situ/Lab > Profilers/Sounders > Acoustic Sounders*) --- Ch. 00, 08, 09, 16, 18, 19; App. B, D
-- [AIRGUN ARRAYS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/424afb3c-b8d2-444d-b884-27e002a10374) (*In Situ/Lab > Profilers/Sounders*) --- Ch. 00, 10, 11, 15, 18, 19; App. A, B
-- [AZFP](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/832b400a-0b31-4200-923b-73314b983e12) (*In Situ/Lab > Profilers/Sounders > Acoustic Sounders*) --- Ch. 08; App. B
-- [BATHYTHERMOGRAPHS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/92f66be9-30e6-4d0e-b4a8-631fe9341b25) (*In Situ/Lab > Profilers/Sounders*) --- Ch. 02
-- [BENTHIC GRABS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/9461dfde-fc76-4a6e-8f9c-e1e8048008c3) (*In Situ/Lab > Samplers > Trawls/Nets*) --- Ch. 07
-- [BOTTOM PRESSURE GAUGES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/ed5e049a-e17a-469f-8de4-20d9faa94b26) (*In Situ/Lab > Gauges*) --- Ch. 12, 13; App. B
-- [CLOCKS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/8742da0d-37b0-4807-8f6b-fc9fd0a82c39) (*In Situ/Lab > Recorders/Loggers*) --- Ch. 12
-- [COMPASSES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/1edddcf6-ce7e-4056-a829-dcc29b5edb16) (*Remote Sensing > Passive Remote Sensing > Positioning/Navigation*) --- Ch. 11
-- [CTD](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/01cc0beb-7c9a-40ed-ad86-0661b41aee53) (*In Situ/Lab > Profilers/Sounders*) --- Ch. 02, 06, 18
-- [CURRENT METERS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/0ae93838-ebae-43cf-89bb-f6638300e385) (*In Situ/Lab > Current/Wind Meters*) --- Ch. 08
-- [DPG](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/39feceb3-722b-4ddb-935b-0c0e6e80410e) (*In Situ/Lab > Pressure/Height Meters*) --- Ch. 12
-- [ECHO SOUNDERS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/9b547aa7-4980-42dc-9f6b-4d35e2cc625c) (*Remote Sensing > Active Remote Sensing > Profilers/Sounders > Acoustic Sounders*) --- Ch. 06, 08, 10, 15, 16, 17, 18, 19; App. A, B
-- [GEOPHONES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/11572015-20da-4642-a3d9-af2ac25393a8) (*In Situ/Lab > Profilers/Sounders > Acoustic Sounders*) --- Ch. 04, 11, 12; App. B
-- [GLORIA](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/1d605dc5-d2ba-4a2f-877b-5bd9e4194424) (*In Situ/Lab > Profilers/Sounders > Acoustic Sounders*) --- Ch. 07
-- [GNSS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/41e9430e-97ad-4f89-8908-f3eb481591b1) (*Remote Sensing > Passive Remote Sensing > Positioning/Navigation*) --- Ch. 06, 11
-- [GPS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/47d0c7c0-683c-42a9-b53b-53b684972b52) (*Remote Sensing > Passive Remote Sensing > Positioning/Navigation*) --- Ch. 09
-- [GPS CLOCKS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/2ecf8017-d760-45ca-b32d-c1ff7c4897f2) (*Remote Sensing > Passive Remote Sensing > Positioning/Navigation > GPS*) --- Ch. 12
-- [GYROS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/01992a08-d5a3-4eb6-8b46-7e3caa395022) (*Remote Sensing > Passive Remote Sensing > Positioning/Navigation*) --- Ch. 09
-- [HYDROPHONES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/8adf0af6-f62f-4559-a17b-d9d7cb1bba14) (*In Situ/Lab > Profilers/Sounders > Acoustic Sounders*) --- Ch. 00, 01, 04, 05, 09, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19; App. A, B, C, D
-- [IMU](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/16268fa7-9efd-403d-9bcb-fc622d535ff6) (*In Situ/Lab > Recorders/Loggers*) --- Ch. 06, 09
-- [INS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/3077c378-f568-4923-a54f-b704f486c131) (*Remote Sensing > Passive Remote Sensing > Positioning/Navigation > Radio*) --- Ch. 06, 09
-- [LADCP](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/66f76605-67ef-4e76-9d96-7f1e2f9eeb80) (*In Situ/Lab > Profilers/Sounders*) --- Ch. 08; App. B
-- [LONG STREAMERS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/98413950-cfb7-4b13-bd1f-b2e4dc102410) (*In Situ/Lab > Profilers/Sounders*) --- Ch. 11; App. B
-- [MBES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/465e0298-da06-4bd8-bc57-b167a5253793) (*In Situ/Lab > Profilers/Sounders > Acoustic Sounders*) --- Ch. 00, 01, 02, 06, 16, 18, 19; App. B, D
-- [MSBS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/c00aa734-d7e6-405a-b346-d439a25d0cef) (*In Situ/Lab > Profilers/Sounders > Acoustic Sounders*) --- Ch. 06, 07
-- [Passive Acoustic Recorder](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/e455f0cf-b95e-4b05-9aab-fb0a2bfae36f) (*In Situ/Lab > Recorders/Loggers*) --- Ch. 04, 05, 14, 15, 16, 17, 18, 19; App. C
-- [Photon/Optical Detectors](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/8143e95e-a438-4a2a-82b2-6d7ae079fba7) (*In Situ/Lab*) --- Ch. 04
-- [PRESSURE TRANSDUCERS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/4d2ed1b9-cd43-497b-97d8-c1fcbc37dbba) (*In Situ/Lab > Pressure/Height Meters*) --- Ch. 01, 04; App. A, C
-- [Recorders/Loggers](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/ebfff02c-2e5a-476e-aafb-c00167bf2daa) (*In Situ/Lab*) --- Ch. 12
-- [SALINOMETERS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/ed79ec7b-a2df-4948-9877-b75e1fcb8782) (*In Situ/Lab > Recorders/Loggers*) --- Ch. 02; App. C
-- [SEISMIC REFLECTION PROFILERS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/db06e3f6-e765-4498-a292-9efeb2ad4c4f) (*In Situ/Lab > Profilers/Sounders*) --- Ch. 01, 10, 11
-- [SEISMOMETERS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/aac114f4-64ec-4117-9a4c-b7babe53f24a) (*In Situ/Lab > Magnetic/Motion Sensors > Seismometers*) --- Ch. 00, 12, 13, 18, 19; App. B
-- [SIDE-SCAN SONAR](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/c08fcc42-c060-4634-9ea8-1f5bf1a34c62) (*In Situ/Lab > Profilers/Sounders > Acoustic Sounders*) --- Ch. 07, 16, 18, 19; App. B
-- [SONAR](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/10040ca6-3809-4679-a41e-6a6efbb25ae8) (*In Situ/Lab > Profilers/Sounders > Acoustic Sounders*) --- Ch. 00, 01, 04, 05, 06, 07, 09, 10, 15, 16, 19; App. A, B, D
-- [SONOBUOYS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/ac87e18f-bf08-434d-9ed4-0e9be3baf152) (*In Situ/Lab > Profilers/Sounders > Acoustic Sounders*) --- Ch. 05
-- [SOSUS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/5c455392-a50e-44da-9da6-f0038cd28acb) (*In Situ/Lab > Profilers/Sounders > Acoustic Sounders*) --- Ch. 05, 19
-- [THERMOMETERS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/1cf3fcba-3195-45b8-a14c-dbaf7111b6df) (*In Situ/Lab > Temperature/Humidity Sensors > Thermometers*) --- App. C
-- [THERMOSALINOGRAPHS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/4d3420c1-c7dc-4320-a315-026066debbd6) (*In Situ/Lab > Profilers/Sounders*) --- Ch. 02
-- [TIDE GAUGES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/0595fdeb-9d82-49c0-a987-ff3892117cbd) (*In Situ/Lab > Gauges*) --- Ch. 06
-- [TRANSPONDERS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/3ceae8e3-4f8d-49d7-b07a-d779b5fb33c2) (*Remote Sensing > Passive Remote Sensing > Positioning/Navigation*) --- Ch. 09, 12, 19; App. A, B
-- [XBT](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/a76dd88f-8a2b-4bd2-867d-5b562b7b4f0d) (*In Situ/Lab > Profilers/Sounders*) --- Ch. 02
-- [XSV](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/41703169-78fa-4da7-b1e2-02e978a3f03a) (*Remote Sensing > Passive Remote Sensing > Profilers/Sounders*) --- Ch. 06
+- [ACCELEROMETERS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/0fdcd01a-d31f-4f34-aecc-55f541147b52) (*In Situ/Laboratory Instruments > Magnetic/Motion Sensors > Accelerometers*) --- Ch. 12; App. E
+- [ACOUSTIC RECEIVERS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/b15d263b-6c51-4005-ba45-bfd2958fcd7d) (*In Situ/Laboratory Instruments > Profilers/Sounders > Acoustic Sounders*) --- Ch. 04, 05, 09; App. A, B, C, E
+- [Acoustic Sounders](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/b56d53ea-511f-486f-b917-26000794ab51) (*In Situ/Laboratory Instruments > Profilers/Sounders*) --- Ch. 04
+- [ACOUSTIC TAGS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/ed6cf3ed-3323-4946-9dd7-897581cc0a38) (*In Situ/Laboratory Instruments > Profilers/Sounders > Acoustic Sounders*) --- Ch. 14; App. E
+- [ADCP](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/ca8de50f-b795-42b7-9301-8baffe2de0f3) (*In Situ/Laboratory Instruments > Profilers/Sounders > Acoustic Sounders*) --- Ch. 00, 08, 09, 16, 18, 19; App. B, D, E
+- [AIRGUN ARRAYS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/424afb3c-b8d2-444d-b884-27e002a10374) (*In Situ/Laboratory Instruments > Profilers/Sounders*) --- Ch. 00, 10, 11, 15, 18, 19; App. A, B, E
+- [AZFP](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/832b400a-0b31-4200-923b-73314b983e12) (*In Situ/Laboratory Instruments > Profilers/Sounders > Acoustic Sounders*) --- Ch. 08; App. B, E
+- [BATHYTHERMOGRAPHS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/92f66be9-30e6-4d0e-b4a8-631fe9341b25) (*In Situ/Laboratory Instruments > Profilers/Sounders*) --- Ch. 02; App. E
+- [BENTHIC GRABS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/9461dfde-fc76-4a6e-8f9c-e1e8048008c3) (*In Situ/Laboratory Instruments > Samplers > Trawls/Nets*) --- Ch. 07
+- [BOTTOM PRESSURE GAUGES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/ed5e049a-e17a-469f-8de4-20d9faa94b26) (*In Situ/Laboratory Instruments > Gauges*) --- Ch. 12, 13; App. B, E
+- [CLOCKS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/8742da0d-37b0-4807-8f6b-fc9fd0a82c39) (*In Situ/Laboratory Instruments > Recorders/Loggers*) --- Ch. 12
+- [COMPASSES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/1edddcf6-ce7e-4056-a829-dcc29b5edb16) (*Earth Remote Sensing Instruments > Passive Remote Sensing > Positioning/Navigation*) --- Ch. 11
+- [CTD](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/01cc0beb-7c9a-40ed-ad86-0661b41aee53) (*In Situ/Laboratory Instruments > Profilers/Sounders*) --- Ch. 02, 06, 18; App. E
+- [CURRENT METERS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/0ae93838-ebae-43cf-89bb-f6638300e385) (*In Situ/Laboratory Instruments > Current/Wind Meters*) --- Ch. 08; App. E
+- [DPG](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/39feceb3-722b-4ddb-935b-0c0e6e80410e) (*In Situ/Laboratory Instruments > Pressure/Height Meters*) --- Ch. 12; App. E
+- [ECHO SOUNDERS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/9b547aa7-4980-42dc-9f6b-4d35e2cc625c) (*Earth Remote Sensing Instruments > Active Remote Sensing > Profilers/Sounders > Acoustic Sounders*) --- Ch. 06, 08, 10, 15, 16, 17, 18, 19; App. A, B, E
+- [GEOPHONES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/11572015-20da-4642-a3d9-af2ac25393a8) (*In Situ/Laboratory Instruments > Profilers/Sounders > Acoustic Sounders*) --- Ch. 04, 11, 12; App. B, E
+- [GLORIA](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/1d605dc5-d2ba-4a2f-877b-5bd9e4194424) (*In Situ/Laboratory Instruments > Profilers/Sounders > Acoustic Sounders*) --- Ch. 07; App. E
+- [GNSS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/41e9430e-97ad-4f89-8908-f3eb481591b1) (*Earth Remote Sensing Instruments > Passive Remote Sensing > Positioning/Navigation*) --- Ch. 06, 11; App. E
+- [GPS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/47d0c7c0-683c-42a9-b53b-53b684972b52) (*Earth Remote Sensing Instruments > Passive Remote Sensing > Positioning/Navigation*) --- Ch. 09
+- [GPS CLOCKS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/2ecf8017-d760-45ca-b32d-c1ff7c4897f2) (*Earth Remote Sensing Instruments > Passive Remote Sensing > Positioning/Navigation > GPS*) --- Ch. 12; App. E
+- [GYROS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/01992a08-d5a3-4eb6-8b46-7e3caa395022) (*Earth Remote Sensing Instruments > Passive Remote Sensing > Positioning/Navigation*) --- Ch. 09; App. E
+- [HYDROPHONES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/8adf0af6-f62f-4559-a17b-d9d7cb1bba14) (*In Situ/Laboratory Instruments > Profilers/Sounders > Acoustic Sounders*) --- Ch. 00, 01, 04, 05, 09, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19; App. A, B, C, D, E
+- [IMU](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/16268fa7-9efd-403d-9bcb-fc622d535ff6) (*In Situ/Laboratory Instruments > Recorders/Loggers*) --- Ch. 06, 09; App. E
+- [INS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/3077c378-f568-4923-a54f-b704f486c131) (*Earth Remote Sensing Instruments > Passive Remote Sensing > Positioning/Navigation > Radio*) --- Ch. 06, 09; App. E
+- [LADCP](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/66f76605-67ef-4e76-9d96-7f1e2f9eeb80) (*In Situ/Laboratory Instruments > Profilers/Sounders*) --- Ch. 08; App. B, E
+- [LONG STREAMERS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/98413950-cfb7-4b13-bd1f-b2e4dc102410) (*In Situ/Laboratory Instruments > Profilers/Sounders*) --- Ch. 11; App. B, E
+- [MBES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/465e0298-da06-4bd8-bc57-b167a5253793) (*In Situ/Laboratory Instruments > Profilers/Sounders > Acoustic Sounders*) --- Ch. 00, 01, 02, 06, 16, 18, 19; App. B, D, E
+- [MSBS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/c00aa734-d7e6-405a-b346-d439a25d0cef) (*In Situ/Laboratory Instruments > Profilers/Sounders > Acoustic Sounders*) --- Ch. 06, 07
+- [Passive Acoustic Recorder](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/e455f0cf-b95e-4b05-9aab-fb0a2bfae36f) (*In Situ/Laboratory Instruments > Recorders/Loggers*) --- Ch. 04, 05, 14, 15, 16, 17, 18, 19; App. C, E
+- [Photon/Optical Detectors](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/8143e95e-a438-4a2a-82b2-6d7ae079fba7) (*In Situ/Laboratory Instruments*) --- Ch. 04; App. E
+- [PRESSURE TRANSDUCERS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/4d2ed1b9-cd43-497b-97d8-c1fcbc37dbba) (*In Situ/Laboratory Instruments > Pressure/Height Meters*) --- Ch. 01, 04; App. A, C, E
+- [Recorders/Loggers](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/ebfff02c-2e5a-476e-aafb-c00167bf2daa) (*In Situ/Laboratory Instruments*) --- Ch. 12; App. E
+- [SALINOMETERS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/ed79ec7b-a2df-4948-9877-b75e1fcb8782) (*In Situ/Laboratory Instruments > Recorders/Loggers*) --- Ch. 02; App. C
+- [SEISMIC REFLECTION PROFILERS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/db06e3f6-e765-4498-a292-9efeb2ad4c4f) (*In Situ/Laboratory Instruments > Profilers/Sounders*) --- Ch. 01, 10, 11; App. E
+- [SEISMOMETERS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/aac114f4-64ec-4117-9a4c-b7babe53f24a) (*In Situ/Laboratory Instruments > Magnetic/Motion Sensors > Seismometers*) --- Ch. 00, 12, 13, 18, 19; App. B, E
+- [SIDE-SCAN SONAR](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/c08fcc42-c060-4634-9ea8-1f5bf1a34c62) (*In Situ/Laboratory Instruments > Profilers/Sounders > Acoustic Sounders*) --- Ch. 07, 16, 18, 19; App. B, E
+- [SONAR](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/10040ca6-3809-4679-a41e-6a6efbb25ae8) (*In Situ/Laboratory Instruments > Profilers/Sounders > Acoustic Sounders*) --- Ch. 00, 01, 04, 05, 06, 07, 09, 10, 15, 16, 19; App. A, B, D, E
+- [SONOBUOYS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/ac87e18f-bf08-434d-9ed4-0e9be3baf152) (*In Situ/Laboratory Instruments > Profilers/Sounders > Acoustic Sounders*) --- Ch. 05; App. E
+- [SOSUS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/5c455392-a50e-44da-9da6-f0038cd28acb) (*In Situ/Laboratory Instruments > Profilers/Sounders > Acoustic Sounders*) --- Ch. 05, 19; App. E
+- [THERMOMETERS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/1cf3fcba-3195-45b8-a14c-dbaf7111b6df) (*In Situ/Laboratory Instruments > Temperature/Humidity Sensors > Thermometers*) --- App. C
+- [THERMOSALINOGRAPHS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/4d3420c1-c7dc-4320-a315-026066debbd6) (*In Situ/Laboratory Instruments > Profilers/Sounders*) --- Ch. 02; App. E
+- [TIDE GAUGES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/0595fdeb-9d82-49c0-a987-ff3892117cbd) (*In Situ/Laboratory Instruments > Gauges*) --- Ch. 06
+- [TRANSPONDERS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/3ceae8e3-4f8d-49d7-b07a-d779b5fb33c2) (*Earth Remote Sensing Instruments > Passive Remote Sensing > Positioning/Navigation*) --- Ch. 09, 12, 19; App. A, B, E
+- [XBT](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/a76dd88f-8a2b-4bd2-867d-5b562b7b4f0d) (*In Situ/Laboratory Instruments > Profilers/Sounders*) --- Ch. 02; App. E
+- [XSV](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/41703169-78fa-4da7-b1e2-02e978a3f03a) (*Earth Remote Sensing Instruments > Passive Remote Sensing > Profilers/Sounders*) --- Ch. 06; App. E
 
 **NASA GCMD Keywords:** [SONAR](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/10040ca6-3809-4679-a41e-6a6efbb25ae8) · [HYDROPHONES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/8adf0af6-f62f-4559-a17b-d9d7cb1bba14) · [MBES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/465e0298-da06-4bd8-bc57-b167a5253793) · [ADCP](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/ca8de50f-b795-42b7-9301-8baffe2de0f3)
 
 ### Platforms (`platforms`) {#sec-app-d-gcmd-platforms}
 
-The `platforms` scheme captures **21** unique surface, subsurface, autonomous, moored, and cabled observing platforms.
+The `platforms` scheme supplies **21** unique vessel, autonomous-vehicle, buoy, mooring, and seafloor-observatory concepts across the book.
 
-- [Argo-Float](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/platforms/664e984c-b02d-4516-95b5-2afe0b56d7f7) (*Water-based Platforms > Buoys > Unmoored*) --- Ch. 02, 13
-- [AUVS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/platforms/1ea3829f-9479-46f5-a075-315da09867ae) (*Water-based Platforms > Uncrewed Vehicles > Subsurface*) --- Ch. 00, 05, 06, 07, 08, 09, 10, 16, 19; App. B, D
+- [Argo-Float](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/platforms/664e984c-b02d-4516-95b5-2afe0b56d7f7) (*Water-based Platforms > Buoys > Unmoored*) --- Ch. 02, 13; App. E
+- [AUVS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/platforms/1ea3829f-9479-46f5-a075-315da09867ae) (*Water-based Platforms > Uncrewed Vehicles > Subsurface*) --- Ch. 00, 05, 06, 07, 08, 09, 10, 16, 19; App. B, D, E
 - [BUOYS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/platforms/3c5df34c-b231-460d-b3b6-4145c1fa8f25) (*Water-based Platforms > Buoys > Moored*) --- Ch. 17
 - [Ecomapper](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/platforms/f915e94c-6fa1-49d5-886e-25829562291c) (*Water-based Platforms > Uncrewed Vehicles > Subsurface*) --- Ch. 16
 - [HELICOPTER](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/platforms/06e037ed-f463-4fa3-a23e-8f694b321eb1) (*Air-based Platforms > Rotorcraft/Helicopter*) --- Ch. 05
 - [LABORATORY](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/platforms/3cbb9f17-ddb1-48d3-a507-786887e485af) (*Other > Physical Models*) --- App. C
-- [MOORINGS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/platforms/fbcd0c2b-f8ac-4199-9a37-5e7a39150730) (*Water-based Platforms > Buoys > Moored*) --- Ch. 02, 08, 09, 13, 14, 17; App. B, D
+- [MOORINGS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/platforms/fbcd0c2b-f8ac-4199-9a37-5e7a39150730) (*Water-based Platforms > Buoys > Moored*) --- Ch. 02, 08, 09, 13, 14, 17; App. B, D, E
 - [Okeanos Explorer](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/platforms/4838472f-2b4c-4107-bd9e-3bf78a7c5562) (*Water-based Platforms > Vessels > Surface*) --- Ch. 16
-- [R/V Revelle](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/platforms/191fabb6-98e2-49c7-b9d1-b70cfdcf0733) (*Water-based Platforms > Vessels > Surface*) --- Ch. 16
-- [R/V Sally Ride](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/platforms/3d58c65d-cca7-4a69-a882-c18b801411c6) (*Water-based Platforms > Vessels > Surface*) --- Ch. 16
-- [R/V TANGAROA](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/platforms/c99251bf-e937-4d59-8899-54d7b71a5667) (*Water-based Platforms > Vessels > Surface*) --- Ch. 11
-- [ROVS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/platforms/3d5edc3b-2f75-45a3-a02e-59b6a88c2652) (*Water-based Platforms > Uncrewed Vehicles > Subsurface*) --- Ch. 07, 09, 12, 19; App. B
-- [Saildrone](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/platforms/6077a16e-dc27-47ba-b2b8-6ae731615925) (*Water-based Platforms > Uncrewed Vehicles > Surface*) --- Ch. 08, 16
+- [R/V Revelle](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/platforms/191fabb6-98e2-49c7-b9d1-b70cfdcf0733) (*Water-based Platforms > Vessels > Surface*) --- Ch. 16; App. E
+- [R/V Sally Ride](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/platforms/3d58c65d-cca7-4a69-a882-c18b801411c6) (*Water-based Platforms > Vessels > Surface*) --- Ch. 16; App. E
+- [R/V TANGAROA](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/platforms/c99251bf-e937-4d59-8899-54d7b71a5667) (*Water-based Platforms > Vessels > Surface*) --- Ch. 11; App. E
+- [ROVS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/platforms/3d5edc3b-2f75-45a3-a02e-59b6a88c2652) (*Water-based Platforms > Uncrewed Vehicles > Subsurface*) --- Ch. 07, 09, 12, 19; App. B, E
+- [Saildrone](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/platforms/6077a16e-dc27-47ba-b2b8-6ae731615925) (*Water-based Platforms > Uncrewed Vehicles > Surface*) --- Ch. 08, 16; App. E
 - [SEAGLIDER](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/platforms/51edfe40-a819-400d-9067-5d114b27b825) (*Water-based Platforms > Uncrewed Vehicles > Subsurface*) --- Ch. 09, 14, 16
 - [SEASOAR](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/platforms/d975d656-aa72-41fe-857f-1aa15b0543e2) (*Water-based Platforms > Uncrewed Vehicles > Subsurface*) --- Ch. 16
-- [SEISMOLOGICAL STATIONS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/platforms/182fc560-a2b1-4c9d-9acf-febe0e1bf179) (*Land-based Platforms > Permanent Land Sites*) --- Ch. 12
-- [Ships](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/platforms/1bb21d0f-bf48-42b5-8e09-cc0d58407e4a) (*Water-based Platforms > Vessels > Surface*) --- Ch. 00, 02, 05, 06, 08, 09, 10, 11, 12, 15, 16, 17; App. B
-- [SUBMARINE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/platforms/9e903361-9170-421b-b0ab-3fa6d160c20a) (*Water-based Platforms > Vessels > Subsurface*) --- Ch. 05, 09
-- [Uncrewed Vehicles](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/platforms/b0488156-f2de-4635-b8b0-ec8d70ee8622) (*Water-based Platforms*) --- Ch. 16
+- [SEISMOLOGICAL STATIONS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/platforms/182fc560-a2b1-4c9d-9acf-febe0e1bf179) (*Land-based Platforms > Permanent Land Sites*) --- Ch. 12; App. E
+- [Ships](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/platforms/1bb21d0f-bf48-42b5-8e09-cc0d58407e4a) (*Water-based Platforms > Vessels > Surface*) --- Ch. 00, 02, 05, 06, 08, 09, 10, 11, 12, 15, 16, 17; App. B, E
+- [SUBMARINE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/platforms/9e903361-9170-421b-b0ab-3fa6d160c20a) (*Water-based Platforms > Vessels > Subsurface*) --- Ch. 05, 09; App. E
+- [Uncrewed Vehicles](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/platforms/b0488156-f2de-4635-b8b0-ec8d70ee8622) (*Water-based Platforms*) --- Ch. 16; App. E
 - [Vessels](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/platforms/f843aa6e-0f5a-4e1d-9c9f-96169a283789) (*Water-based Platforms*) --- Ch. 09, 17; App. C, D
-- [Wave Glider](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/platforms/ef8c4927-8814-482c-947d-002a2b3342a7) (*Water-based Platforms > Uncrewed Vehicles > Surface*) --- Ch. 14, 16
+- [Wave Glider](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/platforms/ef8c4927-8814-482c-947d-002a2b3342a7) (*Water-based Platforms > Uncrewed Vehicles > Surface*) --- Ch. 14, 16; App. E
 
 **NASA GCMD Keywords:** [Vessels](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/platforms/f843aa6e-0f5a-4e1d-9c9f-96169a283789) · [AUVS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/platforms/1ea3829f-9479-46f5-a075-315da09867ae) · [MOORINGS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/platforms/fbcd0c2b-f8ac-4199-9a37-5e7a39150730)
 
 ### Providers (`providers`) {#sec-app-d-gcmd-providers}
 
-The `providers` scheme records **42** unique oceanographic institutions, hydrographic agencies, data centers, and research consortia cited in the text.
+The `providers` scheme supplies **42** unique agencies, research institutions, data archives, and standards bodies across the book (legacy `http://` URL fragments embedded inside upstream KMS hierarchy strings are omitted).
 
-- [AWI](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/75592ef1-3940-4d00-9dd1-cfc57ab9f30c) (*Consortia/Inst.*) --- Ch. 10
-- [BGS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/0e436b71-d2c2-401f-8995-2ba9b3a085fb) (*Non-U.S. Gov > UNITED KINGDOM*) --- Ch. 10
-- [CA/DFO/CHS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/cd206a1e-8315-47df-8272-d6454b9d90ea) (*Non-U.S. Gov > CANADA*) --- Ch. 06
-- [COLUMBIA/LDEO](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/f6751307-19d8-4672-b1d1-93de7d1cf1ca) (*Academic*) --- Ch. 01, 11, 13
-- [COLUMBIA/LDEO/MGDS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/3d276910-5fbe-4a6e-b2e9-ce39a2f853e8) (*Academic*) --- Ch. 06, 11, 19
-- [DE/BSH/DOD](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/f1f1fb61-9e69-4129-90c3-26e88584e38d) (*Non-U.S. Gov > GERMANY*) --- Ch. 15
-- [DOC/NOAA/NESDIS/NCEI](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/e59896e0-3b4d-43ea-9348-f1f456305d05) (*U.S. Federal > DOC > NOAA*) --- Ch. 02, 06, 18, 19; App. D
-- [DOC/NOAA/NMFS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/85c2a291-71e2-4b51-811b-e469ed6c065c) (*U.S. Federal > DOC > NOAA*) --- Ch. 15, 17, 19
-- [DOC/NOAA/NMFS/AFSC](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/4271e7d0-b722-4039-9d1a-ee3a0d2c5de0) (*U.S. Federal > DOC > NOAA*) --- Ch. 08
-- [DOC/NOAA/NMFS/AFSC/MML](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/1b38ecb4-294d-4b16-a219-bf469faeb4e8) (*U.S. Federal > DOC > NOAA*) --- Ch. 14
-- [DOC/NOAA/NMFS/NEFSC](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/606eeab8-cea7-40aa-8d0c-be40db6910f5) (*U.S. Federal > DOC > NOAA*) --- Ch. 14
-- [DOC/NOAA/NMFS/NWFSC](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/1f2c9f37-3a81-4fca-8e3c-1496a4054afd) (*U.S. Federal > DOC > NOAA*) --- Ch. 08
-- [DOC/NOAA/NMFS/OPR](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/267d179b-5498-4793-bdc5-2e1be774cb28) (*U.S. Federal > DOC > NOAA*) --- Ch. 15
-- [DOC/NOAA/NMFS/SWFSC](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/85780196-fada-4b93-883b-517b4edbc5ff) (*U.S. Federal > DOC > NOAA*) --- Ch. 08
-- [DOC/NOAA/NOS/OCS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/f27d3753-a59c-4b4c-be12-3fc608f82e96) (*U.S. Federal > DOC > NOAA*) --- Ch. 06, 19
-- [DOC/NOAA/OAR/PMEL](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/8b9573fe-8097-41b7-9c0a-38627e8d7810) (*U.S. Federal > DOC > NOAA*) --- Ch. 13, 19
-- [DOD/USNAVY/NPS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/63e1e75b-33e4-4f7c-9e25-b712378de1f0) (*U.S. Federal > DOD*) --- Ch. 05
-- [DOD/USNAVY/NRL/OCEANOGRAPHY](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/8b406cf9-54b0-4465-8052-bd52b36806de) (*U.S. Federal > DOD*) --- Ch. 04, 05, 19
-- [DOI/BOEM](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/a31a403f-50e9-481a-a45a-69502cf0fd5a) (*U.S. Federal > DOI*) --- Ch. 15
-- [ESDIS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/9d74b626-b2cb-4004-a7af-966d57a53794) (*U.S. Federal > NASA*) --- App. D
-- [FR/IFREMER/SISMER](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/a7c2e216-db6b-4d39-9852-6dff5f6aba2e) (*Non-U.S. Gov > FRANCE*) --- Ch. 06, 09
-- [ICES/SVC\_HYDR](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/3fae46a2-dfc1-4edb-bb4f-2c10457bf1e1) (*Multinational*) --- Ch. 08, 17
-- [IFM-GEOMAR](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/a73b29e9-6c79-43b7-9a17-12d5bbf46e94) (*Consortia/Inst.*) --- Ch. 11
-- [IRIS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/287624af-bd86-47a9-bde4-0d1d3d805616) (*Consortia/Inst.*) --- Ch. 11, 13, 18
-- [JP/JAMSTEC](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/dd1b29eb-fdf9-4b5f-a4df-9b7034e92870) (*Non-U.S. Gov > JAPAN*) --- Ch. 09, 19
-- [JP/NIED](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/1a68800b-fb0e-4761-ad30-838f57b17ad1) (*Non-U.S. Gov > JAPAN*) --- Ch. 13
-- [MBARI](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/62b67faa-77bd-4acd-bd68-214b0e34bc2b) (*Consortia/Inst.*) --- Ch. 06, 09, 14, 18
-- [NO/IMR](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/44b3abf0-e4dd-4d4a-8aa4-3bd65986ec27) (*Non-U.S. Gov > NORWAY*) --- Ch. 08, 17
+- [AWI](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/75592ef1-3940-4d00-9dd1-cfc57ab9f30c) (*CONSORTIA/INSTITUTIONS*) --- Ch. 10; App. E
+- [BGS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/0e436b71-d2c2-401f-8995-2ba9b3a085fb) (*GOVERNMENT AGENCIES-NON-US > UNITED KINGDOM*) --- Ch. 10
+- [CA/DFO/CHS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/cd206a1e-8315-47df-8272-d6454b9d90ea) (*GOVERNMENT AGENCIES-NON-US > CANADA*) --- Ch. 06
+- [COLUMBIA/LDEO](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/f6751307-19d8-4672-b1d1-93de7d1cf1ca) (*ACADEMIC*) --- Ch. 01, 11, 13
+- [COLUMBIA/LDEO/MGDS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/3d276910-5fbe-4a6e-b2e9-ce39a2f853e8) (*ACADEMIC*) --- Ch. 06, 11, 19
+- [DE/BSH/DOD](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/f1f1fb61-9e69-4129-90c3-26e88584e38d) (*GOVERNMENT AGENCIES-NON-US > GERMANY*) --- Ch. 15; App. E
+- [DOC/NOAA/NESDIS/NCEI](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/e59896e0-3b4d-43ea-9348-f1f456305d05) (*GOVERNMENT AGENCIES-U.S. FEDERAL AGENCIES > DOC > NOAA*) --- Ch. 02, 06, 18, 19; App. D, E
+- [DOC/NOAA/NMFS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/85c2a291-71e2-4b51-811b-e469ed6c065c) (*GOVERNMENT AGENCIES-U.S. FEDERAL AGENCIES > DOC > NOAA*) --- Ch. 15, 17, 19; App. E
+- [DOC/NOAA/NMFS/AFSC](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/4271e7d0-b722-4039-9d1a-ee3a0d2c5de0) (*GOVERNMENT AGENCIES-U.S. FEDERAL AGENCIES > DOC > NOAA*) --- Ch. 08
+- [DOC/NOAA/NMFS/AFSC/MML](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/1b38ecb4-294d-4b16-a219-bf469faeb4e8) (*GOVERNMENT AGENCIES-U.S. FEDERAL AGENCIES > DOC > NOAA*) --- Ch. 14
+- [DOC/NOAA/NMFS/NEFSC](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/606eeab8-cea7-40aa-8d0c-be40db6910f5) (*GOVERNMENT AGENCIES-U.S. FEDERAL AGENCIES > DOC > NOAA*) --- Ch. 14
+- [DOC/NOAA/NMFS/NWFSC](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/1f2c9f37-3a81-4fca-8e3c-1496a4054afd) (*GOVERNMENT AGENCIES-U.S. FEDERAL AGENCIES > DOC > NOAA*) --- Ch. 08
+- [DOC/NOAA/NMFS/OPR](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/267d179b-5498-4793-bdc5-2e1be774cb28) (*GOVERNMENT AGENCIES-U.S. FEDERAL AGENCIES > DOC > NOAA*) --- Ch. 15
+- [DOC/NOAA/NMFS/SWFSC](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/85780196-fada-4b93-883b-517b4edbc5ff) (*GOVERNMENT AGENCIES-U.S. FEDERAL AGENCIES > DOC > NOAA*) --- Ch. 08
+- [DOC/NOAA/NOS/OCS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/f27d3753-a59c-4b4c-be12-3fc608f82e96) (*GOVERNMENT AGENCIES-U.S. FEDERAL AGENCIES > DOC > NOAA*) --- Ch. 06, 19; App. E
+- [DOC/NOAA/OAR/PMEL](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/8b9573fe-8097-41b7-9c0a-38627e8d7810) (*GOVERNMENT AGENCIES-U.S. FEDERAL AGENCIES > DOC > NOAA*) --- Ch. 13, 19; App. E
+- [DOD/USNAVY/NPS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/63e1e75b-33e4-4f7c-9e25-b712378de1f0) (*GOVERNMENT AGENCIES-U.S. FEDERAL AGENCIES > DOD*) --- Ch. 05
+- [DOD/USNAVY/NRL/OCEANOGRAPHY](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/8b406cf9-54b0-4465-8052-bd52b36806de) (*GOVERNMENT AGENCIES-U.S. FEDERAL AGENCIES > DOD*) --- Ch. 04, 05, 19; App. E
+- [DOI/BOEM](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/a31a403f-50e9-481a-a45a-69502cf0fd5a) (*GOVERNMENT AGENCIES-U.S. FEDERAL AGENCIES > DOI*) --- Ch. 15; App. E
+- [ESDIS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/9d74b626-b2cb-4004-a7af-966d57a53794) (*GOVERNMENT AGENCIES-U.S. FEDERAL AGENCIES > NASA*) --- App. D
+- [FR/IFREMER/SISMER](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/a7c2e216-db6b-4d39-9852-6dff5f6aba2e) (*GOVERNMENT AGENCIES-NON-US > FRANCE*) --- Ch. 06, 09; App. E
+- [ICES/SVC_HYDR](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/3fae46a2-dfc1-4edb-bb4f-2c10457bf1e1) (*MULTINATIONAL ORGANIZATIONS*) --- Ch. 08, 17; App. E
+- [IFM-GEOMAR](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/a73b29e9-6c79-43b7-9a17-12d5bbf46e94) (*CONSORTIA/INSTITUTIONS*) --- Ch. 11
+- [IRIS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/287624af-bd86-47a9-bde4-0d1d3d805616) (*CONSORTIA/INSTITUTIONS*) --- Ch. 11, 13, 18
+- [JP/JAMSTEC](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/dd1b29eb-fdf9-4b5f-a4df-9b7034e92870) (*GOVERNMENT AGENCIES-NON-US > JAPAN*) --- Ch. 09, 19
+- [JP/NIED](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/1a68800b-fb0e-4761-ad30-838f57b17ad1) (*GOVERNMENT AGENCIES-NON-US > JAPAN*) --- Ch. 13; App. E
+- [MBARI](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/62b67faa-77bd-4acd-bd68-214b0e34bc2b) (*CONSORTIA/INSTITUTIONS*) --- Ch. 06, 09, 14, 18; App. E
+- [NO/IMR](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/44b3abf0-e4dd-4d4a-8aa4-3bd65986ec27) (*GOVERNMENT AGENCIES-NON-US > NORWAY*) --- Ch. 08, 17; App. E
 - [PANGEO](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/c699c446-bed7-4b8f-987a-6d5b36ad9984) (*NON-GOVERNMENT/NON-PROFIT ORGANIZATIONS*) --- Ch. 18
-- [SCRIPPS/IGPP](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/13b739da-41c4-4dc4-93c4-95408d05a6db) (*Consortia/Inst.*) --- Ch. 01, 13
-- [SCRIPPS/IOD](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/68e5726e-2521-42e2-9857-518770682d2c) (*Consortia/Inst.*) --- Ch. 02
-- [SCRIPPS/MARINE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/84fddbe2-7376-4264-85af-3545f45869e0) (*Consortia/Inst.*) --- Ch. 03, 08, 14, 15, 19
-- [SMRU](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/66c22c78-1371-430c-af11-7b47f50e84c9) (*Academic*) --- Ch. 14, 15
-- [U-SOTON/NOC](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/b092e798-3bcd-42a3-9ffb-0a28bd4ea35b) (*Academic*) --- Ch. 07
-- [UHI/SOEST/OCEAN/JASADCP](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/c15add1c-9c47-480a-b861-9dfb2b4c68f3) (*Academic*) --- Ch. 08
-- [UK/MOD/DSTL](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/5b223acd-5976-4eb5-a59f-03737a5c9b8c) (*Non-U.S. Gov > UNITED KINGDOM*) --- Ch. 04, 05, 19
-- [UNH/CCOM-JHC](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/024cba86-f22e-4884-a481-7b33a672cf7c) (*Academic*) --- Ch. 01, 06, 07, 10, 19
-- [UTX-AUSTIN/ARL](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/86412c60-afa5-4aa7-b5df-6be3b2ffdc43) (*Academic*) --- Ch. 01, 19
-- [UWA/APL](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/cd9fed35-fc69-4d0c-bbc1-cfb8dd874917) (*Academic*) --- Ch. 01, 03, 05, 07, 09, 19
-- [UWA/APL/PSC](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/c8065475-d80f-4708-b4fb-73c9fb4fa7ba) (*Academic*) --- Ch. 03
-- [WHOI](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/1fb3e61a-c0b3-4118-ad19-97fc26b0243c) (*Consortia/Inst.*) --- Ch. 02, 03, 08, 09, 10, 11, 14, 19; App. D
-- [WHOI/AOPE/OAL](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/2ce7b9c3-440a-4e96-a548-d783bbc3f05a) (*Consortia/Inst.*) --- Ch. 01, 03, 04, 05, 09, 15
+- [SCRIPPS/IGPP](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/13b739da-41c4-4dc4-93c4-95408d05a6db) (*CONSORTIA/INSTITUTIONS*) --- Ch. 01, 13; App. E
+- [SCRIPPS/IOD](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/68e5726e-2521-42e2-9857-518770682d2c) (*CONSORTIA/INSTITUTIONS*) --- Ch. 02
+- [SCRIPPS/MARINE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/84fddbe2-7376-4264-85af-3545f45869e0) (*CONSORTIA/INSTITUTIONS*) --- Ch. 03, 08, 14, 15, 19
+- [SMRU](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/66c22c78-1371-430c-af11-7b47f50e84c9) (*ACADEMIC*) --- Ch. 14, 15; App. E
+- [U-SOTON/NOC](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/b092e798-3bcd-42a3-9ffb-0a28bd4ea35b) (*ACADEMIC*) --- Ch. 07; App. E
+- [UHI/SOEST/OCEAN/JASADCP](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/c15add1c-9c47-480a-b861-9dfb2b4c68f3) (*ACADEMIC*) --- Ch. 08; App. E
+- [UK/MOD/DSTL](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/5b223acd-5976-4eb5-a59f-03737a5c9b8c) (*GOVERNMENT AGENCIES-NON-US > UNITED KINGDOM*) --- Ch. 04, 05, 19; App. E
+- [UNH/CCOM-JHC](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/024cba86-f22e-4884-a481-7b33a672cf7c) (*ACADEMIC*) --- Ch. 01, 06, 07, 10, 19; App. E
+- [UTX-AUSTIN/ARL](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/86412c60-afa5-4aa7-b5df-6be3b2ffdc43) (*ACADEMIC*) --- Ch. 01, 19
+- [UWA/APL](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/cd9fed35-fc69-4d0c-bbc1-cfb8dd874917) (*ACADEMIC*) --- Ch. 01, 03, 05, 07, 09, 19; App. E
+- [UWA/APL/PSC](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/c8065475-d80f-4708-b4fb-73c9fb4fa7ba) (*ACADEMIC*) --- Ch. 03
+- [WHOI](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/1fb3e61a-c0b3-4118-ad19-97fc26b0243c) (*CONSORTIA/INSTITUTIONS*) --- Ch. 02, 03, 08, 09, 10, 11, 14, 19; App. D, E
+- [WHOI/AOPE/OAL](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/2ce7b9c3-440a-4e96-a548-d783bbc3f05a) (*CONSORTIA/INSTITUTIONS*) --- Ch. 01, 03, 04, 05, 09, 15; App. E
 
 **NASA GCMD Keywords:** [ESDIS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/9d74b626-b2cb-4004-a7af-966d57a53794) · [DOC/NOAA/NESDIS/NCEI](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/e59896e0-3b4d-43ea-9348-f1f456305d05) · [WHOI](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/1fb3e61a-c0b3-4118-ad19-97fc26b0243c)
 
 ### Data Formats, Projects, Locations, and Content Types {#sec-app-d-gcmd-other}
 
-Four auxiliary KMS schemes---`DataFormat` (14), `locations` (1), `projects` (5), and `rucontenttype` (4)---contribute **24** additional concepts covering file containers, observing initiatives, solid-Earth regions, and software/data resource types.
+The remaining active KMS schemes supply **26** unique data-format, observing-project, geographic-location, and related-URL content-type concepts.
 
-- `DataFormat`: [COG](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/DataFormat/23a0f833-fc2b-4922-8998-371a4a18bd17) --- Ch. 18
-- `DataFormat`: [CSV](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/DataFormat/465809cc-e76c-4630-8594-bb8bd7a1a380) --- App. D
-- `DataFormat`: [GeoTIFF](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/DataFormat/668db73b-2a1c-4e92-8e0e-fda3131b4aac) --- Ch. 06, 07
-- `DataFormat`: [HDF5](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/DataFormat/1c406abc-104d-4517-96b8-dbbcf515f00f) --- Ch. 06, 14, 18
-- `DataFormat`: [JSON](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/DataFormat/6a602f95-1d4d-483f-90e6-674dec7bc01b) --- App. D
-- `DataFormat`: [miniSEED](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/DataFormat/3b7e3e2e-8f14-4e07-a84c-00dc9750cc10) --- Ch. 00, 13, 18
-- `DataFormat`: [NetCDF](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/DataFormat/f7fd0224-feaa-4a30-b5c1-0af088017f76) --- Ch. 00, 06, 08, 14, 18; App. D
-- `DataFormat`: [netCDF-4](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/DataFormat/30ea4e9a-4741-42c9-ad8f-f10930b35294) --- Ch. 08, 11
-- `DataFormat`: [Parquet](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/DataFormat/cbcdfa99-4403-4370-a8d1-03b2327a51aa) --- Ch. 18
-- `DataFormat`: [PNG](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/DataFormat/131c1f06-d827-4b0f-b2cf-d0585f221be1) --- App. D
-- `DataFormat`: [RAW](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/DataFormat/d8c29256-7be9-4b96-acd9-05ca4b6d01f5) --- Ch. 10
-- `DataFormat`: [SEG-Y](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/DataFormat/ee05a43b-abfa-4955-847b-86cb590fba53) --- Ch. 00, 10, 11, 18
-- `DataFormat`: [WAV](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/DataFormat/ea7c4eed-f0c4-47a6-9ba9-1a4aafee19c4) --- Ch. 14, 18; App. C
-- `DataFormat`: [Zarr](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/DataFormat/ed9804d8-e1ad-4209-8fea-30fba3d47ed7) --- Ch. 00, 08, 18
-- `locations`: [CRUST](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/locations/87a9b0a4-c94d-4ccd-a28a-89e2853dcbde) (*SOLID EARTH*) --- Ch. 11
-- `projects`: [ACOUSTIC MONITORING, PMEL/NOAA](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/projects/5be44f3f-87a8-4549-99f0-9a9102b10240) --- Ch. 12
-- `projects`: [EMSO](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/projects/cabdfc84-b201-4ffd-9483-3bd1d79a2441) --- Ch. 12
-- `projects`: [ESONET-NOE-LIDO](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/projects/86f81701-8e58-4929-89a1-34d6cd0eb051) --- Ch. 12
-- `projects`: [IOOS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/projects/b1ad1670-6419-4bd6-ab69-4a02f54b2ff8) --- Ch. 18
-- `projects`: [NEMO](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/projects/785f7c57-93c9-4fe0-8309-ff32aa59a637) --- Ch. 12
-- `rucontenttype`: [ALGORITHM DOCUMENTATION](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/rucontenttype/fcc9411c-a1c9-415d-a16c-75c42f2cec45) (*PublicationURL > VIEW RELATED INFORMATION*) --- App. D
-- `rucontenttype`: [DOWNLOAD SOFTWARE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/rucontenttype/ca8b62c9-5f31-40bd-92a9-8d30081309e2) (*DistributionURL*) --- App. D
-- `rucontenttype`: [GET DATA](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/rucontenttype/750f6c61-0f15-4185-94d8-c029dec04bc5) (*DistributionURL*) --- Ch. 18; App. D
-- `rucontenttype`: [SCIENCE DATA PRODUCT SOFTWARE DOCUMENTATION](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/rucontenttype/e8e6e972-832f-4501-a721-4108f33332d6) (*PublicationURL > VIEW RELATED INFORMATION*) --- App. D
+**`DataFormat` (16 unique)**
+
+- [ASCII](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/DataFormat/8e128326-b9cb-44c7-9e6b-4bd950a08753) --- App. E
+- [COG](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/DataFormat/23a0f833-fc2b-4922-8998-371a4a18bd17) --- Ch. 18
+- [CSV](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/DataFormat/465809cc-e76c-4630-8594-bb8bd7a1a380) --- App. D
+- [GeoTIFF](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/DataFormat/668db73b-2a1c-4e92-8e0e-fda3131b4aac) --- Ch. 06, 07; App. E
+- [HDF5](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/DataFormat/1c406abc-104d-4517-96b8-dbbcf515f00f) --- Ch. 06, 14, 18; App. E
+- [JSON](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/DataFormat/6a602f95-1d4d-483f-90e6-674dec7bc01b) --- App. D, E
+- [miniSEED](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/DataFormat/3b7e3e2e-8f14-4e07-a84c-00dc9750cc10) --- Ch. 00, 13, 18; App. E
+- [NetCDF](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/DataFormat/f7fd0224-feaa-4a30-b5c1-0af088017f76) --- Ch. 00, 06, 08, 14, 18; App. D, E
+- [netCDF-4](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/DataFormat/30ea4e9a-4741-42c9-ad8f-f10930b35294) --- Ch. 08, 11; App. E
+- [Parquet](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/DataFormat/cbcdfa99-4403-4370-a8d1-03b2327a51aa) --- Ch. 18; App. E
+- [PNG](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/DataFormat/131c1f06-d827-4b0f-b2cf-d0585f221be1) --- App. D
+- [RAW](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/DataFormat/d8c29256-7be9-4b96-acd9-05ca4b6d01f5) --- Ch. 10
+- [SEG-Y](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/DataFormat/ee05a43b-abfa-4955-847b-86cb590fba53) --- Ch. 00, 10, 11, 18; App. E
+- [WAV](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/DataFormat/ea7c4eed-f0c4-47a6-9ba9-1a4aafee19c4) --- Ch. 14, 18; App. C, E
+- [XML](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/DataFormat/9efbc54a-b45c-47af-bac7-20e504483dc4) --- App. E
+- [Zarr](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/DataFormat/ed9804d8-e1ad-4209-8fea-30fba3d47ed7) --- Ch. 00, 08, 18; App. E
+
+**`projects` (5 unique)**
+
+- [ACOUSTIC MONITORING, PMEL/NOAA](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/projects/5be44f3f-87a8-4549-99f0-9a9102b10240) (*A - C*) --- Ch. 12; App. E
+- [EMSO](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/projects/cabdfc84-b201-4ffd-9483-3bd1d79a2441) (*D - F*) --- Ch. 12
+- [ESONET-NOE-LIDO](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/projects/86f81701-8e58-4929-89a1-34d6cd0eb051) (*D - F*) --- Ch. 12
+- [IOOS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/projects/b1ad1670-6419-4bd6-ab69-4a02f54b2ff8) (*G - I*) --- Ch. 18; App. E
+- [NEMO](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/projects/785f7c57-93c9-4fe0-8309-ff32aa59a637) (*M - O*) --- Ch. 12
+
+**`rucontenttype` (4 unique)**
+
+- [ALGORITHM DOCUMENTATION](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/rucontenttype/fcc9411c-a1c9-415d-a16c-75c42f2cec45) (*PublicationURL > VIEW RELATED INFORMATION*) --- App. D
+- [DOWNLOAD SOFTWARE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/rucontenttype/ca8b62c9-5f31-40bd-92a9-8d30081309e2) (*DistributionURL*) --- App. D
+- [GET DATA](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/rucontenttype/750f6c61-0f15-4185-94d8-c029dec04bc5) (*DistributionURL*) --- Ch. 18; App. D
+- [SCIENCE DATA PRODUCT SOFTWARE DOCUMENTATION](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/rucontenttype/e8e6e972-832f-4501-a721-4108f33332d6) (*PublicationURL > VIEW RELATED INFORMATION*) --- App. D
+
+**`locations` (1 unique)**
+
+- [CRUST](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/locations/87a9b0a4-c94d-4ccd-a28a-89e2853dcbde) (*SOLID EARTH*) --- Ch. 11
 
 **NASA GCMD Keywords:** [JSON](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/DataFormat/6a602f95-1d4d-483f-90e6-674dec7bc01b) · [CSV](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/DataFormat/465809cc-e76c-4630-8594-bb8bd7a1a380) · [NetCDF](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/DataFormat/f7fd0224-feaa-4a30-b5c1-0af088017f76) · [GET DATA](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/rucontenttype/750f6c61-0f15-4185-94d8-c029dec04bc5)
 

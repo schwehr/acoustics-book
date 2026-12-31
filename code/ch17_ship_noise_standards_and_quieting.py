@@ -36,7 +36,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 # Base-10 decidecade (IEC 61260 / ISO 18405) bandwidth factor:
-# G = 10^(1/20), bandwidth ratio Delta_f / f_c = G - 1/G = 0.231557...
+# G = 10^(1/20), bandwidth ratio Delta_f / f_c = G - 1/G = 0.230768...
 DECIDECADE_HALF_RATIO: float = 10.0 ** (1.0 / 20.0)
 DECIDECADE_BW_RATIO: float = DECIDECADE_HALF_RATIO - 1.0 / DECIDECADE_HALF_RATIO
 
@@ -68,7 +68,7 @@ def ices_209_1hz(freq_hz: np.ndarray | float) -> np.ndarray:
 
 def ices_209_third_octave(freq_hz: np.ndarray | float) -> np.ndarray:
     """ICES CRR 209 limit converted to 1/3-octave (decidecade) band level
-    (dB re 1 uPa m) by adding 10*log10(Delta_f) = 10*log10(0.23156 * f).
+    (dB re 1 uPa m) by adding 10*log10(Delta_f) = 10*log10(0.23077 * f).
     """
     f = np.asarray(freq_hz, dtype=float)
     return ices_209_1hz(f) + 10.0 * np.log10(DECIDECADE_BW_RATIO * f)

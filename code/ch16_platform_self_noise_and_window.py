@@ -491,7 +491,7 @@ def generate_figure(out_path: str | Path) -> dict[str, Any]:
     ax1.set_ylabel(r"Noise PSD ($\mathrm{dB\ re\ }1\,\mu\mathrm{Pa}^2\,\mathrm{Hz}^{-1}$)")
     ax1.set_title("(b) Platform Self-Noise vs. Wenz Ambient Noise")
     ax1.grid(True, which="both", linestyle=":", alpha=0.35)
-    ax1.legend(loc="lower left", bbox_to_anchor=(0.01, 0.01), fontsize=6.8, frameon=True, framealpha=0.94)
+    ax1.legend(loc="lower left", bbox_to_anchor=(0.01, 0.01), ncol=2, fontsize=5.8, columnspacing=0.8, handlelength=1.8, frameon=True, framealpha=0.95)
 
     # ------------------------------------------------------------------
     # Panel (c): Bubble-Sweepdown Two-Way Attenuation vs. Layer Thickness

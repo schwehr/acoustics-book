@@ -467,7 +467,7 @@ def generate_figure(out_path: Path) -> None:
     ax0.set_ylabel("Depth $z$ (m)")
     ax0.set_title("(a) Ocean Sound-Speed Profiles")
     ax0.grid(True, ls=":", alpha=0.5)
-    ax0.legend(loc="lower right", frameon=True, framealpha=0.94, fontsize=7.6)
+    ax0.legend(loc="lower left", bbox_to_anchor=(0.01, 0.01), frameon=True, framealpha=0.95, fontsize=7.0)
 
     # --- Panel (b): Equation Residuals vs Del Grosso (1974) ---
     ax1 = axes[1]
