@@ -314,3 +314,167 @@ def test_ch05_sonar_equation_and_beamforming(tmp_path: Path) -> None:
 
     paths = ch05.generate_figures(tmp_path)
     assert len(paths) == 2 and all(p.exists() and p.stat().st_size > 20000 for p in paths)
+
+
+def test_ch06_mbes_raytracing_and_patchtest(tmp_path: Path) -> None:
+    import numpy as np
+    import pytest
+
+    sys.path.insert(0, str(ROOT / "code"))
+    import ch06_mbes_raytracing_and_patchtest as ch06  # noqa: E402
+
+    ssp_z, ssp_c = ch06.default_continental_shelf_ssp()
+    angles = np.array([-65.0, -45.0, 0.0, 45.0, 65.0])
+
+    r0 = ch06.trace_mbes_swath(angles, 50.0, ssp_z, ssp_c, c_surface_bias=0.0)
+    assert np.all(np.abs(r0["depth_error_m"]) < 1e-8)
+    assert np.all(np.abs(r0["across_error_m"]) < 1e-8)
+
+    r_smile = ch06.trace_mbes_swath(angles, 50.0, ssp_z, ssp_c, c_surface_bias=-5.0)
+    r_frown = ch06.trace_mbes_swath(angles, 50.0, ssp_z, ssp_c, c_surface_bias=+5.0)
+    assert abs(r_smile["depth_error_m"][2]) < 1e-8
+    assert r_smile["depth_error_m"][0] < -0.2 and r_smile["depth_error_m"][4] < -0.2
+    assert r_frown["depth_error_m"][0] > +0.2 and r_frown["depth_error_m"][4] > +0.2
+    assert r_smile["depth_error_m"][0] == pytest.approx(r_smile["depth_error_m"][4], rel=1e-9)
+
+    assert ch06.iho_s44_tvu_max(50.0, "Exclusive") == pytest.approx(0.4039, abs=1e-3)
+    assert ch06.iho_s44_tvu_max(50.0, "Special") == pytest.approx(0.4507, abs=1e-3)
+    assert ch06.iho_s44_tvu_max(50.0, "1a") == pytest.approx(0.8201, abs=1e-3)
+    assert ch06.iho_s44_tvu_max(50.0, "2") == pytest.approx(1.5240, abs=1e-3)
+    with pytest.raises(ValueError):
+        ch06.iho_s44_tvu_max(50.0, "UnknownOrder")
+
+    y = np.linspace(-80.0, 80.0, 41)
+    z_true = 40.0 + 0.05 * y
+    phi_deg = 1.25
+    bias = ch06.patch_test_roll_bias(
+        z_true - y * np.tan(np.deg2rad(phi_deg)),
+        z_true + y * np.tan(np.deg2rad(phi_deg)),
+        y,
+    )
+    assert bias == pytest.approx(phi_deg, abs=1e-7)
+
+    out_png = tmp_path / "fig06.png"
+    ch06.generate_figure(out_png)
+    assert out_png.exists() and out_png.stat().st_size > 20000
+
+
+def test_ch07_sidescan_and_sas_geometry(tmp_path: Path) -> None:
+    import numpy as np
+    import pytest
+
+    sys.path.insert(0, str(ROOT / "code"))
+    import ch07_sidescan_and_sas_geometry as ch07  # noqa: E402
+
+    assert np.isnan(ch07.slant_to_ground_range(10.0, 15.0))
+    assert ch07.slant_to_ground_range(15.0, 15.0) == pytest.approx(0.0)
+    assert ch07.slant_to_ground_range(25.0, 15.0) == pytest.approx(20.0)
+    with pytest.raises(ValueError):
+        ch07.slant_to_ground_range(20.0, -1.0)
+
+    h, rg, ht = 15.0, 55.0, 3.5
+    rg_end = rg * h / (h - ht)
+    rs_top = np.hypot(rg, h - ht)
+    rs_end = np.hypot(rg_end, h)
+    assert ch07.shadow_target_height(h, rs_end, rs_end - rs_top) == pytest.approx(ht, rel=1e-12)
+
+    r1 = ch07.sidescan_resolution(100.0, 15.0, 0.4, 40e3, c=1500.0)
+    r2 = ch07.sidescan_resolution(200.0, 15.0, 0.4, 40e3, c=1500.0)
+    assert r2["along_track_m"] == pytest.approx(2.0 * r1["along_track_m"], rel=1e-12)
+    assert r2["across_track_m"] < r1["across_track_m"]
+    assert np.isinf(ch07.sidescan_resolution(15.0, 15.0, 0.4, 40e3)["across_track_m"])
+
+    assert ch07.sas_along_track_res(0.06) == pytest.approx(0.03)
+    assert ch07.sas_max_speed(1.20, 200.0, c=1500.0) == pytest.approx(2.25)
+    assert ch07.sas_max_speed(1.20, 200.0, c=1500.0, dpca_overlap_frac=0.15) == pytest.approx(1.9125)
+    for rmax in (100.0, 200.0, 350.0):
+        assert 2.0 * rmax * ch07.sas_max_speed(1.20, rmax) == pytest.approx(
+            ch07.sas_area_coverage_rate(1.20, two_sided=True), rel=1e-12
+        )
+
+    out_png = tmp_path / "fig07.png"
+    ch07.generate_figure(out_png)
+    assert out_png.exists() and out_png.stat().st_size > 20000
+
+
+def test_ch08_ek60_sv_and_adcp_janus(tmp_path: Path) -> None:
+    import numpy as np
+    import pytest
+
+    sys.path.insert(0, str(ROOT / "code"))
+    import ch08_ek60_sv_and_adcp_janus as ch08  # noqa: E402
+
+    sv1 = ch08.ek60_sv_db(-75.0, 100.0, 0.0098, 2000.0, 26.5, 38000.0, 1490.0, 1.024e-3, -20.6, -0.6)
+    assert sv1 == pytest.approx(-45.96, abs=0.05)
+    sv_2r = ch08.ek60_sv_db(-75.0, 200.0, 0.0, 2000.0, 26.5, 38000.0, 1490.0, 1.024e-3, -20.6, -0.6)
+    sv_1r = ch08.ek60_sv_db(-75.0, 100.0, 0.0, 2000.0, 26.5, 38000.0, 1490.0, 1.024e-3, -20.6, -0.6)
+    assert (sv_2r - sv_1r) == pytest.approx(20.0 * np.log10(2.0), abs=1e-6)
+
+    assert ch08.ek60_beam_comp_db(0.0, 0.0) == pytest.approx(0.0)
+    assert ch08.ek60_beam_comp_db(3.5, 0.0, 7.0, 7.0) == pytest.approx(6.0206, abs=1e-3)
+    assert ch08.nasc_from_sa(1.0) == pytest.approx(4.0 * np.pi * (1852.0 ** 2), rel=1e-9)
+
+    # Exact Faran (1951) WC-Co 38.1 mm calibration sphere
+    assert ch08.wc_sphere_ts_model_demo(38.0) == pytest.approx(-42.39, abs=0.15)
+    assert ch08.wc_sphere_ts_model_demo(120.0) == pytest.approx(-39.48, abs=0.15)
+
+    # DWBA krill vs swimbladder fish multifrequency differencing
+    assert (ch08.krill_dwba_ts_model(120.0) - ch08.krill_dwba_ts_model(38.0)) > 8.0
+    assert abs(ch08.fish_swimbladder_ts_model(120.0) - ch08.fish_swimbladder_ts_model(38.0)) < 1.5
+
+    # ADCP 4-beam Janus transform exact inverse & variance propagation
+    for ang in (20.0, 25.0, 30.0):
+        T = ch08.adcp_janus_matrix(ang)
+        assert np.allclose(T @ np.linalg.inv(T), np.eye(4), atol=1e-13)
+        th = np.deg2rad(ang)
+        var_diag = np.diag(T @ T.T)
+        assert var_diag[0] == pytest.approx(1.0 / (2.0 * np.sin(th) ** 2), rel=1e-9)
+        assert var_diag[2] == pytest.approx(1.0 / (4.0 * np.cos(th) ** 2), rel=1e-9)
+    uvwe = ch08.adcp_janus_transform([0.2, -0.2, 0.0, 0.0], 20.0)
+    assert uvwe[3] == pytest.approx(0.0, abs=1e-12)
+
+    assert ch08.adcp_sidelobe_blank_depth(100.0, 20.0) == pytest.approx(6.0307, abs=1e-3)
+    assert ch08.adcp_sidelobe_blank_depth(100.0, 30.0) == pytest.approx(13.3975, abs=1e-3)
+
+    out_png = tmp_path / "fig08.png"
+    ch08.generate_figure(out_png)
+    assert out_png.exists() and out_png.stat().st_size > 20000
+
+
+def test_ch09_usbl_lbl_and_acomms(tmp_path: Path) -> None:
+    import numpy as np
+    import pytest
+
+    sys.path.insert(0, str(ROOT / "code"))
+    import ch09_usbl_lbl_and_acomms as ch09  # noqa: E402
+
+    beacons = np.array([[-500, -500, 1000], [500, -500, 1000], [500, 500, 1000], [-500, 500, 1000]], dtype=float)
+    p_true = np.array([150.0, -100.0, 800.0])
+    ranges = np.linalg.norm(p_true - beacons, axis=1)
+    sol = ch09.lbl_trilaterate_nlls(beacons, ranges, np.array([0.0, 0.0, 700.0]))
+    assert sol["converged"] and np.linalg.norm(sol["position_xyz"] - p_true) < 1e-9
+
+    d_in = ch09.lbl_gdop(beacons, np.array([0.0, 0.0, 800.0]))
+    d_out = ch09.lbl_gdop(beacons, np.array([1200.0, 0.0, 800.0]))
+    assert d_in["hdop"] == pytest.approx(1.0392, abs=1e-3)
+    assert d_out["gdop"] > 3.0 * d_in["gdop"]
+    d_owtt = ch09.lbl_gdop(beacons, np.array([0.0, 0.0, 800.0]), include_clock_bias=True)
+    assert d_owtt["gdop"] > d_in["gdop"] and d_owtt["tdop"] > 0.0
+
+    assert ch09.usbl_position_error_m(0.0, 0.5, 0.05) == pytest.approx(0.05)
+    assert ch09.usbl_position_error_m(3000.0, 0.10, 0.05) == pytest.approx(5.236, abs=1e-2)
+    assert ch09.usbl_position_error_m(3000.0, 0.50, 0.05) > 4.5 * ch09.usbl_position_error_m(3000.0, 0.10, 0.05)
+
+    m = ch09.acomms_channel_metrics(3.0, 20.0, 2.0, 11520.0)
+    assert m["propagation_delay_s"] == pytest.approx(2.0)
+    assert m["doppler_shift_hz"] == pytest.approx(15.36, rel=1e-6)
+    assert m["doppler_ratio_acoustic_to_rf"] == pytest.approx(199861.6, rel=1e-4)
+    assert m["coherence_bandwidth_hz"] == pytest.approx(1.0 / (2.0 * np.pi * 0.02), rel=1e-6)
+    assert 0.025 < m["coherence_time_s"] < 0.030
+
+    assert ch09.janus_packet_duration_s(176, 0.00625) == pytest.approx(1.100)
+    assert ch09.janus_packet_duration_s(176, 0.00625, include_wakeup=True) == pytest.approx(1.51875)
+
+    out_png = tmp_path / "fig09.png"
+    ch09.generate_figure(out_png)
+    assert out_png.exists() and out_png.stat().st_size > 20000

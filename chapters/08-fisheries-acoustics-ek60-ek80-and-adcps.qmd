@@ -1,0 +1,410 @@
+# Fisheries Echo Sounders (EK60/EK80) and Acoustic Doppler Current Profilers
+
+Chapters 6 and 7 showed how active sonar maps the **shape** and **texture** of the seafloor using single-beam, multibeam, sidescan, and synthetic aperture systems. Yet the vast interior of the ocean—the water column itself—is anything but empty. It teems with schooling fishes, vertically migrating krill and mesopelagic organisms, suspended sediment plumes, and three-dimensional ocean currents that redistribute heat, nutrients, and carbon across planetary scales. Measuring what lives *inside* the water column and *how fast* that water is moving requires two specialized families of water-column active sonars: **scientific fisheries echo sounders** and **Acoustic Doppler Current Profilers (ADCPs)**.
+
+Although fisheries echo sounders and ADCPs serve different scientific communities—marine ecologists and stock-assessment agencies on one side, physical oceanographers and coastal engineers on the other—they share identical acoustic physics. Both transmit calibrated ultrasonic pulses ($18\text{--}1200\,\mathrm{kHz}$) into the water column, exploit **volume backscattering** from biological organisms and suspended particles rather than rejecting it as unwanted clutter, and convert faint return echoes into quantitative physical state variables: biomass density ($\mathrm{kg\,m^{-2}}$) and three-dimensional current velocity ($\mathrm{m\,s^{-1}}$). Indeed, modern broadband fisheries transceivers and five-beam ADCPs have increasingly converged, with ADCP echo intensity routinely inverted for zooplankton and sediment concentrations and broadband split-beam echo sounders beginning to track target Doppler motion.
+
+This chapter builds both technologies from beginner intuition to graduate-level systems engineering. We begin with calibrated split-beam scientific echo sounders—specifically the Simrad/Kongsberg EK60 narrowband and EK80 broadband systems—and the International Council for the Exploration of the Sea (ICES) quantitative echo-integration framework. Next, we examine physical scattering models for swimbladdered fishes and fluid-like zooplankton, multifrequency species discrimination, tungsten-carbide standard-sphere calibration, and open-source data formats including ICES SONAR-netCDF4 and `echopype`. We then develop ADCP physics from two-way Doppler shifts and four-beam Janus coordinate transformations through broadband repeat-sequence coding, sidelobe blanking, shipboard and lowered profiling, acoustic backscatter inversion, and `dolfyn` workflows, closing with the pioneers, institutions, and manufacturers who built the field. Every technical subsection concludes with verified concepts from the National Aeronautics and Space Administration (NASA) Global Change Master Directory (GCMD) Keyword Management System (KMS v25.5).
+
+## Scientific Fisheries Echo Sounders: Simrad EK60 and EK80
+
+### From Navigation Sounders to Calibrated Split-Beam Instruments
+
+Anyone who has stepped onto a small fishing boat has seen a recreational fishfinder paint colorful arches on a screen beneath the hull. To a beginner, it is natural to ask why a fisheries research vessel spends hundreds of thousands of dollars on a **scientific echo sounder** such as a Simrad EK60 or EK80 instead of bolting a recreational fishfinder or a hydrographic navigation sounder to its keel. The answer rests on three fundamental requirements: **radiometric stability**, **known angular beam position**, and **calibrated physical units** [@simmonds2005; @lurton2010].
+
+A navigation sounder cares only about the *arrival time* of the first strong bottom return so it can display water depth; it routinely applies proprietary automatic gain control (AGC), nonlinear dynamic-range compression, and uncalibrated receiver filters that destroy true echo amplitude. Even a recreational fishfinder showing fish arches cannot distinguish a *large* fish swimming near the outer edge of the acoustic beam from a *small* fish swimming directly on the beam's central axis, because both produce the exact same received echo voltage! Without knowing where a target sits inside the beam, its **target strength** ($TS$)—and therefore the size and species of the fish—is fundamentally ambiguous.
+
+Scientific split-beam echo sounders solve this angular ambiguity using **quadrant phase-differencing** [@simmonds2005; @ch08_demer2015]. Rather than wiring all piezoelectric transducer elements into a single channel, a split-beam transducer partitions its circular face into four identical quadrants: forward-port, forward-starboard, aft-port, and aft-starboard. During transmission, all four quadrants fire together in phase to form a narrow conical main beam (typically $7^{\circ}$ full width at $-3\,\mathrm{dB}$). During reception, the transceiver compares the electrical phase of the returning echo across the fore–aft half-beams and the port–starboard half-beams. Just as human ears localize a sound horizontally from the tiny time delay between left and right ears, a target offset by mechanical angle $\theta_{\mathrm{along}}$ (alongship, fore–aft) and $\theta_{\mathrm{athwart}}$ (athwartship, port–starboard) produces electrical phase differences $\Delta\phi_{\mathrm{along}}$ and $\Delta\phi_{\mathrm{athwart}}$ proportional to the physical angle:
+
+$$
+\theta_{\mathrm{along}} = \frac{\Delta\phi_{\mathrm{along}}}{\gamma_{\mathrm{along}}}, \qquad
+\theta_{\mathrm{athwart}} = \frac{\Delta\phi_{\mathrm{athwart}}}{\gamma_{\mathrm{athwart}}}
+$$ {#eq-ch08-split-beam-angle}
+
+where $\theta_{\mathrm{along}}$ and $\theta_{\mathrm{athwart}}$ are raw measured mechanical off-axis angles in $\mathrm{deg}$, $\Delta\phi_{\mathrm{along}}$ and $\Delta\phi_{\mathrm{athwart}}$ are measured electrical phase differences between transducer halves in $\mathrm{deg}$, and $\gamma_{\mathrm{along}}$ and $\gamma_{\mathrm{athwart}}$ are the transducer's **angle sensitivity** conversion factors (electrical degrees per mechanical degree, typically $20\text{--}23\,\mathrm{deg\,deg^{-1}}$ for a $7^{\circ}$ transducer). Once $(\theta_{\mathrm{along}}, \theta_{\mathrm{athwart}})$ is known for an isolated single echo, the echo sounder subtracts the small calibration angle offsets $\theta_{0,\mathrm{along}}, \theta_{0,\mathrm{athwart}}$ (in $\mathrm{deg}$) and corrects for the two-way off-axis beam-pattern attenuation $2B(\theta_{\mathrm{along}}, \theta_{\mathrm{athwart}})$ using Simrad's polynomial approximation [@ch08_demer2015]:
+
+$$
+2B(\theta_{\mathrm{along}}, \theta_{\mathrm{athwart}}) = 6.0206 \left[ x^{2} + y^{2} - 0.18\,x^{2}y^{2} \right], \qquad
+x = \frac{2(\theta_{\mathrm{along}} - \theta_{0,\mathrm{along}})}{\theta_{3\mathrm{dB,along}}}, \quad
+y = \frac{2(\theta_{\mathrm{athwart}} - \theta_{0,\mathrm{athwart}})}{\theta_{3\mathrm{dB,athwart}}}
+$$ {#eq-ch08-beam-comp}
+
+where $2B$ is the two-way beam-pattern loss in $\mathrm{dB}$ (added back to uncompensated target strength to recover on-axis $TS$), $\theta_{3\mathrm{dB,along}}$ and $\theta_{3\mathrm{dB,athwart}}$ are the one-way $-3\,\mathrm{dB}$ full beamwidths in $\mathrm{deg}$, and $x, y$ are dimensionless normalized off-axis coordinates ($2B = 6.0206\,\mathrm{dB}$ at the $-3\,\mathrm{dB}$ half-beamwidth where $x = 1, y = 0$).
+
+For nearly two decades, the global gold standard for quantitative marine ecosystem surveys was the **Simrad EK60** (introduced by Kongsberg/Simrad in the early 2000s, succeeding the classic EK500). The EK60 transmits narrowband **Continuous Wave (CW)** tone bursts at up to six canonical discrete frequencies—**$18, 38, 70, 120, 200,$ and $333\,\mathrm{kHz}$**—each driven by a dedicated General Purpose Transceiver (GPT) and resonant split-beam transducer. Because CW pulses concentrate energy at a single carrier frequency, range resolution is tied directly to pulse duration ($\Delta r = c\tau/2$, roughly $0.75\,\mathrm{m}$ for a standard $1.024\,\mathrm{ms}$ pulse), and the instrument observes biological targets only at six isolated frequency points.
+
+Its modern successor, the **Simrad EK80**, replaces the GPT with a **Wideband Transceiver (WBT)** capable of transmitting either legacy EK60-compatible CW pulses or **broadband Frequency Modulated (FM)** linear chirp sweeps across nearly an octave per transducer (for example, $45\text{--}90\,\mathrm{kHz}$ on an ES70-7C or $90\text{--}170\,\mathrm{kHz}$ on an ES120-7C) [@ch08_lavery2017; @ch08_andersen2024]. Upon reception, the EK80 applies digital **matched-filter pulse compression** (cross-correlating the complex demodulated quadrant signals against the transmitted chirp replica; see Chapter 5). Pulse compression decouples range resolution from transmit energy: a $2\,\mathrm{ms}$ chirp sweeping $B = 80\,\mathrm{kHz}$ delivers high signal-to-noise ratio (SNR) while compressing echoes to a theoretical range resolution of $\Delta r = c / (2B) \approx 0.93\,\mathrm{cm}$—nearly two orders of magnitude sharper than a $1\,\mathrm{ms}$ CW pulse! Just as importantly, taking the windowed Fourier transform of the pulse-compressed echo yields a continuous **frequency-dependent target-strength spectrum $TS(f)$** for every resolved individual organism, revealing resonant peaks and interference nulls that were completely invisible between discrete CW channels [@ch08_lavery2017; @ch08_andersen2024]. @tbl-ch08-ek60-ek80-specs summarizes the canonical Simrad EK60/EK80 survey channels and their physical trade-offs.
+
+| Nom. Freq. ($\mathrm{kHz}$) | $\lambda$ ($\mathrm{mm}$) | EK80 FM Band ($\mathrm{kHz}$) | $\theta_{3\mathrm{dB}}$ ($\mathrm{deg}$) | Equiv. $\Psi$ ($\mathrm{dB\ re\ }1\,\mathrm{sr}$) | Absorp. $\alpha$ ($\mathrm{dB\,km^{-1}}$) | Survey Range ($\mathrm{m}$) | Primary Ecological Targets |
+|:---|:---|:---|:---|:---|:---|:---|:---|
+| $18$ | $82.8$ | $14\text{--}24$ | $11.0$ | $-17.0$ | $2.5$ | $1500\text{--}3000$ | Deep scattering layers, large physoclist fish, gas bubbles |
+| $38$ | $39.2$ | $34\text{--}45$ | $7.0$ | $-20.6$ | $9.8$ | $600\text{--}1200$ | Primary stock-assessment freq.; gadoids, clupeids, pollock |
+| $70$ | $21.3$ | $45\text{--}90$ | $7.0$ | $-20.7$ | $23.5$ | $350\text{--}600$ | Pelagic fish, juvenile fish, large euphausiids |
+| $120$ | $12.4$ | $90\text{--}170$ | $7.0$ | $-20.7$ | $38.4$ | $200\text{--}350$ | Antarctic/Arctic krill, mackerel, micronekton |
+| $200$ | $7.5$ | $160\text{--}260$ | $7.0$ | $-20.7$ | $54.1$ | $100\text{--}200$ | Euphausiids, copepods, coastal forage fish, pteropods |
+| $333$ | $4.5$ | $280\text{--}450$ | $7.0$ | $-20.7$ | $85.0$ | $50\text{--}100$ | Mesozooplankton, copepods, turbulent microstructure |
+
+: Canonical Simrad EK60 discrete frequencies and EK80 wideband FM bands, illustrating wavelength ($\lambda$ at $c = 1490\,\mathrm{m\,s^{-1}}$), nominal beamwidth ($\theta_{3\mathrm{dB}}$), equivalent two-way beam angle ($\Psi$), Francois--Garrison seawater absorption ($\alpha$ at $T = 10^{\circ}\mathrm{C}$, salinity $S = 35$ Practical Salinity Units [PSU], depth $50\,\mathrm{m}$), operational range, and primary biological targets [@francois1982b; @simmonds2005; @ch08_demer2015; @ch08_andersen2024]. {#tbl-ch08-ek60-ek80-specs tbl-colwidths="[8,8,13,9,13,11,13,25]"}
+
+**NASA GCMD Keywords:** [OCEAN ACOUSTICS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/0517ae1f-7617-4f3b-80cb-649178032825) · [ACOUSTIC SCATTERING](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/b4a924bb-0d42-4169-bad7-3856f69f0c4a) · [FISHERIES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/fa57b0a0-9723-4195-bdd1-4f26aefa0e07) · [ECHO SOUNDERS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/9b547aa7-4980-42dc-9f6b-4d35e2cc625c)
+
+### Quantitative Echo-Integration Metrics and Biomass Estimation
+
+Historically, fisheries acousticians used a confusing patchwork of inconsistent symbols across national agencies. In 2002, **David N. MacLennan, Paul G. Fernandes, and John Dalen** established the standardized notation now adopted worldwide by ICES, the International Organization for Standardization (ISO) 18405:2017, and modern processing software [@ch08_maclennan2002; @iso18405]. The convention obeys a crisp mnemonic rule: **lowercase letters denote linear acoustic quantities** (which can be averaged and integrated directly), whereas **uppercase letters denote logarithmic decibel quantities** (which should never be averaged directly without first converting back to linear units!).
+
+Four nested physical quantities link an individual fish echo to a regional fishery stock assessment [@ch08_maclennan2002; @simmonds2005]:
+
+1. **Backscattering cross-section ($\sigma_{\mathrm{bs}}$, $\mathrm{m^{2}}$) and Target Strength ($TS$, $\mathrm{dB\ re\ } 1\,\mathrm{m^{2}}$):** For a single discrete organism in the acoustic far field, $\sigma_{\mathrm{bs}}$ is the differential backscattering cross-section (Chapter 5), related to logarithmic target strength by:
+   $$
+   TS = 10\log_{10}\!\left(\frac{\sigma_{\mathrm{bs}}}{1\,\mathrm{m^{2}}}\right), \qquad \sigma_{\mathrm{sp}} = 4\pi\,\sigma_{\mathrm{bs}}
+   $$ {#eq-ch08-ts}
+   where $TS$ is target strength in $\mathrm{dB\ re\ } 1\,\mathrm{m^{2}}$, $\sigma_{\mathrm{bs}}$ is backscattering cross-section in $\mathrm{m^{2}}$, and $\sigma_{\mathrm{sp}}$ is the **spherical scattering cross-section** (total isotropic equivalent cross-section, analogous to radar cross-section) in $\mathrm{m^{2}}$.
+
+2. **Volume backscattering coefficient ($s_{v}$, $\mathrm{m^{-1}}$) and Volume Backscattering Strength ($S_{v}$, $\mathrm{dB\ re\ } 1\,\mathrm{m^{-1}}$):** Inside a dense fish school or zooplankton layer, individual echoes overlap inside the instantaneously insonified **sampling volume** $V_{\mathrm{eff}} = \frac{1}{2} R^{2} \psi c \tau_{\mathrm{eff}}$. Under the **echo-integration linearity principle**—assuming random scatterer phases and negligible multiple scattering—the average scattered intensity equals the sum of individual backscattering cross-sections per unit volume:
+   $$
+   s_{v} = \frac{\sum_{i} \sigma_{\mathrm{bs},i}}{V_{\mathrm{eff}}} = \rho_{v}\,\bar{\sigma}_{\mathrm{bs}}, \qquad
+   S_{v} = 10\log_{10}\!\left(\frac{s_{v}}{1\,\mathrm{m^{-1}}}\right)
+   $$ {#eq-ch08-sv-def}
+   where $s_{v}$ is the volume backscattering coefficient in $\mathrm{m^{-1}}$ ($\mathrm{m^{2}\,m^{-3}}$), $\rho_{v}$ is volumetric organism numerical density in $\mathrm{m^{-3}}$, $\bar{\sigma}_{\mathrm{bs}}$ is the mean backscattering cross-section per individual in $\mathrm{m^{2}}$, and $S_{v}$ is volume backscattering strength in $\mathrm{dB\ re\ } 1\,\mathrm{m^{-1}}$.
+
+3. **Area backscattering coefficient ($s_{a}$, dimensionless, $\mathrm{m^{2}\,m^{-2}}$) and Nautical Area Scattering Coefficient (NASC, $s_{A}$, $\mathrm{m^{2}\,nmi^{-2}}$):** Integrating $s_{v}(z)$ vertically through a depth layer from $z_{1}$ to $z_{2}$ yields the column-integrated area backscattering coefficient $s_{a}$. Fisheries stock assessments conventionally scale $s_{a}$ to a one-nautical-mile-squared ($1\,\mathrm{nmi} = 1852\,\mathrm{m}$) reference area multiplied by $4\pi$ to obtain **NASC** ($s_{A}$):
+   $$
+   s_{a} = \int_{z_{1}}^{z_{2}} s_{v}(z)\,\mathrm{d}z, \qquad
+   s_{A} = 4\pi (1852\,\mathrm{m\,nmi^{-1}})^{2}\,s_{a} \approx 4.3101\times 10^{7}\,s_{a}
+   $$ {#eq-ch08-nasc}
+   where $s_{a}$ is dimensionless ($\mathrm{m^{2}\,m^{-2}}$), $z$ is depth in $\mathrm{m}$, and $s_{A}$ is the Nautical Area Scattering Coefficient in $\mathrm{m^{2}\,nmi^{-2}}$. Averaging $s_{v}$ over a depth-by-time grid cell produces the **Mean Volume Backscattering Strength (MVBS)**, $\mathrm{MVBS} = 10\log_{10}(\bar{s}_{v})$, in $\mathrm{dB\ re\ } 1\,\mathrm{m^{-1}}$.
+
+4. **Equivalent two-way beam angle ($\psi$, $\mathrm{sr}$; $\Psi = 10\log_{10}\psi$, $\mathrm{dB\ re\ } 1\,\mathrm{sr}$):** Because real transducers have finite directivity $b(\theta, \varphi)$ rather than a flat top-hat cone, volume integration weights scatterers across all angles by the squared (two-way) beam pattern:
+   $$
+   \psi = \int_{0}^{2\pi}\!\!\int_{0}^{\pi} b^{2}(\theta, \varphi)\sin\theta\,\mathrm{d}\theta\,\mathrm{d}\varphi, \qquad
+   \Psi = 10\log_{10}\!\left(\frac{\psi}{1\,\mathrm{sr}}\right)
+   $$ {#eq-ch08-psi}
+   where $b(\theta, \varphi)$ is the normalized one-way intensity beam pattern (dimensionless, $b(0,0) = 1$), $\theta$ and $\varphi$ are polar and azimuthal angles in $\mathrm{rad}$, $\psi$ is equivalent two-way beam solid angle in $\mathrm{sr}$, and $\Psi$ is its logarithmic expression in $\mathrm{dB\ re\ } 1\,\mathrm{sr}$ (typically $\Psi \approx -20.6\,\mathrm{dB\ re\ } 1\,\mathrm{sr}$, or $\psi \approx 0.00871\,\mathrm{sr}$, for a $7^{\circ}$ circular transducer). Note that $\psi$ depends slightly on local sound speed $c$ because beamwidth scales with $\lambda/D = c/(fD)$, requiring sound-speed correction $\Psi(c) = \Psi_{\mathrm{nom}} + 20\log_{10}(c / c_{\mathrm{nom}})$ during high-accuracy surveys [@ch08_demer2015].
+
+Combining the active sonar equation for volume reverberation with the finite electroacoustic rise-and-fall time of real transceiver pulses yields the canonical **Simrad EK60 $S_{v}$ calibration equation** [@ch08_demer2015; @ch08_lee2024]:
+
+$$
+S_{v} = P_{r} + 20\log_{10}(R) + 2\alpha R - 10\log_{10}\!\left(\frac{p_{tr}\,G_{0}^{2}\,\lambda^{2}\,c\,\tau\,\psi}{32\pi^{2}}\right) - 2\,s_{a,\mathrm{corr}}
+$$ {#eq-ch08-ek60-sv}
+
+where $P_{r} = 10\log_{10}(p_{er} / 1\,\mathrm{W})$ is received electrical power at the transducer terminals in $\mathrm{dB\ re\ } 1\,\mathrm{W}$, $R$ is slant range in $\mathrm{m}$, $\alpha$ is seawater sound absorption in $\mathrm{dB\,m^{-1}}$ (computed via Francois and Garrison [@francois1982a; @francois1982b]), $p_{tr}$ is transmitted electrical power in $\mathrm{W}$, $G_{0} = 10^{G/10}$ is the calibrated linear on-axis transducer power gain (dimensionless, from logarithmic gain $G$ in $\mathrm{dB}$), $\lambda = c/f$ is acoustic wavelength in $\mathrm{m}$, $c$ is local sound speed in $\mathrm{m\,s^{-1}}$, $\tau$ is nominal transmit pulse duration in $\mathrm{s}$, $\psi$ is equivalent two-way beam solid angle in $\mathrm{sr}$, and $s_{a,\mathrm{corr}}$ is Simrad's **pulse-duration integration correction** in $\mathrm{dB}$, defined by:
+
+$$
+2\,s_{a,\mathrm{corr}} = 10\log_{10}\!\left(\frac{\tau_{\mathrm{eff}}}{\tau}\right)
+$$ {#eq-ch08-sacorr}
+
+where $\tau_{\mathrm{eff}}$ is the effective integrated pulse duration in $\mathrm{s}$ (accounting for transducer ringing and receiver filter bandwidth shaping). Because a narrowband digital filter slightly shortens or stretches the integrated envelope relative to the nominal rectangular pulse $\tau$, neglecting $2 s_{a,\mathrm{corr}}$ (commonly $-0.5\text{ to }-0.7\,\mathrm{dB}$ on an EK60 at $\tau = 1.024\,\mathrm{ms}$) introduces a systematic $12\text{--}17\%$ bias in estimated fish biomass!
+
+::: {.callout-note collapse="true" title="Mathematical Deep Dive: From Point-Target Power to Volume Integration and Biomass Conversion"}
+
+Start from the monostatic far-field received electrical power $p_{er}$ (in $\mathrm{W}$) for a point target of backscattering cross-section $\sigma_{\mathrm{bs}}$ on the acoustic axis at range $R$ [@simmonds2005; @ch08_demer2015]:
+
+$$
+p_{er} = p_{tr}\,\frac{G_{0}^{2}\,\lambda^{2}}{16\pi^{2} R^{4}}\,10^{-2\alpha R / 10}\,\sigma_{\mathrm{bs}}
+$$
+
+where the factor $G_{0}/(4\pi R^{2})$ represents outbound spherical spreading with on-axis transmit gain, and $G_{0}\lambda^{2}/(4\pi)$ is the effective receiving aperture of a reciprocal transducer (Chapter 4), giving the exact factor $16\pi^{2}$ in the denominator.
+
+For volume scattering inside a range shell of thickness $\Delta r = c\tau_{\mathrm{eff}}/2$ and effective solid angle $\psi$, the instantaneously sampled water volume is $V_{\mathrm{eff}} = \frac{1}{2} R^{2} \psi c \tau_{\mathrm{eff}}$. Replacing $\sigma_{\mathrm{bs}}$ by $s_{v} V_{\mathrm{eff}}$ cancels two powers of $R$ and doubles $16\pi^{2}$ to $32\pi^{2}$:
+
+$$
+p_{er} = \frac{p_{tr}\,G_{0}^{2}\,\lambda^{2}\,c\,\tau_{\mathrm{eff}}\,\psi}{32\pi^{2} R^{2}}\,10^{-2\alpha R / 10}\,s_{v}
+$$
+
+Substituting $\tau_{\mathrm{eff}} = \tau \cdot 10^{2 s_{a,\mathrm{corr}}/10}$ and taking $10\log_{10}(\cdot)$ directly yields @eq-ch08-ek60-sv.
+
+To convert acoustic echo integration into **fishery biomass** across a survey stratum of surface area $A_{\mathrm{stratum}}$ (in $\mathrm{nmi^{2}}$), biologists pair acoustic NASC ($s_{A}$) with directed midwater trawl catches that establish species composition, length distribution $L$, mean individual backscattering cross-section $\bar{\sigma}_{\mathrm{bs}} = \sum_{j} p_{j}\,\sigma_{\mathrm{bs}}(L_{j})$, and mean wet weight per fish $\bar{w}$ (in $\mathrm{kg}$). Because $s_{A} = 4\pi (1852)^{2} s_{a}$ and areal numerical density per square nautical mile is $\rho_{a,\mathrm{nmi}} = (1852)^{2} s_{a} / \bar{\sigma}_{\mathrm{bs}}$, the factor $(1852)^{2}$ cancels cleanly while the $4\pi$ factor converts $\bar{\sigma}_{\mathrm{bs}}$ to spherical cross-section $\bar{\sigma}_{\mathrm{sp}} = 4\pi \bar{\sigma}_{\mathrm{bs}}$:
+
+$$
+\rho_{a,\mathrm{nmi}} = \frac{s_{A}}{4\pi\,\bar{\sigma}_{\mathrm{bs}}} = \frac{s_{A}}{\bar{\sigma}_{\mathrm{sp}}}, \qquad
+B_{\mathrm{stratum}} = \bar{w}\,\bar{\rho}_{a,\mathrm{nmi}}\,A_{\mathrm{stratum}}
+$$
+
+where $\rho_{a,\mathrm{nmi}}$ is areal fish abundance in $\mathrm{fish\,nmi^{-2}}$ and $B_{\mathrm{stratum}}$ is total stratum biomass in $\mathrm{kg}$. A frequent student error is omitting the $4\pi$ denominator when dividing NASC by $\bar{\sigma}_{\mathrm{bs}}$—which inflates biomass estimates by a factor of $12.57$!
+
+:::
+
+**Worked EK60 Biomass Example:** Consider a calibrated $38\,\mathrm{kHz}$ Simrad EK60 (`ES38B` transducer) operating with $p_{tr} = 2000\,\mathrm{W}$, $G = 26.5\,\mathrm{dB}$ ($G_{0} = 446.68$), $c = 1490\,\mathrm{m\,s^{-1}}$ ($\lambda = 0.03921\,\mathrm{m}$), $\tau = 1.024\,\mathrm{ms}$, $\Psi = -20.6\,\mathrm{dB\ re\ } 1\,\mathrm{sr}$, $\alpha = 0.0098\,\mathrm{dB\,m^{-1}}$, and $s_{a,\mathrm{corr}} = -0.60\,\mathrm{dB}$. At range $R = 100\,\mathrm{m}$, a dense pelagic fish school returns received electrical power $P_{r} = -75.0\,\mathrm{dB\ re\ } 1\,\mathrm{W}$. Evaluating @eq-ch08-ek60-sv via `ek60_sv_db(...)` in `code/ch08_ek60_sv_and_adcp_janus.py` yields $S_{v} = -45.96\,\mathrm{dB\ re\ } 1\,\mathrm{m^{-1}}$ (unrounded $-45.9587\,\mathrm{dB}$), or linear $s_{v} = 2.536\times 10^{-5}\,\mathrm{m^{-1}}$. If this school spans a $10\,\mathrm{m}$ vertical layer, $s_{a} = 2.536\times 10^{-4}$ and NASC is $s_{A} = 4\pi (1852)^{2} s_{a} = 10{,}930\,\mathrm{m^{2}\,nmi^{-2}}$ ($10{,}926$ if rounded first at $s_{v}=2.535\times 10^{-5}$). For $20\,\mathrm{cm}$ gadoids with $TS = -41.5\,\mathrm{dB\ re\ } 1\,\mathrm{m^{2}}$ ($\bar{\sigma}_{\mathrm{bs}} = 7.08\times 10^{-5}\,\mathrm{m^{2}}$), the areal abundance is $\rho_{a,\mathrm{m}} = s_{a}/\bar{\sigma}_{\mathrm{bs}} = 3.58\,\mathrm{fish\,m^{-2}}$ (equivalently $1.23\times 10^{7}\,\mathrm{fish\,nmi^{-2}}$).
+
+**NASA GCMD Keywords:** [OCEAN ACOUSTICS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/0517ae1f-7617-4f3b-80cb-649178032825) · [ACOUSTIC SCATTERING](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/b4a924bb-0d42-4169-bad7-3856f69f0c4a) · [BIOMASS DYNAMICS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/a0eb9268-0333-4442-9bc6-efbe338d9836) · [FISHERIES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/fa57b0a0-9723-4195-bdd1-4f26aefa0e07) · [ECHO SOUNDERS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/9b547aa7-4980-42dc-9f6b-4d35e2cc625c)
+
+## Biological Scattering Models, Standard-Sphere Calibration, and Survey Hardware
+
+### Swimbladder Resonance, Kirchhoff-Ray, and DWBA Zooplankton Models
+
+Why does a $20\,\mathrm{cm}$ Atlantic cod produce an echo roughly $1{,}000\times$ stronger ($+30\,\mathrm{dB}$) than a $20\,\mathrm{cm}$ Atlantic mackerel of identical size? The physical reason is acoustic impedance contrast (Chapter 1). Fish flesh and bone have densities and sound speeds within a few percent of seawater, so sound passes largely through a swimbladderless fish like mackerel. By contrast, a gas-filled **swimbladder** creates a nearly $4{,}000\text{-to-}1$ impedance jump against surrounding tissue, turning the tiny internal air sac into a brilliant acoustic mirror responsible for **$90\text{--}95\%$ of total dorsal backscattering energy** [@ch08_foote1980].
+
+Fisheries acousticians organize marine scatterers into three physical classes whose frequency spectra $TS(f)$ behave radically differently across $18\text{--}333\,\mathrm{kHz}$ [@ch08_stanton1998; @simmonds2005]:
+
+- **Gas-bearing organisms (swimbladdered fishes and gas-bearing siphonophores):** At low frequencies ($0.5\text{--}5\,\mathrm{kHz}$), the compressible gas cavity resonates like a damped Minnaert bubble (Chapter 3), producing a sharp resonant peak whose frequency increases with hydrostatic depth ($\propto \sqrt{P_{\mathrm{amb}}}$). Above resonance—across standard fisheries bands ($18\text{--}333\,\mathrm{kHz}$, where $ka_{\mathrm{sb}} \gg 1$)—scattering enters the **geometric regime**. Here, the **Kirchhoff-Ray Mode (KRM)** model [@ch08_clay1994] represents the fish body as a fluid-filled set of finite cylinders and the swimbladder as a gas-filled set of cylinders derived from X-ray radiographs, summing specular Kirchhoff reflections from each slice. Because the swimbladder's geometric cross-section scales with fish length squared ($L^{2}$), empirical dorsal-aspect $TS$ at $38\,\mathrm{kHz}$ follows the classic regression $TS = 20\log_{10}(L_{\mathrm{cm}}) - b_{20}$, with $b_{20} \approx 67.5\,\mathrm{dB}$ for gadoids (cod, pollock, hake) and $b_{20} \approx 71.9\,\mathrm{dB}$ for clupeids (herring, sardine) [@simmonds2005]. Crucially, **physoclist** fishes (closed swimbladder regulated by a gas gland) maintain roughly constant bladder volume with depth, whereas **physostome** fishes (herring, anchovy, salmon, with an open pneumatic duct) compress under Boyle's law as they dive, reducing $TS$ with depth! Across $18\text{--}200\,\mathrm{kHz}$, swimbladdered fish exhibit a relatively flat or gently declining frequency response ($S_{v}(120\,\mathrm{kHz}) - S_{v}(38\,\mathrm{kHz}) \approx -3\text{ to }+1\,\mathrm{dB}$) because higher frequencies become narrower and more sensitive to dorsal tilt angle.
+
+- **Fluid-like weakly scattering zooplankton (euphausiids/krill, copepods, salps, jellyfish):** Lacking any gas inclusion, krill (*Euphausia superba*) and copepods exhibit tiny density contrast $g = \rho_{1}/\rho_{0} \approx 1.036$ and sound-speed contrast $h = c_{1}/c_{0} \approx 1.028$ relative to seawater. Because the acoustic wave propagates *inside* the animal almost undistorted, scattering is modeled rigorously by the **Distorted-Wave Born Approximation (DWBA)** [@ch08_stanton1998; @ch08_stanton2000]. Discretizing an elongated, gently bent crustacean of length $L$ and varying circular cross-section $a(s)$ along its body axis $s$ yields the line-integral DWBA backscattering amplitude $f_{\mathrm{bs}}$:
+
+$$
+f_{\mathrm{bs}} = \frac{k_{1}^{2}}{4}\!\left(\gamma_{\kappa} - \gamma_{\rho}\right) \int_{\mathbf{r}_{\mathrm{pos}}} a(s)^{2}\,\frac{2 J_{1}\!\left(2 k_{1} a(s)\cos\beta_{\mathrm{tilt}}\right)}{2 k_{1} a(s)\cos\beta_{\mathrm{tilt}}}\,\exp\!\left(2 i \mathbf{k}_{i}\cdot\mathbf{r}_{\mathrm{pos}}(s)\right)\,\mathrm{d}s
+$$ {#eq-ch08-dwba}
+
+where $f_{\mathrm{bs}}$ is complex backscattering amplitude in $\mathrm{m}$ ($\sigma_{\mathrm{bs}} = |f_{\mathrm{bs}}|^{2}$), $k_{1} = 2\pi f / (c_{0} h)$ is the internal acoustic wavenumber in $\mathrm{rad\,m^{-1}}$, $\gamma_{\kappa} = (1 - g h^{2})/(g h^{2})$ and $\gamma_{\rho} = (g - 1)/g$ are dimensionless compressibility and density contrast parameters, $a(s)$ is local body radius in $\mathrm{m}$, $J_{1}(\cdot)$ is the first-order cylindrical Bessel function, $\beta_{\mathrm{tilt}}$ is local incidence tilt angle relative to broadside in $\mathrm{rad}$, and $\mathbf{k}_{i}\cdot\mathbf{r}_{\mathrm{pos}}(s)$ tracks phase along the curved body axis. When $k_{1} a \ll 1$ (the Rayleigh regime at $18\text{--}70\,\mathrm{kHz}$ for $38\,\mathrm{mm}$ krill), $\sigma_{\mathrm{bs}} \propto f^{4}$ ($+40\,\mathrm{dB}$ per frequency decade!), before peaking near $k_{1} a \approx 1$ ($120\text{--}200\,\mathrm{kHz}$) and entering damped geometric oscillations.
+
+- **Elastic-shelled zooplankton (pteropods and gastropods):** Hard calcium-carbonate shells introduce strong shear-wave impedance contrasts, producing much stronger scattering than soft-bodied krill of equal size and steeper high-frequency persistence [@ch08_stanton1998].
+
+This physical divergence between flat swimbladder spectra and steep Rayleigh zooplankton spectra powers **multifrequency dB-differencing** ($\Delta\mathrm{MVBS}$) and automated species classification [@ch08_korneliussen2002; @ch08_korneliussen2016; @ch08_korneliussen2018]:
+
+$$
+\Delta\mathrm{MVBS}_{f_{2} - f_{1}} = \mathrm{MVBS}(f_{2}) - \mathrm{MVBS}(f_{1}) = 10\log_{10}\!\left(\frac{\bar{s}_{v}(f_{2})}{\bar{s}_{v}(f_{1})}\right)
+$$ {#eq-ch08-delta-mvbs}
+
+where $\Delta\mathrm{MVBS}_{f_{2} - f_{1}}$ is the decibel difference in Mean Volume Backscattering Strength between frequencies $f_{2}$ and $f_{1}$ in $\mathrm{dB}$. As demonstrated in @fig-ch08-ek60-adcp (Panel a), generated offline by `code/ch08_ek60_sv_and_adcp_janus.py`, a $38\,\mathrm{mm}$ Antarctic krill exhibits $\Delta TS_{120 - 38} = +9.3\,\mathrm{dB}$ (falling squarely inside the operational $+2\text{ to }+16\,\mathrm{dB}$ krill discrimination window used in Southern Ocean assessments), whereas a $20\,\mathrm{cm}$ swimbladdered gadoid exhibits $\Delta TS_{120 - 38} = -0.2\,\mathrm{dB}$! Extending this principle to continuous EK80 broadband spectra $S_{v}(f)$ allows feature libraries and machine-learning classifiers to separate co-occurring species, swimbladderless mackerel, and size classes that overlap at any two discrete frequencies [@ch08_korneliussen2016; @ch08_lavery2017].
+
+![(a) Broadband target-strength spectra $TS(f)$ across $18\text{--}333\,\mathrm{kHz}$ comparing exact Faran (1951) elastic scattering of a $38.1\,\mathrm{mm}$ tungsten-carbide (6\% cobalt binder, WC-Co) calibration sphere ($TS = -42.39\,\mathrm{dB}$ at $38\,\mathrm{kHz}$, $-39.48\,\mathrm{dB}$ at $120\,\mathrm{kHz}$, with a sharp elastic resonance null near $91\,\mathrm{kHz}$), a $20\,\mathrm{cm}$ swimbladder-bearing pelagic fish (flat geometric response), and an orientation-averaged $38\,\mathrm{mm}$ Antarctic krill modeled via the Distorted-Wave Born Approximation (DWBA, showing the steep Rayleigh rise $\Delta TS_{120-38} = +9.3\,\mathrm{dB}$). (b) Cross-sectional geometry of a four-beam Janus ADCP showing tilted main lobes ($\pm\theta_{b}$), transducer blanking zone, and near-boundary vertical sidelobe contamination $\Delta z_{\mathrm{SL}} = H(1 - \cos\theta_{b})$. (c) ADCP beam-angle trade-off across $15^{\circ}\text{--}35^{\circ}$ comparing horizontal/error velocity noise amplification $\sigma_{u}/\sigma_{b} = \sigma_{e}/\sigma_{b} = (\sqrt{2}\sin\theta_{b})^{-1}$ and vertical factor $\sigma_{w}/\sigma_{b} = (2\cos\theta_{b})^{-1}$ against sidelobe blanking percentage. Generated offline by `code/ch08_ek60_sv_and_adcp_janus.py`.](../figures/fig08_ek60_sphere_and_adcp_janus.png){#fig-ch08-ek60-adcp}
+
+**NASA GCMD Keywords:** [ACOUSTIC SCATTERING](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/b4a924bb-0d42-4169-bad7-3856f69f0c4a) · [FISH](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/ea855d4c-f132-44f9-b31c-447e1101684d) · [ZOOPLANKTON](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/0399b52c-e3de-4dcc-9eb6-b1e3acf2cf1b) · [EUPHAUSIIDS (KRILL)](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/4095dea9-3da1-4679-bccf-7fe637414910) · [PELAGIC](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/3d7ecc4f-e79e-40d1-8796-63059888bf5f)
+
+### Standard-Sphere Calibration Protocol and Alternative Fisheries Systems
+
+Even a laboratory-calibrated transducer drifts when bolted into a steel ship hull, exposed to biofouling, chilled in polar water, or connected through long hull cables. Consequently, quantitative fisheries acoustics relies on **in situ standard-sphere calibration**, pioneered by **Kenneth G. Foote**, **David N. MacLennan**, and **E. John Simmonds** [@ch08_foote1982; @ch08_foote1987; @ch08_foote1990] and codified for modern CW and broadband systems by **David A. Demer** and colleagues in ICES Cooperative Research Report (CRR) No. 326 [@ch08_demer2015].
+
+The protocol suspends a precision-machined metallic sphere of known elastic constants—whose exact theoretical target strength $TS_{\mathrm{ref}}(f)$ is computed from **Faran's (1951)** partial-wave elastic-sphere scattering solution [@ch08_faran1951] given measured seawater temperature, salinity, and sound speed—beneath the anchored or drifting ship on three thin monofilament lines attached to outrigger reels. The sphere is lowered into the acoustic far field ($R > 2 D^{2}/\lambda$ and beyond the receiver ringdown zone, typically $15\text{--}25\,\mathrm{m}$ beneath the transducer) and systematically swept through the center and all four quadrants of the split-beam pattern. Comparing measured echo power and integrated energy against the theoretical $TS_{\mathrm{ref}}$ directly solves for on-axis transducer gain $G$, pulse integration correction $s_{a,\mathrm{corr}}$, measured $-3\,\mathrm{dB}$ beamwidths ($\theta_{3\mathrm{dB,along}}, \theta_{3\mathrm{dB,athwart}}$), and electrical-to-mechanical angle offsets ($\theta_{0,\mathrm{along}}, \theta_{0,\mathrm{athwart}}$) to within **$\pm 0.1\text{--}0.2\,\mathrm{dB}$** ($\approx 2\text{--}5\%$ linear precision!).
+
+Two reference metals dominate field practice:
+
+- **Electrolytic-grade copper spheres** (most famously **$60.0\,\mathrm{mm}$ diameter** for $38\,\mathrm{kHz}$, yielding $TS_{\mathrm{ref}} \approx -33.6\,\mathrm{dB\ re\ } 1\,\mathrm{m^{2}}$ at $c = 1490\,\mathrm{m\,s^{-1}}$ [@ch08_foote1982]): Copper is inexpensive and easily machined, but its relatively low longitudinal ($4760\,\mathrm{m\,s^{-1}}$) and shear ($2288.5\,\mathrm{m\,s^{-1}}$) wave speeds place numerous elastic resonances throughout $18\text{--}200\,\mathrm{kHz}$, requiring a different custom copper diameter for each single frequency.
+- **Tungsten carbide with $6\%$ cobalt binder (WC-Co) spheres** (most famously **$38.1\,\mathrm{mm}$ diameter**, $\rho = 14{,}900\,\mathrm{kg\,m^{-3}}$, $c_{L} = 6853\,\mathrm{m\,s^{-1}}$, $c_{S} = 4171\,\mathrm{m\,s^{-1}}$ [@ch08_foote1990; @ch08_demer2015]): Because WC-Co is exceptionally stiff and dense, its elastic resonances are pushed much higher in frequency. A single $38.1\,\mathrm{mm}$ WC-Co sphere cleanly calibrates $18\,\mathrm{kHz}$ ($-42.7\,\mathrm{dB}$), $38\,\mathrm{kHz}$ ($-42.4\,\mathrm{dB}$), $70\,\mathrm{kHz}$ ($-41.3\,\mathrm{dB}$), $120\,\mathrm{kHz}$ ($-39.5\,\mathrm{dB}$), and $200\,\mathrm{kHz}$ ($-39.2\,\mathrm{dB}$) simultaneously! However, as @fig-ch08-ek60-adcp (Panel a) reveals vividly, a $38.1\,\mathrm{mm}$ WC-Co sphere develops deep, razor-sharp elastic resonance nulls at broadband frequencies such as **$91\,\mathrm{kHz}$** and **$135\,\mathrm{kHz}$**. For continuous broadband EK80 calibration across $45\text{--}260\,\mathrm{kHz}$, ICES CRR 326 therefore recommends either a smaller **$22\text{--}25\,\mathrm{mm}$ WC-Co sphere** (pushing the first shear null above $140\,\mathrm{kHz}$) or calibrating with two different sphere diameters so the nulls of one fall on flat plateaus of the other [@ch08_demer2015; @ch08_andersen2024].
+
+While hull-mounted Simrad EK60/EK80 systems anchor global pelagic trawl-acoustic surveys, an expanding family of specialized scientific sounders addresses complementary geometries and autonomous platforms:
+
+- **Calibrated multibeam fisheries echo sounders (Simrad ME70 and MS70):** Co-developed by Ifremer (France) and Kongsberg/Simrad, the ME70 forms up to $45$ calibrated split-beam-capable vertical swath beams spanning $70\text{--}120\,\mathrm{kHz}$ to image 3-D school morphology and avoid vessel avoidance biases [@ch08_trenkel2008], while the MS70 forms a $500$-beam ($20 \times 25$) three-dimensional matrix sonar for volumetric school imaging.
+- **BioSonics DT-X:** Portable digital split-beam echo sounders ($38\text{--}430\,\mathrm{kHz}$) widely used in estuaries, rivers, hydropower salmon passage monitoring, and submerged aquatic vegetation (SAV) mapping.
+- **ASL Environmental Sciences Acoustic Zooplankton Fish Profiler (AZFP):** Low-power, self-contained, four-frequency ($38, 125, 200, 455\,\mathrm{kHz}$ or custom) single-beam scientific profiler engineered for multi-month subsurface moorings, ice-tethered observatories, and Autonomous Underwater Vehicles (AUVs) [@ch08_lemon2008].
+- **Furuno FCV/FSV series:** Widely deployed commercial and scientific-grade dual-frequency and omnidirectional fisheries sonars extensively used in Japanese and Pacific fisheries surveys.
+- **Autonomous EK80 WBT Mini and WBT Tube:** Miniaturized, low-power broadband transceivers integrated into **Saildrone** wind-powered Uncrewed Surface Vehicles (USVs) [@ch08_derobertis2019], buoyancy gliders (Seaglider, Slocum), AUVs, and deep-ocean moorings, enabling months-long, ultra-quiet pelagic biomass surveys free from large-ship avoidance effects.
+
+**NASA GCMD Keywords:** [ECHO SOUNDERS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/9b547aa7-4980-42dc-9f6b-4d35e2cc625c) · [AZFP](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/832b400a-0b31-4200-923b-73314b983e12) · [Saildrone](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/platforms/6077a16e-dc27-47ba-b2b8-6ae731615925) · [MOORINGS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/platforms/fbcd0c2b-f8ac-4199-9a37-5e7a39150730) · [AUVS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/platforms/1ea3829f-9479-46f5-a075-315da09867ae)
+
+## Fisheries Data Formats and Open-Source Processing Software
+
+### Proprietary Raw Files, ICES SONAR-netCDF4, and Echopype Workflows
+
+Historically, each echosounder manufacturer stored acoustic data in an undocumented or semi-documented proprietary binary format—such as **Simrad `.raw`** (a stream of tagged binary datagrams: `CON0`/`XML0` configuration headers, `FIL1` digital decimation filter coefficients, `RAW0` power/angle samples for EK60 or `RAW3` complex quadrant samples for EK80, and `NME0` navigation strings), BioSonics `.dt4`, and ASL AZFP `.01A` paired with Extensible Markup Language (XML) calibration files. Sharing multi-agency surveys or running cloud-scale machine-learning pipelines across decades of archived cruises became an engineering bottleneck.
+
+To break vendor lock-in, the ICES Working Group on Fisheries Acoustics, Science and Technology (WGFAST) developed the **ICES SONAR-netCDF4 convention**, built on self-describing hierarchical Network Common Data Form version 4 (NetCDF-4) / Hierarchical Data Format version 5 (HDF5) groups [@ch08_macaulay2018]. **Version 1.0** (ICES CRR 341, edited by Gavin J. Macaulay and Héctor Peña in 2018) standardized raw acoustic storage for quantitative fisheries echo sounders and omnisonars into standardized groups (`Sonar`, `Environment`, `Platform`, `Beam_group1`, `Vendor_specific`) carrying Climate and Forecast (CF)-compliant units and coordinate metadata. **Version 2.0** broadened the convention to cover split-aperture broadband systems, multibeam water-column sonars, and ADCPs, enabling archival repositories such as the National Oceanic and Atmospheric Administration (NOAA) National Centers for Environmental Information (NCEI) Water Column Sonar Data Archive to serve interoperable, cloud-optimized Zarr and NetCDF-4 datasets.
+
+In Python, the open-source **`echopype`** library (developed at the University of Washington Applied Physics Laboratory and eScience Institute [@ch08_lee2024]) translates raw Simrad EK60/EK80, ASL AZFP, and Furuno files directly into ICES SONAR-netCDF4-compliant `EchoData` objects backed by `xarray` and `dask`, and executes exact calibration, noise removal, and MVBS gridding at terabyte scale:
+
+```python
+# Non-executed ecosystem example — requires: pip install echopype
+import echopype as ep
+
+# 1. Parse raw Simrad EK60 (or EK80 / AZFP) file into ICES SONAR-netCDF4 EchoData
+ed = ep.open_raw(raw_file="survey_D20240615-T120000.raw", sonar_model="EK60")
+ed.to_netcdf("survey_D20240615.nc")  # Save standardized SONAR-netCDF4 archive
+
+# 2. Compute calibrated S_v (dB re 1 m^-1)
+#    env_params overrides T, salinity, pressure, and alpha
+ds_sv = ep.calibrate.compute_Sv(
+    ed,
+    env_params={"temperature": 10.0, "salinity": 35.0, "pressure": 50.0},
+)
+
+# 3. Grid S_v into regular Mean Volume Backscattering Strength (MVBS) cells
+ds_mvbs = ep.commongrid.compute_MVBS(
+    ds_sv,
+    range_meter_bin=5.0,       # 5 m vertical depth cells
+    ping_time_bin="20s",       # 20 s temporal averaging windows
+)
+```
+
+Beyond `echopype`, operational fisheries acoustics relies on four widely adopted software platforms: **Echoview** (Echoview Software, Hobart, Australia—the commercial industry benchmark offering comprehensive virtual-variable echogram processing, school detection, and broadband calibration), **ESP3** (open-source MATLAB/standalone suite developed by the National Institute of Water and Atmospheric Research [NIWA] in New Zealand for multi-frequency and broadband echo integration), the **Large Scale Survey System (LSSS)** (developed by the Norwegian Research Centre [NORCE] and the Norwegian Institute of Marine Research [IMR] for high-throughput multi-frequency scrutiny and KORONA automated species classification [@ch08_korneliussen2016]), and **PyEcholab** (open-source Python library maintained by NOAA Alaska Fisheries Science Center [AFSC] for Simrad raw parsing and calibration).
+
+**NASA GCMD Keywords:** [netCDF-4](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/DataFormat/30ea4e9a-4741-42c9-ad8f-f10930b35294) · [Zarr](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/DataFormat/ed9804d8-e1ad-4209-8fea-30fba3d47ed7) · [DOC/NOAA/NMFS/AFSC](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/4271e7d0-b722-4039-9d1a-ee3a0d2c5de0) · [NO/IMR](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/44b3abf0-e4dd-4d4a-8aa4-3bd65986ec27) · [ICES/SVC_HYDR](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/3fae46a2-dfc1-4edb-bb4f-2c10457bf1e1)
+
+## Acoustic Doppler Current Profilers (ADCPs)
+
+### Doppler Backscatter Physics and Four-Beam Janus Geometry
+
+Imagine standing beside a dark river at night shining a strobe flashlight onto snowflakes drifting downstream in the current. By watching how far the snowflakes move between flashes—or, with sound, listening to the pitch shift of echoes bouncing off millions of microscopic plankton, silt grains, and detritus drifting passively with the water—you can measure the speed of the current remotely from top to bottom without ever dangling a mechanical propeller into the flow. That is the operating principle of an **Acoustic Doppler Current Profiler (ADCP)** [@ch08_rowe1979; @ch08_brumley1991; @lurton2010].
+
+When a stationary ADCP transducer transmits a pulse at carrier frequency $f_{0}$ along a narrow acoustic beam pointed along unit vector $\hat{\mathbf{b}}$, suspended scatterers moving with local water velocity $\mathbf{u} = (u, v, w)$ experience a first Doppler shift upon receiving the outbound wave and a *second* identical Doppler shift upon reradiating the echo back to the transducer. Because ocean current speeds ($|\mathbf{u}| \lesssim 3\,\mathrm{m\,s^{-1}}$) are tiny compared to seawater sound speed ($c \approx 1500\,\mathrm{m\,s^{-1}}$), the exact two-way monostatic Doppler frequency shift $f_{d}$ simplifies linearly to:
+
+$$
+f_{d} = -\frac{2 f_{0}}{c}\,\left(\mathbf{u}\cdot\hat{\mathbf{b}}\right) = -\frac{2 f_{0}}{c}\,v_{r} = -\frac{2 f_{0}}{c}\,|\mathbf{u}|\cos\psi_{b}
+$$ {#eq-ch08-doppler}
+
+where $f_{d} = f_{\mathrm{rx}} - f_{0}$ is the two-way Doppler frequency shift in $\mathrm{Hz}$, $f_{0}$ is transmitted carrier frequency in $\mathrm{Hz}$, $c$ is seawater sound speed at the transducer face in $\mathrm{m\,s^{-1}}$, $v_{r} = \mathbf{u}\cdot\hat{\mathbf{b}}$ is the radial water velocity component along the beam away from the transducer in $\mathrm{m\,s^{-1}}$ (positive $f_{d}$ when water approaches the transducer), and $\psi_{b}$ is the angle between the water velocity vector $\mathbf{u}$ and the beam axis $\hat{\mathbf{b}}$ in $\mathrm{rad}$. Careful attention to angle definitions prevents a notorious textbook trap: if a beam is tilted at zenith angle $\theta_{b}$ **from vertical** (the universal ADCP hardware convention, typically $\theta_{b} = 20^{\circ}$ or $30^{\circ}$), then a purely horizontal current $u$ has $\psi_{b} = 90^{\circ} - \theta_{b}$, so $\cos\psi_{b} = \sin\theta_{b}$ and $|f_{d}| = 2 f_{0}(u/c)\sin\theta_{b}$, whereas a vertical velocity $w$ contributes $2 f_{0}(w/c)\cos\theta_{b}$! Note also a remarkable consequence of Snell's law in a horizontally stratified ocean: because horizontal wavenumber $k_{h} = (\omega/c(z))\sin\theta(z)$ is conserved along a refracted ray (Chapter 2), the horizontal Doppler shift $f_{d,h} = 2 f_{0} (u / c_{\mathrm{transducer}})\sin\theta_{b}$ depends **only on the sound speed at the transducer face**, not on the sound speed profile at depth $z$—provided the transducer is level!
+
+A single acoustic beam measures only one radial velocity component $v_{r}$. Resolving the full three-dimensional velocity vector $(u, v, w)$ requires at least three non-coplanar beams. Nearly all oceanographic ADCPs, however, employ **four beams arranged symmetrically in a Janus configuration**—named after the two-faced Roman god because opposing beam pairs look simultaneously forward/aft ($\pm x$) and port/starboard ($\pm y$) at identical inclination angle $\theta_{b}$ from vertical. Why four beams instead of three? First, opposing beams cancel first-order errors from pitch, roll, and vertical platform heave. Second, the fourth redundant beam provides a crucial real-time data-quality diagnostic called the **error velocity** ($e$), which compares two independent estimates of vertical velocity—one from the $x$-axis beam pair and one from the $y$-axis beam pair!
+
+Defining along-beam radial velocities $b_{1}, b_{2}, b_{3}, b_{4}$ (positive away from an upward-looking transducer along unit vectors $\hat{\mathbf{b}}_{1,2} = (\pm\sin\theta_{b}, 0, \cos\theta_{b})$ and $\hat{\mathbf{b}}_{3,4} = (0, \pm\sin\theta_{b}, \cos\theta_{b})$), the exact $4\times 4$ **Janus beam-to-instrument coordinate transformation** is:
+
+$$
+\begin{bmatrix} u \\ v \\ w \\ e \end{bmatrix}
+=
+\begin{bmatrix}
+\dfrac{1}{2\sin\theta_{b}} & -\dfrac{1}{2\sin\theta_{b}} & 0 & 0 \\[8pt]
+0 & 0 & \dfrac{1}{2\sin\theta_{b}} & -\dfrac{1}{2\sin\theta_{b}} \\[8pt]
+\dfrac{1}{4\cos\theta_{b}} & \dfrac{1}{4\cos\theta_{b}} & \dfrac{1}{4\cos\theta_{b}} & \dfrac{1}{4\cos\theta_{b}} \\[8pt]
+\dfrac{1}{2\sqrt{2}\sin\theta_{b}} & \dfrac{1}{2\sqrt{2}\sin\theta_{b}} & -\dfrac{1}{2\sqrt{2}\sin\theta_{b}} & -\dfrac{1}{2\sqrt{2}\sin\theta_{b}}
+\end{bmatrix}
+\begin{bmatrix} b_{1} \\ b_{2} \\ b_{3} \\ b_{4} \end{bmatrix}
+$$ {#eq-ch08-janus-matrix}
+
+where $u, v, w$ are orthogonal instrument-frame velocity components in $\mathrm{m\,s^{-1}}$, $b_{1}\dots b_{4}$ are radial beam velocities in $\mathrm{m\,s^{-1}}$, $\theta_{b}$ is beam inclination angle from vertical in $\mathrm{rad}$, and $e$ is the scaled **error velocity** in $\mathrm{m\,s^{-1}}$. Notice the deliberate scaling factor $d = (2\sqrt{2}\sin\theta_{b})^{-1}$ in the fourth row: assuming uncorrelated, equal-variance beam velocity noise $\sigma_{b}^{2}$ across a horizontally homogeneous flow, error propagation yields $\sigma_{e} = \sigma_{u} = \sigma_{v} = \sigma_{b}/(\sqrt{2}\sin\theta_{b})$! Whenever a fish school crosses one beam, a mooring line obstructs one transducer face, or strong small-scale turbulence violates horizontal homogeneity across the spreading beam footprint ($D_{\mathrm{spread}} = 2 z \tan\theta_{b}$), $|e|$ spikes far above expected instrument noise, automatically flagging bad ensembles.
+
+Modern five-beam ADCPs (such as the Teledyne RD Instruments [RDI] Sentinel V and Nortek Signature 250/500/1000) add a dedicated **fifth vertical beam** ($\theta_{b} = 0^{\circ}$) centered between the four slanted Janus beams. Why does a fifth vertical beam transform coastal and turbulence oceanography? Because the vertical beam measures true vertical velocity $w$ directly at a single point without assuming horizontal homogeneity across a wide beam spread, enables direct Reynolds-stress ($\overline{u'w'}, \overline{v'w'}$) variance-method turbulence budgets, provides high-resolution **Acoustic Surface Tracking (AST)** to resolve directional ocean surface wave spectra ($H_{s}, T_{p}$, wave direction) without depth attenuation of pressure gauges, and doubles as a calibrated vertical scientific echosounder!
+
+::: {.callout-note collapse="true" title="Mathematical Deep Dive: Janus Variance Propagation and Ambiguity Velocity"}
+
+Assume each of the four beams suffers independent radial velocity measurement error with standard deviation $\sigma_{b}$. Applying linear variance propagation $\mathrm{Var}(\mathbf{T}\mathbf{b}) = \mathbf{T}\,(\sigma_{b}^{2}\mathbf{I}_{4})\,\mathbf{T}^{\mathsf{T}}$ to @eq-ch08-janus-matrix gives:
+
+$$
+\sigma_{u} = \sigma_{v} = \sigma_{e} = \frac{\sigma_{b}}{\sqrt{2}\sin\theta_{b}}, \qquad
+\sigma_{w} = \frac{\sigma_{b}}{2\cos\theta_{b}}
+$$
+
+Notice the stark geometric anisotropy: for a standard $\theta_{b} = 20^{\circ}$ Janus head, $\sigma_{u}/\sigma_{b} = 2.07$ while $\sigma_{w}/\sigma_{b} = 0.53$—vertical velocity is measured nearly **$4\times$ more precisely** than horizontal velocity! Widening the beam angle to $\theta_{b} = 30^{\circ}$ cuts horizontal noise amplification to $1.41\times$ (cutting single-ping variance in half!), at the direct cost of doubling near-boundary sidelobe blanking from $6.0\%$ to $13.4\%$ of total depth (see @fig-ch08-ek60-adcp, Panel c).
+
+In **pulse-to-pulse coherent** and **broadband coded** ADCPs [@ch08_lohrmann1990; @ch08_brumley1991; @ch08_pinkel1992], Doppler velocity is extracted from the complex phase shift $\Delta\phi \in (-\pi, \pi]$ between two sub-pulses separated by lag time $\tau_{\mathrm{lag}}$:
+
+$$
+v_{r} = \frac{c\,\Delta\phi}{4\pi f_{0}\,\tau_{\mathrm{lag}}}, \qquad
+v_{\mathrm{amb}} = \frac{c}{4 f_{0}\,\tau_{\mathrm{lag}}}
+$$
+
+where $v_{\mathrm{amb}}$ is the **ambiguity velocity** (maximum unaliased radial velocity corresponding to $|\Delta\phi| = \pi$) in $\mathrm{m\,s^{-1}}$ and $\tau_{\mathrm{lag}}$ is inter-pulse lag in $\mathrm{s}$. Because radial phase uncertainty $\sigma_{\Delta\phi}$ maps to $\sigma_{v} = (c / (4\pi f_{0}\tau_{\mathrm{lag}}))\,\sigma_{\Delta\phi} = (v_{\mathrm{amb}}/\pi)\,\sigma_{\Delta\phi}$, **increasing $\tau_{\mathrm{lag}}$ sharpens velocity precision ($\sigma_{v} \propto 1/\tau_{\mathrm{lag}}$) but shrinks the unaliased velocity range ($v_{\mathrm{amb}} \propto 1/\tau_{\mathrm{lag}}$)**—and if $\tau_{\mathrm{lag}}$ exceeds the acoustic scatterer decorrelation time $\tau_{\mathrm{corr}}$, correlation collapses completely. Broadband phase coding (Barker or repeat-sequence codes [@ch08_brumley1991; @ch08_pinkel1992]) resolves this trade-off by transmitting coded sub-pulses whose autocorrelation peak remains sharp while keeping $\tau_{\mathrm{lag}}$ short enough to avoid phase wrapping.
+
+:::
+
+**NASA GCMD Keywords:** [OCEAN CURRENTS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/510c5f78-e19e-4ce4-b59a-8937aeb84631) · [TURBULENCE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/b9f343a1-0b8d-4e88-91bc-21f5d551963f) · [OCEAN WAVES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/a04804d5-1064-48fd-a7a7-8da8e10399e1) · [ADCP](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/ca8de50f-b795-42b7-9301-8baffe2de0f3)
+
+### Narrowband vs. Broadband Coding, Blanking, and Sidelobe Contamination
+
+Early 1980s ADCPs operated in **narrowband (incoherent) mode**: each ping transmitted a single unmodulated CW pulse of duration $\tau$, and the receiver estimated $f_{d}$ from the pulse's internal autocovariance at a tiny lag $\tau_{\mathrm{lag}} \ll \tau$. Narrowband systems achieve long profiling range and suffer no velocity ambiguity wrapping, but their single-ping velocity standard deviation is fundamentally bounded by the Gabor time–bandwidth limit ($\sigma_{v} \propto c/(f_{0}\tau) \sim 0.1\text{--}0.3\,\mathrm{m\,s^{-1}}$ per ping), forcing long ensemble averaging over dozens of pings to suppress noise [@ch08_hummon2003].
+
+In 1990–1992, **Atle Lohrmann**, **Blair Brumley**, **Kent Deines**, **Robert Pinkel**, and **Jerome Smith** revolutionized ADCP signal processing through **pulse-to-pulse coherent** and **broadband phase-coded** waveforms [@ch08_lohrmann1990; @ch08_brumley1991; @ch08_pinkel1992]. By transmitting a pair of phase-modulated (pseudo-random or repeat-sequence) coded sub-pulses separated by lag $\tau_{\mathrm{lag}}$, broadband ADCPs expand bandwidth while measuring the inter-pulse phase difference across $\tau_{\mathrm{lag}}$—slashing single-ping velocity variance by **$10\text{--}100\times$** compared to narrowband mode! The operational trade-off is slightly shorter maximum range (roughly $20\text{--}30\%$ less than narrowband due to wider receiver noise bandwidth and lower correlation at weak SNR) and sensitivity to **ambiguity velocity wrapping** in fierce tidal races or near energetic ship wakes, which is why deep-ocean hull profilers like the RDI Ocean Surveyor still offer selectable narrowband (maximum range) and broadband (maximum precision) modes [@ch08_hummon2003].
+
+Every ADCP partitions its acoustic return into discrete time gates called **range cells** (or **depth bins**) of vertical thickness $\Delta z_{\mathrm{bin}} = (c\tau/2)\cos\theta_{b}$ (triangularly weighted by pulse-length convolution across overlapping bins). Four geometric constraints govern which bins yield trustworthy currents:
+
+1. **Blanking distance ($z_{\mathrm{blank}}$):** Immediately after transmitting a high-voltage pulse, the piezoelectric ceramic rings mechanically for a brief dead time; the ADCP ignores returns within $z_{\mathrm{blank}}$ (typically $0.5\text{--}8\,\mathrm{m}$, scaling inversely with frequency) so transducer ringing and hull-flow disturbance do not corrupt the first bin.
+2. **Near-boundary sidelobe contamination ($\Delta z_{\mathrm{SL}}$):** Even a well-designed transducer radiates weak **sidelobes** ($-25\text{ to }-35\,\mathrm{dB}$) straight down (for downward-looking) or straight up (for upward-looking) along the vertical axis. Because the seafloor or air–sea interface reflects sound $40\text{--}60\,\mathrm{dB}$ more strongly than suspended plankton, the vertical sidelobe echo arriving from slant range $R = H$ completely overwhelms the tilted main-lobe water echo arriving simultaneously from vertical distance $z_{\max} = H\cos\theta_{b}$! As illustrated in @fig-ch08-ek60-adcp (Panels b and c), this creates an unavoidable **sidelobe-contaminated zone** adjacent to the boundary of thickness:
+   $$
+   \Delta z_{\mathrm{SL}} = H\left(1 - \cos\theta_{b}\right)
+   $$ {#eq-ch08-sidelobe}
+   where $\Delta z_{\mathrm{SL}}$ is the thickness of the sidelobe-contaminated zone in $\mathrm{m}$, $H$ is vertical distance from the ADCP head to the seafloor or sea surface in $\mathrm{m}$, and $\theta_{b}$ is Janus beam inclination angle in $\mathrm{rad}$ (often padded by an additional half-bin $\Delta z_{\mathrm{bin}}/2$ for finite pulse length). For $H = 100\,\mathrm{m}$, `adcp_sidelobe_blank_depth(...)` in `code/ch08_ek60_sv_and_adcp_janus.py` confirms that sidelobe contamination blanks the outer **$6.03\,\mathrm{m}$ ($6.0\%$)** for a $20^{\circ}$ head and **$13.40\,\mathrm{m}$ ($13.4\%$)** for a $30^{\circ}$ head!
+
+3. **Pitch and roll bin mapping:** When a moored or shipboard ADCP tilts by pitch $\theta_{p}$ or roll $\theta_{r}$, identical slant range gates along opposing beams sample *different* geopotential depths! Modern ADCP firmware performs **bin mapping**, interpolating along-beam range samples onto common horizontal depth planes before applying the Janus coordinate transform, preventing strong vertical shear from leaking into false vertical and error velocities.
+4. **Water-track versus bottom-track:** In **water-track** mode, the ADCP measures water velocity relative to the instrument. Over continental shelves, a moving vessel or AUV interleaves dedicated **bottom-track** pings—long, low-bandwidth pulses gated onto the intense seafloor reflection—to measure true platform velocity over ground directly to $\pm 0.2\text{--}0.5\,\mathrm{cm\,s^{-1}}$! Because the seabed is a far stronger scatterer than plankton, bottom-track range typically exceeds water-track profiling range by **$1.5\text{--}2.0\times$**, forming the foundation of the **Doppler Velocity Log (DVL)** used for subsea AUV navigation (Chapter 9).
+
+**NASA GCMD Keywords:** [OCEAN CURRENTS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/510c5f78-e19e-4ce4-b59a-8937aeb84631) · [TIDAL CURRENTS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/54ab2e0e-8e36-48e8-b020-ea9a5b453373) · [ACOUSTIC VELOCITY](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/e4aae1a4-b4d5-4b13-9cc0-c0df6234ce3b) · [ADCP](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/ca8de50f-b795-42b7-9301-8baffe2de0f3)
+
+### Shipboard VM-ADCP, Lowered LADCP, Moored Platforms, and Acoustic Backscatter Inversion
+
+Deploying an ADCP across ocean basins takes three canonical platform architectures, each introducing distinct calibration and signal-processing challenges:
+
+- **Vessel-Mounted ADCP (VM-ADCP):** Bolted inside a research ship's hull well (typically a $38, 75,$ or $150\,\mathrm{kHz}$ phased-array unit profiling $300\text{--}1200\,\mathrm{m}$ beneath the keel), a VM-ADCP measures water velocity $\mathbf{u}_{\mathrm{rel}}$ relative to the moving ship. Recovering true ocean current $\mathbf{u}_{\mathrm{ocean}} = \mathbf{u}_{\mathrm{ship}} + \mathbf{R}_{\mathrm{hdg}}\,\mathbf{u}_{\mathrm{rel}}$ requires subtracting ship velocity from Global Navigation Satellite System (GNSS) fixes and rotating instrument coordinates to Earth coordinates (East–North–Up [ENU]) using a precision gyrocompass or GNSS-aided inertial heading sensor. Even a tiny **$1^{\circ}$ mounting misalignment** between the ADCP transducer axis and the ship's centerline injects a huge **$10\,\mathrm{cm\,s^{-1}}$ cross-track current bias** at $11\,\mathrm{kt}$ ($5.7\,\mathrm{m\,s^{-1}}$) cruising speed! **Terrence M. Joyce (1989)** and **Raymond Pollard and Jane Read (1989)** established the standard in situ **misalignment-angle ($\phi_{\mathrm{mis}}$) and amplitude scale-factor ($A$)** calibration using bottom-track runs over flat shelves or reciprocal open-ocean **water-track turns** [@ch08_joyce1989; @ch08_pollard1989]:
+  $$
+  \mathbf{u}_{\mathrm{cal}} = A \begin{bmatrix} \cos\phi_{\mathrm{mis}} & -\sin\phi_{\mathrm{mis}} \\ \sin\phi_{\mathrm{mis}} & \cos\phi_{\mathrm{mis}} \end{bmatrix} \mathbf{u}_{\mathrm{raw}}
+  $$ {#eq-ch08-vmadcp-cal}
+  where $A$ is the dimensionless amplitude scale factor (typically $0.995\text{--}1.015$, absorbing slight transducer sound-speed or beam-angle biases) and $\phi_{\mathrm{mis}}$ is the transducer-to-heading misalignment angle in $\mathrm{rad}$.
+
+- **Lowered ADCP (LADCP):** Because even a $38\,\mathrm{kHz}$ hull VM-ADCP reaches only $\sim 1000\text{--}1200\,\mathrm{m}$ depth, physical oceanographers mount one downward-looking (and often a second upward-looking) self-contained $150\text{--}300\,\mathrm{kHz}$ ADCP directly inside the **Conductivity–Temperature–Depth (CTD)** water-sampling rosette cage lowered to the abyssal seafloor ($4000\text{--}6000\,\mathrm{m}$) [@ch08_fischer1993; @ch08_visbeck2002]. Each ping captures a $50\text{--}150\,\mathrm{m}$ window of local vertical velocity shear $\partial \mathbf{u}/\partial z$; integrating overlapping shear profiles along the cast recovers the baroclinic velocity structure, while **Martin Visbeck's (2002)** least-squares inverse method combines shear, shipboard GNSS drift, near-surface VM-ADCP overlap, and bottom-track lock near the seafloor to reconstruct full-depth absolute ocean velocity profiles to $\pm 2\text{--}3\,\mathrm{cm\,s^{-1}}$ [@ch08_visbeck2002].
+
+- **Moored, bottom-mounted, and autonomous ADCPs:** Upward-looking ADCPs mounted in trawl-resistant seabed frames, taut subsurface moorings, AUVs, buoyancy gliders, and Saildrone USVs deliver continuous multi-year current time series across boundary currents, canyons, and ice-covered polar shelves.
+
+Crucially, ADCPs do not discard echo amplitude once the Doppler shift is extracted: every ping also logs **Received Signal Strength Indicator (RSSI)** echo intensity $E$ (in hardware counts) per beam and range bin. **Kent L. Deines (1999)** formulated the widely used sonar-equation inversion converting RDI broadband ADCP echo intensity into calibrated volume backscattering strength $S_{v}$ for **suspended sediment concentration (SSC)** and **zooplankton biomass** estimation [@ch08_deines1999]:
+
+$$
+S_{v} = C_{\mathrm{cal}} + 10\log_{10}\!\left((T_{x} + 273.16)\,R^{2}\right) - L_{\mathrm{DBM}} - P_{\mathrm{DBW}} + 2\alpha R + K_{c}\,(E - E_{r})
+$$ {#eq-ch08-deines}
+
+where $S_{v}$ is volume backscattering strength in $\mathrm{dB\ re\ } 1\,\mathrm{m^{-1}}$, $C_{\mathrm{cal}}$ is an instrument-specific calibration constant in $\mathrm{dB}$ (typically $-129\text{ to }-152\,\mathrm{dB}$ depending on RDI frequency), $T_{x}$ is transducer electronics temperature in $^{\circ}\mathrm{C}$, $R$ is along-beam slant range in $\mathrm{m}$ (often augmented by a near-field correction factor $\psi_{\mathrm{nf}}$ close to the transducer), $L_{\mathrm{DBM}} = 10\log_{10}(L_{\mathrm{tx}}/1\,\mathrm{m})$ accounts for transmit pulse length $L_{\mathrm{tx}}$ in $\mathrm{m}$, $P_{\mathrm{DBW}} = 10\log_{10}(p_{tr}/1\,\mathrm{W})$ is transmit power in $\mathrm{dB\ re\ } 1\,\mathrm{W}$, $\alpha$ is seawater plus sediment acoustic absorption in $\mathrm{dB\,m^{-1}}$, $E$ is measured echo intensity in counts, $E_{r}$ is the thermal noise floor in counts, and $K_{c}$ is the RSSI conversion slope (typically $0.43\text{--}0.45\,\mathrm{dB\,count^{-1}}$).
+
+**Louis Gostiaux and Hans van Haren (2010)** subsequently uncovered an important physical refinement to @eq-ch08-deines in low-backscatter deep-ocean environments: subtracting noise *logarithmically* via $K_{c}(E - E_{r})$ distorts weak signals approaching the noise floor, because uncorrelated acoustic signal and electronic noise add *linearly* in power [@ch08_gostiaux2010]. Replacing $K_{c}(E - E_{r})$ with the exact linear noise-subtraction form:
+
+$$
+\Delta E_{\mathrm{lin}} = 10\log_{10}\!\left(10^{K_{c} E / 10} - 10^{K_{c} E_{r} / 10}\right)
+$$ {#eq-ch08-gostiaux}
+
+restores accurate deep-water zooplankton and nepheloid-layer backscatter profiles right down to $\mathrm{SNR} \approx 1\text{--}3\,\mathrm{dB}$ (requiring a slight recalibration of the constant $C_{\mathrm{cal}}$ relative to Deines's original offset).
+
+**NASA GCMD Keywords:** [LADCP](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/66f76605-67ef-4e76-9d96-7f1e2f9eeb80) · [ADCP](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/ca8de50f-b795-42b7-9301-8baffe2de0f3) · [SUSPENDED SOLIDS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/bcf6975f-2a21-4a6c-9286-fb8f85d00901) · [SEDIMENT TRANSPORT](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/bd55adac-4182-4441-91e2-163aa77e1320) · [Ships](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/platforms/1bb21d0f-bf48-42b5-8e09-cc0d58407e4a)
+
+## ADCP Hardware Families, Software Ecosystem, Pioneers, and Industry
+
+### Major ADCP Platforms and Open-Source Analysis Workflows
+
+Three commercial manufacturers have shaped modern ocean, coastal, and riverine Doppler current profiling: **Teledyne RD Instruments (RDI)** (San Diego, California; acquired by Teledyne Technologies in 2005), **Nortek** (Rud, Norway), and **SonTek / Xylem** (San Diego, California). @tbl-ch08-adcp-systems compares flagship models spanning deep-ocean vessel-mounted phased arrays to shallow turbulent river discharge profilers.
+
+| Manufacturer & Model | Frequencies ($\mathrm{kHz}$) | Beam Geometry | Max Range ($\mathrm{m}$) | Typical Applications & Distinguishing Features |
+|:---|:---|:---|:---|:---|
+| Teledyne RDI **Workhorse** (Sentinel / Quartermaster / Long Ranger) | 75, 150, 300, 600, 1200 | 4-beam Janus, $20^{\circ}$ | $15\text{--}600$ | Moored, bottom-mounted, and LADCP workhorse; patented broadband coded processing |
+| Teledyne RDI **Ocean Surveyor** | 38, 75, 150 | 4-beam phased array, $30^{\circ}$ | $350\text{--}1200$ | Global research-vessel hull VM-ADCP; compact single flat phased-array face; selectable narrowband/broadband |
+| Teledyne RDI **Sentinel V** | 300, 500, 1000 | 4-beam $25^{\circ}$ + 5th vertical | $20\text{--}120$ | Coastal moorings, directional waves, vertical turbulence, compact self-contained logging |
+| Nortek **Signature** (55 / 100 / 250 / 500 / 1000) | 55, 100, 250, 500, 1000 | 4-beam $20^{\circ}\text{--}25^{\circ}$ + 5th vertical | $30\text{--}1000$ | Deep-ocean moorings (55/100) to high-rate turbulence & AST waves; integrated broadband echosounder mode |
+| Nortek **Aquadopp** Profiler | 400, 600, 1000, 2000 | 3-beam, $25^{\circ}$ | $10\text{--}90$ | Compact coastal, estuarine, and high-resolution pulse-coherent boundary-layer profiling |
+| SonTek/Xylem **RiverSurveyor M9** | 1000 + 3000 (dual), 500 vert. | 4-beam $25^{\circ}$ + vertical | $0.2\text{--}40$ | Moving-boat river discharge & bathymetry; automatic multi-frequency pulse-coherent/broadband switching |
+| SonTek/Xylem **Argonaut-XR / SL** | 500, 750, 1500, 3000 | 2-beam side-looking or 3-beam up | $5\text{--}40$ | Fixed canal, culvert, harbor, and estuarine real-time hydrological monitoring |
+
+: Comparison of flagship oceanographic, coastal, and hydrological ADCP families from Teledyne RD Instruments, Nortek, and SonTek/Xylem [@ch08_brumley1991; @ch08_hummon2003; @ch08_visbeck2002]. {#tbl-ch08-adcp-systems tbl-colwidths="[21,18,17,12,32]"}
+
+Open-source and community-maintained software underpins reproducible ADCP science across both moored turbulence studies and global shipboard archives:
+
+- **DOLfYN (`mhkit.dolfyn` / `dolfyn`):** Originally created by Levi Kilcher at the U.S. National Renewable Energy Laboratory (NREL) and maintained within the Department of Energy's **Marine and Hydrokinetic Toolkit (MHKiT)** [@ch08_mhkit2020], DOLfYN provides a unified Python/`xarray` interface for reading raw Teledyne RDI (`.000`, `.PD0`) and Nortek (`.ad2cp`, `.awac`, `.vec`) binary files, performing coordinate rotations (`beam`, `inst`, `earth`, `principal`), motion correction, and Reynolds-stress turbulence calculations:
+
+```python
+# Non-executed example — requires: pip install mhkit (or dolfyn)
+import mhkit.dolfyn as dolfyn
+
+# 1. Read raw Teledyne RDI (.000/.PD0) or Nortek (.ad2cp) file
+ds = dolfyn.read("mooring_signature500.ad2cp")
+
+# 2. Apply magnetic declination (deg E) & rotate to Earth (ENU)
+dolfyn.set_declination(ds, declin=12.4, inplace=True)
+ds_earth = dolfyn.rotate2(ds, out_frame="earth", inplace=False)
+
+# 3. Rotate to principal flow axes & average 10 min bins
+hdg = dolfyn.calc_principal_heading(ds_earth["vel"])
+ds_earth.attrs["principal_heading"] = hdg
+ds_prin = dolfyn.rotate2(ds_earth, out_frame="principal", inplace=False)
+binner = dolfyn.VelBinner(n_bin=600, fs=ds_prin.fs)
+ds_mean = binner.bin_average(ds_prin)
+```
+
+- **UHDAS and CODAS (University of Hawaii):** Led for decades by **Eric Firing** and **Julia M. Hummon** at the University of Hawaii School of Ocean and Earth Science and Technology (SOEST), the **University of Hawaii Data Acquisition System (UHDAS)** acquires synchronized VM-ADCP, GNSS, and gyrocompass streams across the U.S. University-National Oceanographic Laboratory System (UNOLS) academic research fleet and international vessels, while the **Common Ocean Data Access System (CODAS)** executes automated editing, Joyce/Pollard misalignment calibration, and archival processing for the Joint Archive for Shipboard ADCP (JASADCP) [@ch08_hummon2003; @ch08_codas2023].
+- **Vendor suites:** Teledyne RDI **WinADCP** (standard inspection and plain-text/MATLAB export for PD0 files) and Nortek **Ocean Contour** (post-processing, wave/turbulence analysis, and NetCDF export for Signature AD2CP datasets).
+
+**NASA GCMD Keywords:** [ADCP](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/ca8de50f-b795-42b7-9301-8baffe2de0f3) · [UHI/SOEST/OCEAN/JASADCP](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/c15add1c-9c47-480a-b861-9dfb2b4c68f3) · [NetCDF](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/DataFormat/f7fd0224-feaa-4a30-b5c1-0af088017f76) · [CURRENT METERS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/0ae93838-ebae-43cf-89bb-f6638300e385)
+
+### Pioneers, Research Institutions, and Industry Leaders
+
+Both quantitative fisheries acoustics and acoustic Doppler current profiling owe their precision to a tight-knit cohort of physicists, engineers, research laboratories, and instrumentation companies:
+
+- **Fisheries Acoustics Pioneers:** **Kenneth G. Foote** (IMR Norway and Woods Hole Oceanographic Institution [WHOI]) proved the dominance of the fish swimbladder and established precision copper and tungsten-carbide standard-sphere calibration [@ch08_foote1980; @ch08_foote1982; @ch08_foote1990]. **David N. MacLennan** and **E. John Simmonds** (Marine Laboratory Aberdeen, Scotland) standardized global fisheries acoustic definitions and authored the field's canonical textbook [@ch08_maclennan2002; @simmonds2005]. **David A. Demer** (NOAA Southwest Fisheries Science Center [SWFSC]) spearheaded modern multifrequency and broadband calibration protocols (ICES CRR 326) and autonomous survey platforms [@ch08_demer2015]. **Timothy K. Stanton** (WHOI) and **Dezhang Chu** (WHOI and NOAA Northwest Fisheries Science Center [NWFSC]) pioneered physical zooplankton scattering theory, establishing the DWBA framework and broadband classification [@ch08_stanton1998; @ch08_stanton2000; @ch08_andersen2024].
+- **ADCP Pioneers:** **Fran Rowe** and **Kent L. Deines** co-founded RD Instruments in 1982 after demonstrating early ocean Doppler profiling [@ch08_rowe1979]; Deines co-invented broadband coded ADCP processing and authored the foundational ADCP backscatter inversion equation [@ch08_brumley1991; @ch08_deines1999]. **Robert Pinkel** (Scripps Institution of Oceanography [SIO]) pioneered long-range ocean Doppler sonar from the Floating Instrument Platform (*R/P FLIP*) and repeat-sequence coding for internal-wave and upper-ocean shear measurements [@ch08_pinkel1992]. **Eric Firing** (University of Hawaii SOEST) transformed shipboard ADCP observations from noisy research experiments into a standardized global observing network through CODAS, UHDAS, and JASADCP [@ch08_hummon2003; @ch08_codas2023].
+- **Key Industry and Institutional Leaders:** **Kongsberg Discovery (Simrad)** (Horten, Norway—architect of the EK500, EK60, EK80, ME70, and MS70), **Teledyne RD Instruments** (Workhorse, Ocean Surveyor, Sentinel V), **Nortek** (founded by Atle Lohrmann; Signature and Aquadopp), **SonTek / Xylem** (RiverSurveyor M9, Argonaut), **BioSonics** (DT-X), **ASL Environmental Sciences** (AZFP), **Furuno**, and **Echoview Software**, working closely with **ICES WGFAST**, **NOAA National Marine Fisheries Service (NMFS)**, **IMR Norway**, **WHOI**, **SIO**, and **University of Hawaii SOEST**.
+
+**NASA GCMD Keywords:** [DOC/NOAA/NMFS/SWFSC](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/85780196-fada-4b93-883b-517b4edbc5ff) · [DOC/NOAA/NMFS/NWFSC](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/1f2c9f37-3a81-4fca-8e3c-1496a4054afd) · [WHOI](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/1fb3e61a-c0b3-4118-ad19-97fc26b0243c) · [SCRIPPS/MARINE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/84fddbe2-7376-4264-85af-3545f45869e0) · [NO/IMR](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/44b3abf0-e4dd-4d4a-8aa4-3bd65986ec27)
+
+## Further Reading, Wikipedia, and Video Resources
+
+**Primary Scholarly References**
+
+- **Simmonds and MacLennan (2005)** [@simmonds2005]: The comprehensive graduate textbook covering split-beam theory, echo integration, target-strength models, calibration, survey design, and biomass estimation.
+- **MacLennan, Fernandes, and Dalen (2002)** [@ch08_maclennan2002] and **Demer et al. (2015)** [@ch08_demer2015]: Mandatory normative references for fisheries acoustic symbols ($S_{v}, TS, s_{a}, s_{A}, \Psi$) and CW/broadband standard-sphere calibration (ICES CRR 326).
+- **Andersen et al. (2024)** [@ch08_andersen2024] and **Lee et al. (2024)** [@ch08_lee2024]: Authoritative modern references on Simrad EK80 wideband FM signal processing and cloud-scalable `echopype` / ICES SONAR-netCDF4 workflows [@ch08_macaulay2018].
+- **Brumley et al. (1991)** [@ch08_brumley1991], **Visbeck (2002)** [@ch08_visbeck2002], **Deines (1999)** [@ch08_deines1999], and **Gostiaux and van Haren (2010)** [@ch08_gostiaux2010]: Foundational papers spanning broadband ADCP coding, lowered full-depth velocity inversion, and calibrated backscatter estimation for sediment and zooplankton.
+- **Foundational Underwater Acoustics Texts:** [@urick1983; @lurton2010; @ainslie2010; @jensen2011; @iso18405] for unified sonar equation, scattering, and ISO 18405 terminology context.
+
+**Verified Wikipedia Companions**
+
+*(Note: Wikipedia is cited here solely for introductory orientation, never as primary scientific evidence; verified coverage gaps—including missing standalone pages for split-beam echo sounders, echo integration, Simrad EK60/EK80, and lowered ADCPs—are documented in `BUGS.md`.)*
+
+- *Scientific Fisheries Echo Sounders:* [Fisheries acoustics](https://en.wikipedia.org/wiki/Fisheries_acoustics), [Echo sounding](https://en.wikipedia.org/wiki/Echo_sounding), and [Fishfinder](https://en.wikipedia.org/wiki/Fishfinder) (contrast with calibrated scientific instruments).
+- *Broadband Processing and Biological Scattering:* [Pulse compression](https://en.wikipedia.org/wiki/Pulse_compression), [Swim bladder](https://en.wikipedia.org/wiki/Swim_bladder), [Deep scattering layer](https://en.wikipedia.org/wiki/Deep_scattering_layer), and [Krill](https://en.wikipedia.org/wiki/Krill).
+- *Data Standards and ADCPs:* [NetCDF](https://en.wikipedia.org/wiki/NetCDF), [Acoustic Doppler current profiler](https://en.wikipedia.org/wiki/Acoustic_Doppler_current_profiler), and [Doppler effect](https://en.wikipedia.org/wiki/Doppler_effect).
+
+**Verified Video Resources**
+
+- [Illuminating the Ocean with Sound](https://www.youtube.com/watch?v=CRQuID0IwbY) — *Woods Hole Oceanographic Institution* (2017). Overview of broadband Simrad EK80 water-column acoustics aboard R/V *Neil Armstrong* for studying mesopelagic fish and deep scattering layers.
+- [Simrad ES80 Ratiogram and species identification](https://www.youtube.com/watch?v=22QlWJb9PAs) — *Simrad by Kongsberg* (2025). Visual demonstration of multifrequency dB-differencing ($38$ vs. $200\,\mathrm{kHz}$ ratiogram) to separate swimbladdered fishes from weak zooplankton scatterers.
+- [Taking a first look at oceanographic data from an ADCP](https://www.youtube.com/watch?v=q82yc_MogwY) — *Nortek* (2023). Technical webinar walking through real ADCP velocity profiles, correlation diagnostics, sidelobe contamination near boundaries, and echo-intensity inspection.
+- [Technology focus - how does an ADCP work?](https://www.youtube.com/watch?v=LuvSokiW5pc) — *Sonardyne* (2023). Clear physical explanation of two-way Doppler backscatter, multi-beam geometry, error-velocity redundancy, and fifth vertical-beam wave measurements.

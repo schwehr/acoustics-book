@@ -22,6 +22,12 @@ book:
       chapters:
         - chapters/04-transducers-hydrophones-and-calibration.qmd
         - chapters/05-sonar-equations-detection-and-array-processing.qmd
+    - part: "Part III: Active Mapping, Fisheries, and Subsea Navigation Systems"
+      chapters:
+        - chapters/06-single-beam-and-multibeam-echo-sounders.qmd
+        - chapters/07-sidescan-interferometric-sas-and-imaging-sonars.qmd
+        - chapters/08-fisheries-acoustics-ek60-ek80-and-adcps.qmd
+        - chapters/09-acoustic-positioning-navigation-and-communications.qmd
     - references.qmd
 
 bibliography: references.bib
