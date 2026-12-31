@@ -52,7 +52,7 @@ Every AI agent and contributor operating in this repository **MUST** obey the fo
 1. The NASA GCMD Keyword Viewer at `https://gkv-keyword.earthdatacloud.nasa.gov/` is a React SPA whose valid deep-link pattern is:
    `https://gkv-keyword.earthdatacloud.nasa.gov/scheme/<scheme>/<uuid>`
    Because the SPA returns HTTP 200 for *every* path, HTTP 200 alone does not prove validity.
-2. All GCMD `(scheme, uuid)` pairs MUST be queried from the live KMS v25.5 snapshot in `data/gcmd/index.json` using:
+2. All GCMD `(scheme, uuid)` pairs MUST be queried from the live KMS v25.5 snapshot in `data/gcmd/index.json` (run `python3 scripts/fetch_gcmd_kms.py` first if `data/gcmd/index.json` is not yet present locally; `data/gcmd/` is gitignored) using:
    ```bash
    python3 scripts/gcmd_lookup.py --scheme <scheme> "<regex>"
    ```

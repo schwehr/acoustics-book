@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
-"""Fetch NASA GCMD KMS CSV snapshots, build data/gcmd/index.json, and audit underwater acoustics coverage."""
+"""Fetch NASA GCMD KMS CSV snapshots into gitignored data/gcmd/, build index.json, and optionally audit coverage (--audit)."""
 
 from __future__ import annotations
 
+import argparse
 import csv
 import datetime
 import io
 import json
 import re
+import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -29,11 +32,20 @@ SCHEMES = [
 HEADERS = {"User-Agent": "underwater-acoustics-book/1.0 (academic reference verifier)"}
 
 
-def fetch_csv(scheme: str) -> str:
+def fetch_csv(scheme: str, timeout: int = 60, retries: int = 3) -> str:
     url = BASE_URL.format(scheme=scheme)
     req = urllib.request.Request(url, headers=HEADERS)
-    with urllib.request.urlopen(req, timeout=60) as resp:
-        return resp.read().decode("utf-8", errors="replace")
+    last_exc: Exception | None = None
+    for attempt in range(retries):
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                return resp.read().decode("utf-8", errors="replace")
+        except (urllib.error.URLError, TimeoutError, OSError) as exc:
+            last_exc = exc
+            if attempt + 1 < retries:
+                time.sleep(2 ** attempt)
+    assert last_exc is not None
+    raise last_exc
 
 
 def parse_kms_csv(text: str) -> tuple[dict[str, str], list[str], list[dict[str, str]]]:
@@ -54,8 +66,15 @@ def parse_kms_csv(text: str) -> tuple[dict[str, str], list[str], list[dict[str, 
     return meta, fieldnames, rows
 
 
-def build_index(out_dir: Path) -> dict:
+def build_index(
+    out_dir: Path,
+    schemes: list[str] | None = None,
+    csv_only: bool = False,
+    timeout: int = 60,
+    retries: int = 3,
+) -> dict | None:
     out_dir.mkdir(parents=True, exist_ok=True)
+    target_schemes = list(schemes) if schemes is not None else list(SCHEMES)
     fetch_ts = datetime.datetime.now(datetime.timezone.utc).replace(
         microsecond=0
     ).isoformat().replace("+00:00", "Z")
@@ -63,12 +82,18 @@ def build_index(out_dir: Path) -> dict:
     index_schemes: dict[str, dict[str, dict[str, str]]] = {}
     scheme_meta: dict[str, dict] = {}
     keyword_version = None
+    total_csv_bytes = 0
 
-    for scheme in SCHEMES:
+    for scheme in target_schemes:
         print(f"Fetching GCMD KMS scheme: {scheme} ...", flush=True)
-        raw = fetch_csv(scheme)
+        raw = fetch_csv(scheme, timeout=timeout, retries=retries)
         csv_path = out_dir / f"{scheme}.csv"
         csv_path.write_text(raw, encoding="utf-8")
+        total_csv_bytes += csv_path.stat().st_size
+
+        if csv_only:
+            print(f"  -> saved {csv_path} ({csv_path.stat().st_size} bytes)")
+            continue
 
         meta, fieldnames, rows = parse_kms_csv(raw)
         if not keyword_version and "Keyword Version" in meta:
@@ -120,6 +145,13 @@ def build_index(out_dir: Path) -> dict:
             "meta": meta,
         }
         print(f"  -> {len(entries)} concepts ({meta.get('Keyword Version', '?')})")
+
+    if csv_only:
+        print(
+            f"Downloaded {len(target_schemes)} CSV file(s) to {out_dir} "
+            f"({total_csv_bytes} bytes total)"
+        )
+        return None
 
     payload = {
         "keyword_version": keyword_version or "unknown",
@@ -262,10 +294,62 @@ def audit_acoustics_coverage(payload: dict) -> dict:
 
 
 def main() -> int:
-    out_dir = Path("data/gcmd")
-    payload = build_index(out_dir)
+    parser = argparse.ArgumentParser(
+        description=(
+            "Fetch NASA GCMD KMS CSV snapshots into gitignored data/gcmd/ "
+            "and build index.json (coverage audit is opt-in via --audit)."
+        )
+    )
+    parser.add_argument(
+        "--out-dir",
+        type=Path,
+        default=Path("data/gcmd"),
+        help="Output directory for CSV snapshots and index.json (default: data/gcmd)",
+    )
+    parser.add_argument(
+        "--schemes",
+        nargs="+",
+        choices=SCHEMES,
+        default=SCHEMES,
+        help="One or more KMS concept schemes to fetch (default: all 11 schemes)",
+    )
+    parser.add_argument(
+        "--csv-only",
+        action="store_true",
+        help="Download only the CSV files and skip building index.json or audit",
+    )
+    parser.add_argument(
+        "--audit",
+        action="store_true",
+        help="Also run acoustics coverage audit and write audit_report.json",
+    )
+    parser.add_argument(
+        "--timeout",
+        type=int,
+        default=60,
+        help="Per-request HTTP timeout in seconds (default: 60)",
+    )
+    parser.add_argument(
+        "--retries",
+        type=int,
+        default=3,
+        help="Maximum HTTP fetch attempts per scheme with exponential backoff (default: 3)",
+    )
+    args = parser.parse_args()
+
+    payload = build_index(
+        args.out_dir,
+        schemes=args.schemes,
+        csv_only=args.csv_only,
+        timeout=args.timeout,
+        retries=args.retries,
+    )
+    if args.csv_only or not args.audit:
+        return 0
+
+    assert payload is not None
     report = audit_acoustics_coverage(payload)
-    audit_path = out_dir / "audit_report.json"
+    audit_path = args.out_dir / "audit_report.json"
     audit_path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"\nAudit report written to {audit_path}")
     print(f"Formatting defects found: {len(report['formatting_defects'])}")

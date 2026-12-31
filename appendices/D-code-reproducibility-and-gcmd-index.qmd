@@ -33,7 +33,7 @@ From the repository root, a reader or continuous-integration runner can reproduc
 python3 -m venv .venv && source .venv/bin/activate
 pip install numpy scipy matplotlib pytest
 
-# 1. Optional online refresh of local NASA GCMD KMS v25.5 snapshot
+# 1. Fetch NASA GCMD KMS CSVs and build gitignored data/gcmd/index.json
 python3 scripts/fetch_gcmd_kms.py
 
 # 2. Merge per-chapter bib/*.bib files into compiled references.bib
@@ -53,7 +53,7 @@ jq -e . LEDGER.md > /dev/null
 python3 scripts/append_ledger.py --validate-only
 ```
 
-Note that Step 1 requires network access to the NASA **Common Metadata Repository (CMR)** KMS **Application Programming Interface (API)** (`https://cmr.earthdata.nasa.gov/kms/`), and Step 3 uses network access only when `--check-urls` is supplied (omit `--check-urls` for fully air-gapped validation). Steps 2, 4, 5, and 6 execute 100\% offline.
+Note that Step 1 fetches the gitignored `data/gcmd/` CSVs and compiles `data/gcmd/index.json` from the NASA **Common Metadata Repository (CMR)** KMS **Application Programming Interface (API)** (`https://cmr.earthdata.nasa.gov/kms/`) on first setup and in GitHub Actions; once present locally, Steps 2, 3 (omit `--check-urls` for fully air-gapped validation), 4, 5, and 6 execute 100\% offline.
 
 **NASA GCMD Keywords:** [DATA MANAGEMENT/DATA HANDLING](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/02d92216-70c6-437c-8c15-2b76f2132921) · [DATA ANALYSIS AND VISUALIZATION](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/41adc080-c182-4753-9666-435f8b1c913f) · [CALIBRATION/VALIDATION](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/4f938731-d686-4d89-b72b-ff60474bb1f0) · [SCIENCE DATA PRODUCT SOFTWARE DOCUMENTATION](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/rucontenttype/e8e6e972-832f-4501-a721-4108f33332d6)
 
@@ -92,7 +92,7 @@ In addition to the chapter tests listed in @tbl-appD-script-inventory, `tests/te
 | Script Path | Primary Responsibility | Key CLI Flags and Outputs |
 |:---|:---|:---|
 | `scripts/append_ledger.py` | Append-only JSONL audit writer with file locking (`fcntl`) and contiguous `seq` enforcement | `--stage`, `--type`, `--actor`, `--model`, `--summary`, `--details`, `--validate-only` $\to$ `LEDGER.md` |
-| `scripts/fetch_gcmd_kms.py` | Downloads 11 live NASA GCMD KMS CSV schemes, compiles `data/gcmd/index.json`, and audits coverage | Writes `data/gcmd/*.csv`, `index.json`, and `audit_report.json` |
+| `scripts/fetch_gcmd_kms.py` | Downloads 11 live NASA GCMD KMS CSV schemes and compiles `data/gcmd/index.json` (with opt-in coverage audit) | `--out-dir`, `--schemes`, `--csv-only`, `--audit`, `--retries` $\to$ gitignored `data/gcmd/*.csv`, `index.json` |
 | `scripts/gcmd_lookup.py` | Fast regex search over `data/gcmd/index.json` emitting verified GKV Markdown links | `--scheme <name|all>`, `--limit N`, `--markdown` $\to$ stdout verified links |
 | `scripts/merge_bib.py` | Deterministically merges `bib/*.bib` into `references.bib` and rejects conflicting duplicate keys | `--bib-dir`, `--out`, `--check` $\to$ compiles or checks `references.bib` |
 | `scripts/validate_book.py` | Master book quality gate: LEDGER, BUGS, BibTeX sync, GCMD UUIDs, LaTeX safety, media, DOIs, and URLs | `--stage <0..8|all>`, `--check-urls`, `--refresh-urls`, `--min-words` $\to$ exit 0/1 |
@@ -133,7 +133,7 @@ Linking scientific text to controlled Earth-science vocabularies makes oceanogra
 1. **Single-Page Application (SPA) False Positives:** The active [NASA GCMD Keyword Viewer](https://gkv-keyword.earthdatacloud.nasa.gov/) is a client-side React SPA whose canonical deep-link route is `https://gkv-keyword.earthdatacloud.nasa.gov/scheme/<scheme>/<uuid>`. Because the web server returns `HTTP 200 OK` for *every* path---even a nonexistent or mistyped UUID---an HTTP 200 response alone never proves that a GCMD keyword exists.
 2. **Legacy Redirect Path Stripping:** Older `gcmd.earthdata.nasa.gov` viewer links issue an `HTTP 301 Moved Permanently` redirect to the root of [gkv-keyword.earthdatacloud.nasa.gov](https://gkv-keyword.earthdatacloud.nasa.gov/), silently discarding `/scheme/<scheme>/<uuid>`.
 
-To guarantee 100\% exact membership of every GCMD link in this book, `scripts/fetch_gcmd_kms.py` downloads all **11** concept schemes as authoritative **Comma-Separated Values (CSV)** exports from the [NASA CMR KMS API](https://cmr.earthdata.nasa.gov/kms/) (endpoint path `/concepts/concept_scheme/<scheme>?format=csv` via HTTP `GET`; note that HTTP `HEAD` requests to that endpoint return `404`), preserves each raw CSV in `data/gcmd/`, compiles the unified lookup table `data/gcmd/index.json` (**14,130** concepts total across Keyword Version **25.5**, upstream revision `2026-12-22T14:40:38.794Z`, local snapshot fetched `2026-12-31T09:17:53Z`), and writes an automated taxonomic and formatting coverage audit to `data/gcmd/audit_report.json` (@tbl-appD-kms-snapshot).
+To guarantee 100\% exact membership of every GCMD link in this book, `scripts/fetch_gcmd_kms.py` downloads all **11** concept schemes as authoritative **Comma-Separated Values (CSV)** exports from the [NASA CMR KMS API](https://cmr.earthdata.nasa.gov/kms/) (endpoint path `/concepts/concept_scheme/<scheme>?format=csv` via HTTP `GET`; note that HTTP `HEAD` requests to that endpoint return `404`), downloads each raw CSV into the gitignored `data/gcmd/` directory, compiles the unified lookup table `data/gcmd/index.json` (**14,130** concepts total across Keyword Version **25.5**, upstream revision `2026-12-22T14:40:38.794Z`, local snapshot fetched `2026-12-31T09:17:53Z`), and optionally writes an automated taxonomic and formatting coverage audit when invoked with `--audit` (@tbl-appD-kms-snapshot).
 
 | KMS Scheme (`scheme`) | Count | CSV File (`data/gcmd/`) | Role in Book Metadata |
 |:---|---:|:---|:---|

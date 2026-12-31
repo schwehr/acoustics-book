@@ -41,7 +41,7 @@ Kurt Schwehr
 - `index.qmd`, `chapters/`, `appendices/`, `references.qmd` — Quarto book source documents
 - `bib/` and `references.bib` — Per-chapter/appendix BibTeX sources compiled via `python3 scripts/merge_bib.py`
 - `code/` and `figures/` — Reproducible offline Python scripts and generated PNG figures
-- `data/gcmd/` — Live NASA GCMD KMS v25.5 CSV snapshot (`14,130` concepts, 11 schemes), `index.json`, and `audit_report.json`
+- `data/gcmd/` — Gitignored local NASA GCMD KMS v25.5 snapshot (`11` CSVs and compiled `index.json`, `14,130` concepts), fetched on demand via `python3 scripts/fetch_gcmd_kms.py`
 - `scripts/` — Governance, GCMD lookup/fetch, BibTeX merge, and automated validation tooling
 - `tests/` — Offline `pytest` physics, invariant, and LaTeX glyph-safety test suite
 - `reviews/` — Dual-model adversarial review logs for every stage
@@ -53,6 +53,9 @@ Kurt Schwehr
 ## Reproducibility & Quick Commands
 
 ```bash
+# Fetch NASA GCMD KMS CSVs and build data/gcmd/index.json (gitignored)
+python3 scripts/fetch_gcmd_kms.py
+
 # Validate LEDGER.md JSONL integrity
 jq -e . LEDGER.md > /dev/null && python3 scripts/append_ledger.py --validate-only
 

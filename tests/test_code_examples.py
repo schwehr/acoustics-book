@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from append_ledger import load_ledger  # noqa: E402
+from fetch_gcmd_kms import parse_kms_csv  # noqa: E402
 from merge_bib import parse_bib_entries  # noqa: E402
 from validate_book import check_latex_glyph_safety  # noqa: E402
 
@@ -31,6 +32,20 @@ def test_gcmd_index_snapshot_present() -> None:
     assert "platforms" in schemes
     assert sum(len(v) for v in schemes.values()) > 10000
     assert data["viewer_base"] == "https://gkv-keyword.earthdatacloud.nasa.gov/scheme"
+
+
+def test_fetch_gcmd_kms_csv_parser() -> None:
+    sample_csv = (
+        '"Keyword Version: 25.5","Revision: 2026-12-22T14:40:38.794Z"\n'
+        "Category,Topic,UUID\n"
+        "EARTH SCIENCE,OCEANS,0517ae1f-7617-4f3b-80cb-649178032825\n"
+    )
+    meta, fieldnames, rows = parse_kms_csv(sample_csv)
+    assert meta["Keyword Version"] == "25.5"
+    assert fieldnames == ["Category", "Topic", "UUID"]
+    assert len(rows) == 1
+    assert rows[0]["UUID"] == "0517ae1f-7617-4f3b-80cb-649178032825"
+    assert rows[0]["Topic"] == "OCEANS"
 
 
 def test_merge_bib_parser() -> None:

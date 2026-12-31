@@ -37,6 +37,9 @@ jobs:
           jq -e . LEDGER.md > /dev/null
           python3 scripts/append_ledger.py --validate-only
 
+      - name: Fetch NASA GCMD KMS CSVs and build local index
+        run: python3 scripts/fetch_gcmd_kms.py
+
       - name: Validate bibliography merge and book quality gates
         run: |
           python3 scripts/merge_bib.py --check

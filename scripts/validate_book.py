@@ -467,7 +467,7 @@ def main() -> int:
         if d.exists():
             text_files.extend(
                 p for p in d.rglob("*")
-                if p.is_file() and p.suffix in {".qmd", ".md", ".py", ".js", ".bib", ".json", ".txt"} and d.name != "gcmd"
+                if p.is_file() and p.suffix in {".qmd", ".md", ".py", ".js", ".bib", ".json", ".txt"} and "gcmd" not in p.parts
             )
     for tf in text_files:
         if not tf.exists():
