@@ -300,6 +300,8 @@ def _pace_host(url: str) -> None:
     host = urllib.parse.urlparse(url).netloc.lower()
     if any(d in host for d in ("noaa.gov", "nasa.gov", "usgs.gov", "eumetsat.int")):
         min_gap = 0.3
+    elif any(d in host for d in ("wikipedia.org", "wiktionary.org")):
+        min_gap = 0.15
     else:
         return
     with _HOST_LOCKS_GUARD:

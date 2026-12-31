@@ -4,6 +4,9 @@
 
 An open, beginner-to-expert academic reference book built with [Quarto](https://quarto.org/) (HTML and LuaLaTeX PDF), reproducible offline Python scripts (`numpy`, `scipy`, `matplotlib`), verified primary references, live NASA Global Change Master Directory (GCMD) Keyword Management Service (KMS) v25.5 deep links, a continuous defect and keyword-gap log (`BUGS.md`), a strict JSONL audit log (`LEDGER.md`), and dual-model read-only adversarial reviews at every construction stage.
 
+- **Online Book (GitHub Pages):** <https://schwehr.github.io/acoustics-book/>
+- **Source Repository:** <https://github.com/schwehr/acoustics-book>
+
 ## Author
 
 Kurt Schwehr
@@ -13,14 +16,14 @@ Kurt Schwehr
 | Metric | Count |
 |:---|---:|
 | Source documents (`index.qmd` + Ch. 00–19 + App. A–E + `references.qmd`) | 27 (26 content + References) |
-| Rendered PDF (`_book/underwater-acoustics.pdf`) | 712 pages (~18 MB) |
+| Rendered PDF (`_book/underwater-acoustics.pdf`) | 714 pages (~18.1 MB) |
 | Unique BibTeX references (`references.bib`, 25 `bib/*.bib` files) | 597 (528 verified DOIs, 0 duplicates) |
-| Verified NASA GCMD KMS v25.5 deep links (26 content docs) | 2,023 occurrences / 297 unique concepts |
-| Glossary & acronym entries (Appendix E) | 650 entries + 43 symbol/unit rows |
+| Verified NASA GCMD KMS v25.5 deep links (26 content docs) | 2,031 occurrences / 304 unique concepts |
+| Glossary & acronym entries (Appendix E) | 650 entries (650 GCMD, 650 Wiki, 288 Wikt) + 43 symbol rows |
 | Offline runnable Python scripts (`code/*.py`) / figures (`figures/*.png`) | 19 scripts / 21 figures |
 | Offline unit & invariant tests (`pytest -v`) | 23 tests |
 | Logged defects & gaps in `BUGS.md` | 120 items (35 GCMD, 36 proposed, 22 Wiki, 24 primary, 3 SW) |
-| Multi-model adversarial review reports (`reviews/*.md`) | 9 (Stages 0–8) |
+| Multi-model adversarial review reports (`reviews/*.md`) | 10 (Stages 0–9) |
 
 ## Book Structure
 

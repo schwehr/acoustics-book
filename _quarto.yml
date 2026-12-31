@@ -8,6 +8,9 @@ book:
   author: "Kurt Schwehr"
   date: "2026-12-31"
   output-file: "underwater-acoustics"
+  downloads: [pdf]
+  repo-url: "https://github.com/schwehr/acoustics-book"
+  repo-actions: [edit, issue]
   chapters:
     - index.qmd
     - part: "Part 0: Introduction"
