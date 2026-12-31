@@ -631,3 +631,116 @@ def test_ch13_earthquake_tphase_localization(tmp_path: Path) -> None:
     out_png = tmp_path / "fig13.png"
     ch13.generate_figure(out_png)
     assert out_png.exists() and out_png.stat().st_size > 20000
+
+
+def test_ch14_bioacoustics_spectrogram_and_detector(tmp_path: Path) -> None:
+    import numpy as np
+
+    sys.path.insert(0, str(ROOT / "code"))
+    import ch14_bioacoustics_spectrogram_and_detector as ch14  # noqa: E402
+
+    rec = ch14.synthesize_upcall_recording()
+    f_s, t_s, s_n = ch14.compute_normalized_spectrogram_db(rec["signal"], fs_hz=rec["fs_hz"])
+    kernel = ch14.build_upcall_kernel(f_s, float(t_s[1] - t_s[0]))
+    assert abs(float(np.sum(kernel))) < 1e-10
+    assert abs(float(np.linalg.norm(kernel)) - 1.0) < 1e-10
+
+    t_det, z_det = ch14.spectrogram_correlation_score(s_n, f_s, t_s, kernel=kernel)
+    for tc in rec["call_centers_s"]:
+        near = np.abs(t_det - tc) <= 0.45
+        assert float(np.max(z_det[near])) > 6.0
+
+    roc = ch14.run_detector_roc_benchmark(n_pos=60, n_neg=60, seed=2013)
+    assert roc["auc_mf"] > 0.94
+    assert roc["auc_mf"] - roc["auc_energy"] > 0.20
+
+    t_d, p_d = ch14.synthesize_delphinid_click()
+    t_p, p_p = ch14.synthesize_nbhf_porpoise_click()
+    m_d = ch14.click_spectral_metrics(t_d, p_d)
+    m_p = ch14.click_spectral_metrics(t_p, p_p)
+    assert 60.0 < m_d["f_peak_khz"] < 80.0 and m_d["q_3db"] < 3.0
+    assert 122.0 < m_p["f_peak_khz"] < 138.0 and m_p["q_3db"] > 7.0
+
+    sperm = ch14.synthesize_sperm_whale_multipulse(ipi_ms=5.4)
+    assert abs(sperm["est_ipi_ms"] - 5.4) < 0.15
+    assert 12.2 < sperm["est_length_m"] < 13.2
+
+    el_50 = ch14.biosonar_echo_level_db(50.0, sl_db=222.0, ts_db=-35.0, alpha_db_per_km=22.0)
+    el_200 = ch14.biosonar_echo_level_db(200.0, sl_db=222.0, ts_db=-35.0, alpha_db_per_km=22.0)
+    assert abs(el_50 - 116.84) < 0.05
+    assert abs(el_200 - 86.16) < 0.05
+
+    out_png = tmp_path / "fig14.png"
+    ch14.generate_figure(out_png)
+    assert out_png.exists() and out_png.stat().st_size > 20000
+
+
+def test_ch15_auditory_weighting_and_sel(tmp_path: Path) -> None:
+    import numpy as np
+    import pytest
+
+    sys.path.insert(0, str(ROOT / "code"))
+    import ch15_auditory_weighting_and_sel as ch15  # noqa: E402
+
+    for std, tbl in [
+        ("southall2019", ch15.SOUTHALL_2019_PARAMS),
+        ("noaa2024", ch15.NOAA_2024_PARAMS),
+    ]:
+        for grp, p in tbl.items():
+            f_max, c_exact = ch15.exact_weighting_peak(
+                p["a"], p["b"], p["f1_khz"], p["f2_khz"]
+            )
+            assert ch15.auditory_weighting_db(f_max, grp, standard=std) == pytest.approx(
+                0.0, abs=0.01
+            )
+            assert p["C_db"] == pytest.approx(c_exact, abs=0.01)
+            assert ch15.auditory_weighting_db(1e-3, grp, standard=std) < -20.0
+            assert ch15.auditory_weighting_db(500.0, grp, standard=std) < -10.0
+
+    assert ch15.auditory_weighting_db(3.0, "PW", "noaa2024") == pytest.approx(
+        ch15.auditory_weighting_db(3.0, "PCW", "noaa2024")
+    )
+    assert ch15.auditory_weighting_db(3.0, "OW", "noaa2024") == pytest.approx(
+        ch15.auditory_weighting_db(3.0, "OCW", "noaa2024")
+    )
+    hf_shift = ch15.auditory_weighting_db(3.0, "HF", "noaa2024") - ch15.auditory_weighting_db(
+        3.0, "HF", "southall2019"
+    )
+    assert hf_shift == pytest.approx(12.9, abs=0.2)
+
+    with pytest.raises(ValueError):
+        ch15.auditory_weighting_db(0.0, "LF", "noaa2024")
+
+    assert ch15.cumulative_sel_db(166.0, 200) - ch15.cumulative_sel_db(
+        166.0, 100
+    ) == pytest.approx(10.0 * np.log10(2.0), abs=1e-9)
+    n_unmit = ch15.strikes_to_threshold(166.0, 183.0, attenuation_db=0.0)
+    n_dbbc = ch15.strikes_to_threshold(166.0, 183.0, attenuation_db=15.0)
+    assert n_dbbc / n_unmit == pytest.approx(10.0**1.5, rel=1e-9)
+
+    t = np.linspace(0.0, 10.0, 50000, endpoint=False)
+    assert ch15.signal_kurtosis(np.sin(2.0 * np.pi * 10.0 * t)) == pytest.approx(1.5, abs=1e-3)
+    rng = np.random.default_rng(42)
+    assert ch15.signal_kurtosis(rng.normal(0.0, 1.0, 200000)) == pytest.approx(3.0, abs=0.05)
+    imp = rng.normal(0.0, 0.01, 50000)
+    imp[1000:1010] = 5.0
+    assert ch15.signal_kurtosis(imp) > 100.0
+
+    assert ch15.listening_space_reduction_pct(0.0, 15.0, 2) == pytest.approx(0.0)
+    assert ch15.listening_space_reduction_pct(10.0 * np.log10(2.0), 20.0, 2) == pytest.approx(
+        50.0, abs=1e-6
+    )
+    assert (
+        ch15.listening_space_reduction_pct(6.0, 10.0, 2)
+        > ch15.listening_space_reduction_pct(6.0, 15.0, 2)
+        > ch15.listening_space_reduction_pct(6.0, 20.0, 2)
+    )
+
+    freqs = np.linspace(10.0, 10000.0, 2000)
+    esd = np.exp(-(((freqs - 250.0) / 100.0) ** 2)) * 1e14
+    u_sel, w_sel = ch15.weighted_broadband_sel_db(freqs, esd, "VHF", "noaa2024")
+    assert w_sel < u_sel - 40.0
+
+    out_png = tmp_path / "fig15.png"
+    ch15.generate_figure(out_png)
+    assert out_png.exists() and out_png.stat().st_size > 20000
