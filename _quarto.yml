@@ -18,6 +18,10 @@ book:
         - chapters/01-wave-equation-and-acoustic-fundamentals.qmd
         - chapters/02-seawater-sound-speed-and-oceanography.qmd
         - chapters/03-acoustic-propagation-attenuation-scattering-and-noise.qmd
+    - part: "Part II: Transducers, Arrays, and Sonar Engineering"
+      chapters:
+        - chapters/04-transducers-hydrophones-and-calibration.qmd
+        - chapters/05-sonar-equations-detection-and-array-processing.qmd
     - references.qmd
 
 bibliography: references.bib
