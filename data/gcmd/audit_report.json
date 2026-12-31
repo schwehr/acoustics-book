@@ -1,0 +1,200 @@
+{
+  "formatting_defects": [],
+  "taxonomic_checks": [
+    {
+      "check": "DOLPHINS split from CETACEANS",
+      "scheme": "sciencekeywords",
+      "uuid": "557e8ffd-807d-41b7-9cd3-ccc3f2690cf5",
+      "full_path": "EARTH SCIENCE > BIOLOGICAL CLASSIFICATION > ANIMALS/VERTEBRATES > MARINE MAMMALS > DOLPHINS"
+    },
+    {
+      "check": "ACOUSTIC RADAR misclassified under Radar Sounders",
+      "scheme": "instruments",
+      "uuid": "0a63da59-87bd-4294-a51f-0f21baf20429",
+      "full_path": "Earth Remote Sensing Instruments > Active Remote Sensing > Profilers/Sounders > Radar Sounders > ACOUSTIC RADAR"
+    },
+    {
+      "check": "Duplicate ACOUSTIC SOUNDERS concepts",
+      "scheme": "instruments",
+      "matches": [
+        [
+          "ba25756b-6326-4746-a20d-63db582a5f3f",
+          "Earth Remote Sensing Instruments > Active Remote Sensing > Profilers/Sounders > Acoustic Sounders > Acoustic Sounders"
+        ],
+        [
+          "7ef0c3e6-1012-411a-b166-482fb35bb1dd",
+          "Earth Remote Sensing Instruments > Active Remote Sensing > Profilers/Sounders > Acoustic Sounders > ACOUSTIC SOUNDERS"
+        ],
+        [
+          "b56d53ea-511f-486f-b917-26000794ab51",
+          "In Situ/Laboratory Instruments > Profilers/Sounders > Acoustic Sounders"
+        ]
+      ]
+    }
+  ],
+  "coverage": {
+    "sciencekeywords": {
+      "found": [
+        "OCEAN ACOUSTICS -> 11 match(es): EARTH SCIENCE > OCEANS > OCEAN ACOUSTICS",
+        "ACOUSTIC VELOCITY -> 1 match(es): EARTH SCIENCE > OCEANS > OCEAN ACOUSTICS > ACOUSTIC VELOCITY",
+        "AMBIENT NOISE -> 4 match(es): EARTH SCIENCE > OCEANS > OCEAN ACOUSTICS > AMBIENT NOISE",
+        "ACOUSTIC REFLECTIVITY -> 1 match(es): EARTH SCIENCE > OCEANS > OCEAN ACOUSTICS > ACOUSTIC REFLECTIVITY",
+        "ACOUSTIC SCATTERING -> 1 match(es): EARTH SCIENCE > OCEANS > OCEAN ACOUSTICS > ACOUSTIC SCATTERING",
+        "ATTENUATION -> 2 match(es): EARTH SCIENCE > OCEANS > OCEAN ACOUSTICS > ACOUSTIC ATTENUATION/TRANSMISSION",
+        "ABSORPTION -> 7 match(es): EARTH SCIENCE > AGRICULTURE > SOILS > SOIL ABSORPTION",
+        "BATHYMETRY -> 15 match(es): EARTH SCIENCE > OCEANS > BATHYMETRY/SEAFLOOR TOPOGRAPHY > ABYSSAL HILLS/PLAINS",
+        "SUB-BOTTOM PROFILE -> 1 match(es): EARTH SCIENCE > OCEANS > BATHYMETRY/SEAFLOOR TOPOGRAPHY > SUB-BOTTOM PROFILE",
+        "SEISMIC PROFILE -> 3 match(es): EARTH SCIENCE > SOLID EARTH > TECTONICS > EARTHQUAKES > SEISMIC PROFILE",
+        "EARTHQUAKES -> 10 match(es): EARTH SCIENCE > HUMAN DIMENSIONS > NATURAL HAZARDS > EARTHQUAKES",
+        "TSUNAMI -> 3 match(es): EARTH SCIENCE > HUMAN DIMENSIONS > NATURAL HAZARDS > TSUNAMIS",
+        "CETACEANS -> 3 match(es): EARTH SCIENCE > BIOLOGICAL CLASSIFICATION > ANIMALS/VERTEBRATES > MAMMALS > CETACEANS",
+        "BALEEN WHALES -> 1 match(es): EARTH SCIENCE > BIOLOGICAL CLASSIFICATION > ANIMALS/VERTEBRATES > MAMMALS > CETACEANS",
+        "TOOTHED WHALES -> 1 match(es): EARTH SCIENCE > BIOLOGICAL CLASSIFICATION > ANIMALS/VERTEBRATES > MAMMALS > CETACEANS",
+        "FISH -> 18 match(es): EARTH SCIENCE > AGRICULTURE > AGRICULTURAL AQUATIC SCIENCES > FISHERIES",
+        "ZOOPLANKTON -> 1 match(es): EARTH SCIENCE > BIOSPHERE > ECOSYSTEMS > AQUATIC ECOSYSTEMS > PLANKTON > ZOOPLANKTON",
+        "OCEAN ACIDIFICATION -> 1 match(es): EARTH SCIENCE > CLIMATE INDICATORS > ATMOSPHERIC/OCEAN INDICATORS > OCEAN ACIDIFICATI",
+        "THERMOCLINE -> 1 match(es): EARTH SCIENCE > OCEANS > OCEAN TEMPERATURE > THERMOCLINE",
+        "HALOCLINE -> 1 match(es): EARTH SCIENCE > OCEANS > SALINITY/DENSITY > HALOCLINE"
+      ],
+      "missing": [
+        "SOUND VELOCITY",
+        "REVERBERATION",
+        "SOFAR",
+        "DEEP SOUND CHANNEL",
+        "BIOACOUSTICS",
+        "ECHOLOCATION",
+        "ANTHROPOGENIC NOISE",
+        "UNDERWATER NOISE",
+        "SHIP NOISE",
+        "CAVITATION",
+        "T-PHASE",
+        "SEISMICITY",
+        "PINNIPEDS",
+        "SNAPPING SHRIMP",
+        "PARTICLE MOTION",
+        "INTERNAL WAVES"
+      ]
+    },
+    "instruments": {
+      "found": [
+        "\\bSONAR\\b -> 3 match(es): In Situ/Laboratory Instruments > Profilers/Sounders > Acoustic Sounders > SIDE-SCAN S",
+        "\\bMBES\\b -> 1 match(es): In Situ/Laboratory Instruments > Profilers/Sounders > Acoustic Sounders > MBES",
+        "SIDE-?SCAN -> 1 match(es): In Situ/Laboratory Instruments > Profilers/Sounders > Acoustic Sounders > SIDE-SCAN S",
+        "\\bECHO SOUNDERS?\\b -> 2 match(es): Earth Remote Sensing Instruments > Active Remote Sensing > Profilers/Sounders > Acous",
+        "\\bADCP\\b -> 1 match(es): In Situ/Laboratory Instruments > Profilers/Sounders > Acoustic Sounders > ADCP",
+        "\\bHYDROPHONES?\\b -> 1 match(es): In Situ/Laboratory Instruments > Profilers/Sounders > Acoustic Sounders > HYDROPHONES",
+        "\\bSEISMOMETERS?\\b -> 3 match(es): In Situ/Laboratory Instruments > Magnetic/Motion Sensors > Seismometers",
+        "\\bGEOPHONES?\\b -> 1 match(es): In Situ/Laboratory Instruments > Profilers/Sounders > Acoustic Sounders > GEOPHONES",
+        "\\bAIRGUN\\b -> 1 match(es): In Situ/Laboratory Instruments > Profilers/Sounders > AIRGUN ARRAYS",
+        "\\bCTD\\b -> 1 match(es): In Situ/Laboratory Instruments > Profilers/Sounders > CTD",
+        "\\bXBT\\b -> 1 match(es): In Situ/Laboratory Instruments > Profilers/Sounders > XBT",
+        "\\bHARP\\b -> 1 match(es): Earth Remote Sensing Instruments > Passive Remote Sensing > Spectrometers/Radiometers"
+      ],
+      "missing": [
+        "\\bMULTIBEAM\\b",
+        "\\bSBES\\b",
+        "\\bSIDESCAN\\b",
+        "\\bSAS\\b",
+        "SYNTHETIC APERTURE SONAR",
+        "\\bEK60\\b",
+        "\\bEK80\\b",
+        "DOPPLER CURRENT PROFILER",
+        "\\bDVL\\b",
+        "\\bUSBL\\b",
+        "\\bLBL\\b",
+        "\\bSBL\\b",
+        "\\bOBS\\b",
+        "\\bOBH\\b",
+        "OCEAN BOTTOM SEISMOMETER",
+        "OCEAN BOTTOM HYDROPHONE",
+        "\\bSTREAMER\\b",
+        "\\bCHIRP\\b",
+        "SUB-?BOTTOM PROFILER",
+        "PARAMETRIC",
+        "\\bSVP\\b",
+        "SOUND VELOCITY PROFILER",
+        "\\bDTAG\\b",
+        "\\bSOUNDTRAP\\b",
+        "\\bMARU\\b",
+        "\\bACOUSTIC MODEM\\b"
+      ]
+    },
+    "platforms": {
+      "found": [
+        "\\bAUVS?\\b -> 1 match(es): Water-based Platforms > Uncrewed Vehicles > Subsurface > AUVS",
+        "\\bGLIDERS?\\b -> 1 match(es): Water-based Platforms > Uncrewed Vehicles > Surface > Wave Glider",
+        "\\bSEAGLIDER\\b -> 1 match(es): Water-based Platforms > Uncrewed Vehicles > Subsurface > SEAGLIDER",
+        "Wave Glider -> 1 match(es): Water-based Platforms > Uncrewed Vehicles > Surface > Wave Glider",
+        "\\bSAILDRONE\\b -> 1 match(es): Water-based Platforms > Uncrewed Vehicles > Surface > Saildrone",
+        "\\bFDSN\\b -> 1 match(es): Land-based Platforms > Permanent Land Sites > FDSN",
+        "\\bARGO\\b -> 1 match(es): Water-based Platforms > Buoys > Unmoored > Argo-Float",
+        "R/V -> 48 match(es): Water-based Platforms > Vessels > Surface > R/V AA",
+        "OKEANOS -> 1 match(es): Water-based Platforms > Vessels > Surface > Okeanos Explorer"
+      ],
+      "missing": [
+        "\\bSLOCUM\\b",
+        "\\bSPRAY\\b",
+        "\\bHUGIN\\b",
+        "\\bREMUS\\b",
+        "\\bUSVS?\\b",
+        "\\bCTBTO\\b",
+        "\\bOOI\\b",
+        "\\bONC\\b",
+        "\\bDONET\\b",
+        "\\bS-NET\\b",
+        "LANGSETH",
+        "NEIL ARMSTRONG"
+      ]
+    },
+    "DataFormat": {
+      "found": [
+        "\\bSEG-?Y\\b -> 1 match(es): SEG-Y",
+        "\\bMINISEED\\b -> 1 match(es): miniSEED",
+        "\\bWAV\\b -> 1 match(es): WAV",
+        "\\bNetCDF\\b -> 5 match(es): NetCDF",
+        "\\bHDF5\\b -> 1 match(es): HDF5",
+        "\\bZarr\\b -> 1 match(es): Zarr",
+        "\\bGeoTIFF\\b -> 1 match(es): GeoTIFF"
+      ],
+      "missing": [
+        "\\bXTF\\b",
+        "\\bKMALL\\b",
+        "\\.ALL\\b",
+        "\\bGSF\\b",
+        "\\bBAG\\b",
+        "SONAR-?NETCDF4?",
+        "\\bSTATIONXML\\b",
+        "\\bFLAC\\b",
+        "\\bS7K\\b"
+      ]
+    },
+    "providers": {
+      "found": [
+        "\\bICES\\b -> 3 match(es): MULTINATIONAL ORGANIZATIONS > GLOBEC/ICES/MDC > http://www.ices.dk/marine-data/Pages/",
+        "\\bIMO\\b -> 1 match(es): GOVERNMENT AGENCIES-NON-US > ICELAND > IS/IMO > http://en.vedur.is",
+        "\\bWHOI\\b -> 12 match(es): CONSORTIA/INSTITUTIONS > WHOI > https://www.whoi.edu/",
+        "\\bSCRIPPS\\b -> 18 match(es): ACADEMIC > SCRIPPS/SHORE_STATIONS > http://shorestation.ucsd.edu/",
+        "\\bLDEO\\b -> 7 match(es): ACADEMIC > COLUMBIA/LDEO > http://www.ldeo.columbia.edu/",
+        "\\bMBARI\\b -> 1 match(es): CONSORTIA/INSTITUTIONS > MBARI > http://www.mbari.org/",
+        "\\bIFREMER\\b -> 5 match(es): GOVERNMENT AGENCIES-NON-US > FRANCE > FR/IFREMER/CERSAT > http://www.ifremer.fr/cersa",
+        "\\bJAMSTEC\\b -> 4 match(es): GOVERNMENT AGENCIES-NON-US > JAPAN > JP/JAMSTEC > http://www.jamstec.go.jp/e/",
+        "\\bNOC\\b -> 2 match(es): ACADEMIC > U-SOTON/NOC > http://www.noc.soton.ac.uk/",
+        "\\bGEOMAR\\b -> 3 match(es): CONSORTIA/INSTITUTIONS > GEOMAR/ODSN > http://www.odsn.de/odsn/index.html",
+        "\\bIMR\\b -> 3 match(es): GOVERNMENT AGENCIES-NON-US > NORWAY > NO/IMR > http://www.imr.no/english/main",
+        "\\bNIWA\\b -> 1 match(es): GOVERNMENT AGENCIES-NON-US > NEW ZEALAND > NZ/NIWA > http://www.niwa.co.nz",
+        "\\bIRIS\\b -> 2 match(es): CONSORTIA/INSTITUTIONS > IRIS > http://www.iris.edu/",
+        "\\bEARTHSCOPE\\b -> 1 match(es): GOVERNMENT AGENCIES-U.S. FEDERAL AGENCIES > NSF > ES > http://www.earthscope.org/",
+        "\\bNOAA\\b -> 174 match(es): CONSORTIA/INSTITUTIONS > NOAA-CESSRST > https://www.cessrst.org/"
+      ],
+      "missing": [
+        "\\bIHO\\b",
+        "\\bCTBTO\\b",
+        "\\bISO\\b",
+        "\\bDNV\\b",
+        "\\bWOODS HOLE\\b",
+        "\\bAPL-?UW\\b",
+        "\\bFFI\\b"
+      ]
+    }
+  }
+}

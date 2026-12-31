@@ -1,0 +1,40 @@
+project:
+  type: book
+  output-dir: _book
+
+book:
+  title: "Underwater Acoustics"
+  subtitle: "Physics, Systems, Marine Bioacoustics, Subsea Geophysics, and Quiet Platforms"
+  author: "Kurt Schwehr"
+  date: "2026-12-31"
+  output-file: "underwater-acoustics"
+  chapters:
+    - index.qmd
+    - part: "Part 0: Introduction"
+      chapters:
+        - chapters/00-introduction-the-acoustic-ocean.qmd
+    - references.qmd
+
+bibliography: references.bib
+cite-method: citeproc
+
+format:
+  html:
+    theme: cosmo
+    css: styles/custom.css
+    toc: true
+    toc-depth: 3
+    number-sections: true
+    code-fold: false
+    code-copy: true
+    html-math-method: mathjax
+  pdf:
+    documentclass: scrbook
+    pdf-engine: lualatex
+    include-in-header: styles/preamble.tex
+    toc: true
+    toc-depth: 2
+    number-sections: true
+    colorlinks: true
+    geometry:
+      - margin=0.9in

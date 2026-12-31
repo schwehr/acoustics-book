@@ -140,27 +140,28 @@ def audit_acoustics_coverage(payload: dict) -> dict:
     schemes = payload["schemes"]
     defects: list[dict] = []
 
-    acoustic_filter = (
-        "ACOUSTIC", "SONAR", "HYDROPHONE", "SEISM", "BATHYM", "ADCP", "ECHO SOUNDER",
-        "EK60", "EK80", "MULTIBEAM", "SIDESCAN", "SUB-BOTTOM", "SUBBOTTOM", "WHALE",
-        "DOLPHIN", "CETACEAN", "AUV", "GLIDER", "SOFAR", "T-PHASE", "CHIRP", "AIRGUN",
-        "NOISE", "TSUNAMI", "WHOI", "SIO", "NOAA", "CTBTO", "ICES", "IHO", "JAMSTEC",
-        "IFREMER", "NOC", "GEOMAR", "MBARI", "WOODS HOLE", "SCRIPPS", "LDEO", "IRIS",
-        "EARTHSCOPE", "SEG-Y", "MINISEED", "XTF", "KMALL",
+    acoustic_rx = re.compile(
+        r"\b(?:ACOUSTIC|SONAR|HYDROPHONE|SEISM\w*|BATHYM\w*|ADCP|ECHO SOUNDERS?|EK60|EK80|"
+        r"MULTIBEAM|SIDESCAN|SIDE-SCAN|SUB-?BOTTOM|WHALES?|DOLPHINS?|CETACEANS?|AUVS?|GLIDERS?|"
+        r"SOFAR|T-PHASE|CHIRP|AIRGUNS?|NOISE|TSUNAMIS?|WHOI|NOAA|CTBTO|ICES|IHO|JAMSTEC|"
+        r"IFREMER|GEOMAR|MBARI|WOODS HOLE|SCRIPPS|LDEO|EARTHSCOPE|SEG-?Y|MINISEED|XTF|KMALL)\b",
+        re.I,
     )
+    provider_only_rx = re.compile(r"\b(?:SIO|NOC|IRIS)\b", re.I)
 
     for scheme in ("sciencekeywords", "platforms", "instruments", "providers", "DataFormat"):
         for uid, entry in schemes.get(scheme, {}).items():
             for field in ("short_name", "long_name", "label"):
                 val = entry.get(field, "")
                 if val and (val != val.strip() or any(ch in val for ch in ("\u2013", "\u2014"))):
-                    if any(k in entry["full_path"].upper() for k in acoustic_filter):
+                    fp = entry["full_path"]
+                    if acoustic_rx.search(fp) or (scheme == "providers" and provider_only_rx.search(fp)):
                         defects.append({
                             "scheme": scheme,
                             "uuid": uid,
                             "field": field,
                             "value": repr(val),
-                            "full_path": entry["full_path"],
+                            "full_path": fp,
                         })
 
     def has_match(scheme: str, pattern: str) -> list[tuple[str, str]]:

@@ -159,23 +159,36 @@ def extract_urls(text: str) -> list[str]:
 
 
 def check_latex_glyph_safety(doc: Path, txt: str) -> list[str]:
-    """Reject \\mathrm{...\\mu...} and raw Unicode Greek letters outside code blocks."""
+    """Reject \\mathrm{...\\mu...} and raw Unicode Greek letters outside code blocks and YAML."""
     errors: list[str] = []
     in_code = False
+    in_yaml = False
+    fence_char = ""
     for lineno, line in enumerate(txt.splitlines(), start=1):
-        if line.strip().startswith("```"):
-            in_code = not in_code
+        stripped = line.strip()
+        if lineno == 1 and stripped == "---":
+            in_yaml = True
+            continue
+        if in_yaml:
+            if stripped == "---":
+                in_yaml = False
+            continue
+        if not in_code and (stripped.startswith("```") or stripped.startswith("~~~")):
+            in_code = True
+            fence_char = stripped[:3]
+            continue
+        if in_code and stripped.startswith(fence_char):
+            in_code = False
+            fence_char = ""
             continue
         if in_code:
             continue
-        # Strip inline code spans and URLs
         cleaned = re.sub(r"`[^`\n]*`", "", line)
         cleaned = URL_RE.sub("", cleaned)
         if MATHRM_MU_RE.search(cleaned):
             errors.append(
                 f"{doc}:{lineno}: forbidden \\mathrm{{...\\mu...}} (LuaLaTeX drops \\mu); use \\,\\mu\\mathrm{{...}}"
             )
-        # Strip inline/display math before checking bare Unicode Greek
         gm = UNICODE_GREEK_RE.search(cleaned)
         if gm:
             errors.append(
@@ -437,7 +450,7 @@ def main() -> int:
 
     # 5. Scan repo files for forbidden URLs & secret patterns
     scan_dirs = [Path("chapters"), Path("appendices"), Path("code"), Path("scripts"), Path("tests"), Path("reviews"), Path("data"), Path("bib")]
-    text_files = [Path("index.qmd"), Path("README.md"), Path("BUGS.md")]
+    text_files = [Path("index.qmd"), Path("README.md"), Path("BUGS.md"), Path("AGENTS.md"), Path("LEDGER.md"), Path("_quarto.yml")]
     for d in scan_dirs:
         if d.exists():
             text_files.extend(
@@ -448,7 +461,7 @@ def main() -> int:
         if not tf.exists():
             continue
         content = tf.read_text(encoding="utf-8", errors="ignore")
-        if tf.name != "validate_book.py" and FORBIDDEN_URL_RE.search(content):
+        if tf.name not in {"validate_book.py", "AGENTS.md"} and FORBIDDEN_URL_RE.search(content):
             errors.append(f"{tf}: contains forbidden grounding-api-redirect URL")
         for pat in SECRET_PATTERNS:
             if pat.search(content):
@@ -570,6 +583,20 @@ def main() -> int:
                             break
                 except urllib.error.HTTPError as exc:
                     last_exc = exc
+                    if exc.code == 404:
+                        dc_url = f"https://api.datacite.org/dois/{urllib.parse.quote(doi, safe='')}"
+                        try:
+                            dc_req = urllib.request.Request(dc_url, headers={"User-Agent": "underwater-acoustics/1.0"})
+                            with urllib.request.urlopen(dc_req, timeout=15) as dc_resp:
+                                if dc_resp.status == 200:
+                                    print(f"  [DOI OK] {doi} -> DataCite HTTP 200")
+                                    doi_cache[ck] = {"ts": time.time(), "msg": "DataCite 200"}
+                                    updated_doi = True
+                                    ok_doi = True
+                                    break
+                        except Exception as dc_exc:  # noqa: BLE001
+                            last_exc = dc_exc
+                        break
                     if exc.code in {429, 502, 503, 504} and attempt < 3:
                         time.sleep(1.5 * (attempt + 1))
                         continue
