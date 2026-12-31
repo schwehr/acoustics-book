@@ -303,13 +303,13 @@ Three dramatically different physical regimes emerge directly from $R(\theta_i)$
 
 1. **Pressure-release sea surface ($Z_2 \ll Z_1$):** At the water–air boundary ($Z_a/Z_w \approx 2.7 \times 10^{-4}$), $R(\theta_i) \approx -0.9995 \approx -1$ across virtually all angles. Virtually all acoustic energy reflects back into the ocean with a **$-180^{\circ}$ ($\pi\,\mathrm{rad}$) phase inversion**. When a submerged source radiates near a calm sea surface, the direct path and the inverted surface-reflected path interfere constructively and destructively with range and angle, creating the striated **Lloyd's mirror** interference pattern explored quantitatively in Chapter 3.
 
-2. **Fast seabed ($c_2 > c_1$, $n < 1$) and the critical angle:** Sandy, gravelly, and rocky bottoms have higher sound speeds than seawater (e.g., medium sand: $\rho_2 = 1{,}950\,\mathrm{kg\,m^{-3}}$, $c_2 = 1{,}750\,\mathrm{m\,s^{-1}}$ [@ch01_hamilton1982]). Once incidence angle exceeds the **critical incidence angle**:
+2. **Fast seabed ($c_2 > c_1$, $n < 1$) and the critical angle:** Sandy, gravelly, and rocky bottoms have higher sound speeds than seawater (e.g., medium sand: $\rho_2 = 1{,}950\,\mathrm{kg\,m^{-3}}$, $c_2 = 1{,}750\,\mathrm{m\,s^{-1}}$ [@hamilton1982]). Once incidence angle exceeds the **critical incidence angle**:
    $$
    \theta_{c} = \arcsin\!\left(\frac{c_{1}}{c_{2}}\right) \quad \Longleftrightarrow \quad \theta_{g,c} = \arccos\!\left(\frac{c_{1}}{c_{2}}\right)
    $$
    where $\theta_c$ and $\theta_{g,c}$ are critical incidence and grazing angles in $\mathrm{rad}$, Snell's law yields $\sin\theta_t > 1$ and $\cos\theta_t$ becomes purely imaginary. Under $e^{-i\omega t}$, the transmitted field decays exponentially into the seabed as an **evanescent wave** carrying zero normal energy flux ($T_I = 0$), yielding **total internal reflection** ($|R| = 1$, $BL = 0\,\mathrm{dB}$) for all $\theta_i \ge \theta_c$ (for medium sand, $\theta_c = 59.0^{\circ}$, $\theta_{g,c} = 31.0^{\circ}$). Simultaneously, the reflection phase rotates continuously from $0^{\circ}$ at $\theta_c$ to $-180^{\circ}$ at grazing incidence ($\theta_i \to 90^{\circ}$), enabling shallow-water sand waveguides to duct low-grazing-angle sound over tens of kilometers.
 
-3. **Slow seabed ($c_2 < c_1$, $n > 1$) and the angle of intromission:** High-porosity abyssal clays and fine silts are denser than seawater ($m = \rho_2/\rho_1 > 1$) yet exhibit slightly *lower* sound speeds than seawater ($c_2/c_1 \approx 0.96\text{--}0.99$, $n > 1$) because the added mass of suspended mineral grains lowers sound speed faster than their sparse frame stiffens the sediment [@ch01_hamilton1982; @jackson2007]. No critical angle exists. Instead, whenever $m > n > 1$ (so $Z_2 > Z_1$ despite $c_2 < c_1$), the numerator of $R(\theta_i)$ vanishes completely at the **angle of intromission** $\theta_{\mathrm{int}}$:
+3. **Slow seabed ($c_2 < c_1$, $n > 1$) and the angle of intromission:** High-porosity abyssal clays and fine silts are denser than seawater ($m = \rho_2/\rho_1 > 1$) yet exhibit slightly *lower* sound speeds than seawater ($c_2/c_1 \approx 0.96\text{--}0.99$, $n > 1$) because the added mass of suspended mineral grains lowers sound speed faster than their sparse frame stiffens the sediment [@hamilton1982; @jackson2007]. No critical angle exists. Instead, whenever $m > n > 1$ (so $Z_2 > Z_1$ despite $c_2 < c_1$), the numerator of $R(\theta_i)$ vanishes completely at the **angle of intromission** $\theta_{\mathrm{int}}$:
    $$
    \sin^{2}\theta_{\mathrm{int}} = \frac{m^{2} - n^{2}}{m^{2} - 1}, \qquad \tan^{2}\theta_{\mathrm{int}} = \frac{m^{2} - n^{2}}{n^{2} - 1}
    $$
@@ -323,7 +323,7 @@ Three dramatically different physical regimes emerge directly from $R(\theta_i)$
 | Consolidated limestone / sandstone | $2{,}400$ | $3{,}000$ ($c_s \approx 1{,}500$) | $7.20$ (P-wave) | $+0.648$ ($3.8\,\mathrm{dB}$) | P-wave critical angle $30.0^{\circ}$; shear conversion & Scholte wave |
 | Oceanic basalt basement | $2{,}800$ | $4{,}800$ ($c_s \approx 2{,}600$) | $13.4$ (P-wave) | $+0.795$ ($2.0\,\mathrm{dB}$) | Dual critical angles ($\theta_{c,p} = 18.2^{\circ}$, $\theta_{c,s} = 35.2^{\circ}$) |
 
-: Representative ocean boundary parameters relative to seawater ($\rho_1 = 1{,}025\,\mathrm{kg\,m^{-3}}$, $c_1 = 1{,}500\,\mathrm{m\,s^{-1}}$, $Z_1 = 1.54\,\mathrm{MRayl}$), synthesized from Hamilton and Bachman [-@ch01_hamilton1982] and Jensen et al. [-@jensen2011]. *TIR = total internal reflection.* {#tbl-ch01-boundaries tbl-colwidths="[22,12,15,12,16,23]"}
+: Representative ocean boundary parameters relative to seawater ($\rho_1 = 1{,}025\,\mathrm{kg\,m^{-3}}$, $c_1 = 1{,}500\,\mathrm{m\,s^{-1}}$, $Z_1 = 1.54\,\mathrm{MRayl}$), synthesized from Hamilton and Bachman [-@hamilton1982] and Jensen et al. [-@jensen2011]. *TIR = total internal reflection.* {#tbl-ch01-boundaries tbl-colwidths="[22,12,15,12,16,23]"}
 
 ::: {.callout-note collapse="true"}
 #### Mathematical Deep Dive: Boundary Conditions, Branch Cuts, and the Angle of Intromission
@@ -362,7 +362,7 @@ When an acoustic wave in seawater strikes a fluid–elastic solid interface at o
 
 Unconsolidated marine sands and silts are neither simple fluids nor impermeable elastic rocks: they are **two-phase poroelastic media** consisting of an elastic skeleton of touching mineral grains (quartz, carbonate, or clay) saturated with viscous pore seawater occupying porosity $\phi_{\mathrm{por}}$ (typically $0.35\text{--}0.45$ in sands and $0.60\text{--}0.85$ in clays). When a sound wave passes through saturated sand, the pore fluid can slosh relative to the mineral frame, creating viscous drag and inertial coupling that single-phase fluid or elastic models cannot capture.
 
-In two landmark papers, Maurice A. Biot [-@ch01_biot1956a; -@ch01_biot1956b] formulated the coupled equations of motion for solid-frame displacement and relative fluid-frame displacement, later adapted specifically to marine sediments by Robert D. Stoll [-@ch01_stoll1977] through complex viscoelastic frame moduli accounting for intergranular friction. The **Biot–Stoll theory** makes three signature physical predictions [@jackson2007]:
+In two landmark papers, Maurice A. Biot [-@biot1956a; -@ch01_biot1956b] formulated the coupled equations of motion for solid-frame displacement and relative fluid-frame displacement, later adapted specifically to marine sediments by Robert D. Stoll [-@ch01_stoll1977] through complex viscoelastic frame moduli accounting for intergranular friction. The **Biot–Stoll theory** makes three signature physical predictions [@jackson2007]:
 
 1. **Three distinct body-wave modes:** Beyond the usual shear wave, the coupled equations yield **two compressional waves**: a **fast compressional wave (Type I)** in which the mineral frame and pore water move approximately in phase, and a **slow compressional wave (Type II)** in which the frame and pore water move out of phase. At low frequencies, viscous pore drag makes the slow wave heavily damped and diffusive; at high ultrasonic frequencies ($f \gg f_c$), it transitions into a propagating (though still strongly attenuated) wave that carries energy into sandy seabeds even at subcritical angles—a phenomenon observed experimentally in water-saturated sand by Chotiros [-@ch01_chotiros1995] and during the landmark Sediment Acoustics Experiment 1999 (SAX99) off Fort Walton Beach, Florida [@ch01_williams2002].
 
@@ -382,7 +382,7 @@ When you watch an ocean swell enter shallow water, its crest moves slightly fast
 
 ### Finite-Amplitude Steepening, Shock Distance, and the Westervelt and KZK Equations
 
-Two physical mechanisms cause the compressed crest of a finite-amplitude wave to outrun its rarefied trough [@ch01_beyer1960; @ch01_hamilton2024]:
+Two physical mechanisms cause the compressed crest of a finite-amplitude wave to outrun its rarefied trough [@ch01_beyer1960; @hamilton2024]:
 
 1. **Convective (kinematic) nonlinearity:** Fluid in a compression crest moves forward at particle velocity $+u$, carrying the wave forward with it at speed $c_0 + u$.
 2. **Material (equation-of-state) nonlinearity:** Expanding the isentropic pressure-density relation to second order gives:
@@ -399,7 +399,7 @@ $$
 
 where $c_{\mathrm{loc}}$ is local wave phase speed in $\mathrm{m\,s^{-1}}$, $c_0$ is small-amplitude sound speed in $\mathrm{m\,s^{-1}}$, $u$ is particle velocity in $\mathrm{m\,s^{-1}}$, and $\beta$ is the dimensionless **coefficient of nonlinearity** ($\beta \approx 3.5$ in fresh water, $\beta \approx 3.6$ in seawater, vs. $\beta \approx 1.2$ in air).
 
-Because crests travel faster than troughs by $2\beta u_0$, an initially sinusoidal lossless plane wave of peak pressure amplitude $P_0 = \sqrt{2}\,p_{\mathrm{rms}}$ and angular frequency $\omega = 2\pi f$ steepens into a vertical discontinuity (shock front) at the **shock formation distance** $x_s$ [@ch01_hamilton2024]:
+Because crests travel faster than troughs by $2\beta u_0$, an initially sinusoidal lossless plane wave of peak pressure amplitude $P_0 = \sqrt{2}\,p_{\mathrm{rms}}$ and angular frequency $\omega = 2\pi f$ steepens into a vertical discontinuity (shock front) at the **shock formation distance** $x_s$ [@hamilton2024]:
 
 $$
 x_{s} = \frac{\rho_{0} c_{0}^{3}}{\beta\,\omega\,P_{0}} = \frac{1}{\beta\,k\,\mathrm{Ma}_{0}}
@@ -413,13 +413,13 @@ $$
 
 where $\alpha_N$ is the linear amplitude absorption coefficient in neper per meter ($\mathrm{Np\,m^{-1}}$, the natural-logarithm attenuation unit where $1\,\mathrm{Np} = 20\log_{10} e \approx 8.686\,\mathrm{dB}$, so $\alpha_N = \alpha_{\mathrm{dB/m}} / 8.686$). When $\Gamma \ll 1$, absorption suppresses distortion before shocks form; when $\Gamma \gtrsim 1$, nonlinear steepening dominates and transfers energy into harmonics ($2f, 3f, \dots$), causing **acoustic saturation** that caps the maximum usable source level of high-frequency sonars.
 
-Retaining quadratic cumulative nonlinearity alongside thermoviscous attenuation in three dimensions yields the **Westervelt equation** [@ch01_westervelt1963; @ch01_hamilton2024]:
+Retaining quadratic cumulative nonlinearity alongside thermoviscous attenuation in three dimensions yields the **Westervelt equation** [@westervelt1963; @hamilton2024]:
 
 $$
 \nabla^{2} p - \frac{1}{c_{0}^{2}} \frac{\partial^{2} p}{\partial t^{2}} + \frac{\delta_{d}}{c_{0}^{4}} \frac{\partial^{3} p}{\partial t^{3}} = -\frac{\beta}{\rho_{0} c_{0}^{4}} \frac{\partial^{2} p^{2}}{\partial t^{2}}
 $$
 
-where $p(\mathbf{x}, t)$ is acoustic pressure in $\mathrm{Pa}$ and $\delta_d$ is the **diffusivity of sound** in $\mathrm{m^2\,s^{-1}}$ (related to classical absorption by $\alpha_N = \delta_d \omega^2 / (2 c_0^3)$). For directional sonar beams propagating predominantly along $+z$, applying the parabolic (narrow-angle) approximation in retarded time $\tau = t - z/c_0$ produces the **Khokhlov–Zabolotskaya–Kuznetsov (KZK) equation** [@ch01_hamilton2024]:
+where $p(\mathbf{x}, t)$ is acoustic pressure in $\mathrm{Pa}$ and $\delta_d$ is the **diffusivity of sound** in $\mathrm{m^2\,s^{-1}}$ (related to classical absorption by $\alpha_N = \delta_d \omega^2 / (2 c_0^3)$). For directional sonar beams propagating predominantly along $+z$, applying the parabolic (narrow-angle) approximation in retarded time $\tau = t - z/c_0$ produces the **Khokhlov–Zabolotskaya–Kuznetsov (KZK) equation** [@hamilton2024]:
 
 $$
 \frac{\partial^{2} p}{\partial z\,\partial \tau} = \frac{c_{0}}{2} \nabla_{\perp}^{2} p + \frac{\delta_{d}}{2 c_{0}^{3}} \frac{\partial^{3} p}{\partial \tau^{3}} + \frac{\beta}{2\rho_{0} c_{0}^{3}} \frac{\partial^{2} p^{2}}{\partial \tau^{2}}
@@ -434,14 +434,14 @@ Expanding continuity, Euler momentum, and the quadratic equation of state consis
 $$
 \nabla^{2}\Phi - \frac{1}{c_{0}^{2}}\frac{\partial^{2}\Phi}{\partial t^{2}} + \frac{\delta_{d}}{c_{0}^{4}}\frac{\partial^{3}\Phi}{\partial t^{3}} = \frac{1}{c_{0}^{2}}\frac{\partial}{\partial t}\left[ (\nabla\Phi)^{2} + \frac{B}{2A c_{0}^{2}}\left(\frac{\partial\Phi}{\partial t}\right)^{2} \right]
 $$
-where $\Phi$ has units $\mathrm{m^2\,s^{-1}}$ and $p \approx -\rho_0 \partial\Phi/\partial t$ to leading order. For cumulative propagation over many wavelengths ($k z \gg 1$), the local Lagrangian density $\mathcal{L} = \frac{1}{2}\rho_0 [(\nabla\Phi)^2 - c_0^{-2}(\partial\Phi/\partial t)^2]$ vanishes for a progressive plane wave; substituting $(\nabla\Phi)^2 \approx c_0^{-2}(\partial\Phi/\partial t)^2 \approx p^2/(\rho_0^2 c_0^2)$ collapses the bracket into $(1 + B/(2A)) p^2/(\rho_0^2 c_0^2) = \beta p^2/(\rho_0^2 c_0^2)$, yielding the Westervelt equation directly. Transforming to $(x, y, z, \tau = t - z/c_0)$ and assuming slow axial envelope variation ($\partial^2 p/\partial z^2 \ll c_0^{-1}\partial^2 p/\partial z\,\partial\tau$) drops $\partial^2 p/\partial z^2$ to yield the KZK equation [@ch01_hamilton2024].
+where $\Phi$ has units $\mathrm{m^2\,s^{-1}}$ and $p \approx -\rho_0 \partial\Phi/\partial t$ to leading order. For cumulative propagation over many wavelengths ($k z \gg 1$), the local Lagrangian density $\mathcal{L} = \frac{1}{2}\rho_0 [(\nabla\Phi)^2 - c_0^{-2}(\partial\Phi/\partial t)^2]$ vanishes for a progressive plane wave; substituting $(\nabla\Phi)^2 \approx c_0^{-2}(\partial\Phi/\partial t)^2 \approx p^2/(\rho_0^2 c_0^2)$ collapses the bracket into $(1 + B/(2A)) p^2/(\rho_0^2 c_0^2) = \beta p^2/(\rho_0^2 c_0^2)$, yielding the Westervelt equation directly. Transforming to $(x, y, z, \tau = t - z/c_0)$ and assuming slow axial envelope variation ($\partial^2 p/\partial z^2 \ll c_0^{-1}\partial^2 p/\partial z\,\partial\tau$) drops $\partial^2 p/\partial z^2$ to yield the KZK equation [@hamilton2024].
 :::
 
 **NASA GCMD Keywords:** [OCEAN ACOUSTICS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/0517ae1f-7617-4f3b-80cb-649178032825) · [ACOUSTIC VELOCITY](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/e4aae1a4-b4d5-4b13-9cc0-c0df6234ce3b) · [ACOUSTIC FREQUENCY](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/7bb3c4cd-cbb4-4c82-997b-d11ecc1cdb9f) · [ACOUSTIC ATTENUATION/TRANSMISSION](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/025c1e31-1a97-4a30-a887-0b9a5127fd4d)
 
 ### Parametric Acoustic Arrays and Sub-Bottom Profiling Preview
 
-In 1963, Peter J. Westervelt [-@ch01_westervelt1963] recognized that the quadratic source term $-\beta(\rho_0 c_0^4)^{-1}\partial^2 p^2/\partial t^2$ could be exploited as an ingenious sonar antenna. Suppose a compact transducer transmits two intense, closely spaced primary frequencies $f_1$ and $f_2$ simultaneously—for example, $f_1 = 100\,\mathrm{kHz}$ and $f_2 = 108\,\mathrm{kHz}$—in a narrow, collimated beam. Squaring the total primary pressure $p_1(f_1) + p_2(f_2)$ inside the water column generates intermodulation products at $2f_1$, $2f_2$, the sum frequency $f_1 + f_2$, and crucially the **difference frequency**:
+In 1963, Peter J. Westervelt [-@westervelt1963] recognized that the quadratic source term $-\beta(\rho_0 c_0^4)^{-1}\partial^2 p^2/\partial t^2$ could be exploited as an ingenious sonar antenna. Suppose a compact transducer transmits two intense, closely spaced primary frequencies $f_1$ and $f_2$ simultaneously—for example, $f_1 = 100\,\mathrm{kHz}$ and $f_2 = 108\,\mathrm{kHz}$—in a narrow, collimated beam. Squaring the total primary pressure $p_1(f_1) + p_2(f_2)$ inside the water column generates intermodulation products at $2f_1$, $2f_2$, the sum frequency $f_1 + f_2$, and crucially the **difference frequency**:
 
 $$
 f_{d} = |f_{1} - f_{2}|
@@ -486,9 +486,9 @@ The equations in this chapter were forged over a century and a half by physicist
 |:---|:---|:---|:---|
 | John William Strutt (Lord Rayleigh) | 1842–1919; Cambridge / Royal Institution | *The Theory of Sound* (1877–1896) [@ch01_rayleigh1894; @ch01_rayleigh1896]; fluid–fluid reflection, surface waves, scattering, radiation pressure | Anchor of linear acoustics, boundary reflection $R(\theta_i)$, and rayl impedance unit |
 | Sir Horace Lamb | 1849–1934; University of Manchester | *Hydrodynamics* (1879–1932) [@ch01_lamb1932]; continuum wave mechanics, elastic plate (Lamb) waves, fluid–solid radiation | Rigorous fluid-mechanics formulation of wave propagation and hull structural acoustics |
-| Maurice Anthony Biot | 1905–1985; Columbia Univ. / Shell | Poroelastic wave theory (1956) [@ch01_biot1956a; @ch01_biot1956b]: fast P, slow P, and shear waves in fluid-saturated porous solids | Theoretical foundation of marine sediment acoustics and offshore reservoir geophysics |
+| Maurice Anthony Biot | 1905–1985; Columbia Univ. / Shell | Poroelastic wave theory (1956) [@biot1956a; @ch01_biot1956b]: fast P, slow P, and shear waves in fluid-saturated porous solids | Theoretical foundation of marine sediment acoustics and offshore reservoir geophysics |
 | Robert D. Stoll | 1932–2017; Lamont-Doherty Earth Observatory (LDEO), Columbia Univ. | Biot–Stoll sediment model (1977) [@ch01_stoll1977]: complex frame moduli, intergranular loss, sediment dispersion | Standard model for seabed reflection, attenuation, and high-frequency sand dispersion |
-| Peter J. Westervelt | 1919–2015; Brown University | Parametric acoustic array (1963) [@ch01_westervelt1963] and Westervelt nonlinear wave equation | Basis of every commercial parametric sub-bottom profiler and narrowband nonlinear sonar |
+| Peter J. Westervelt | 1919–2015; Brown University | Parametric acoustic array (1963) [@westervelt1963] and Westervelt nonlinear wave equation | Basis of every commercial parametric sub-bottom profiler and narrowband nonlinear sonar |
 | Leonid M. Brekhovskikh | 1917–2005; Andreev Acoustics Inst. / Shirshov Inst. of Oceanology | *Acoustics of Layered Media* [@ch01_brekhovskikh1990]; independent discovery of the SOFAR channel (1946) | Unified analytical theory of stratified ocean and seabed reflection and guided waves |
 
 : Key pioneers whose analytical frameworks underpin Chapter 1 and modern underwater acoustics engineering. {#tbl-ch01-pioneers tbl-colwidths="[20,21,31,28]"}
@@ -502,7 +502,7 @@ Today, these physical fundamentals are advanced and translated into field hardwa
 **Primary Scholarly References**
 
 - **Foundational linear acoustics and ocean wave physics:** Rayleigh [-@ch01_rayleigh1894; -@ch01_rayleigh1896] and Lamb [-@ch01_lamb1932] provide the classical derivations; Kinsler et al. [-@kinsler2000] and Pierce [-@ch01_pierce2019] are the canonical graduate physics references; Jensen et al. [-@jensen2011] and Brekhovskikh and Godin [-@ch01_brekhovskikh1990] anchor ocean-acoustic reflection and layered-medium theory.
-- **Metrology, sediment poroelasticity, and nonlinear acoustics:** ISO 18405:2017 [@iso18405], Ainslie [-@ainslie2010], and Lurton [-@lurton2010] codify decibel definitions and air–water conversions; Biot [-@ch01_biot1956a; -@ch01_biot1956b], Stoll [-@ch01_stoll1977], Hamilton and Bachman [-@ch01_hamilton1982], Chotiros [-@ch01_chotiros1995], Williams et al. [-@ch01_williams2002], and Jackson and Richardson [-@jackson2007] govern marine sediment and poroelastic acoustics; Beyer [-@ch01_beyer1960], Westervelt [-@ch01_westervelt1963], and Hamilton and Blackstock [-@ch01_hamilton2024] establish nonlinear steepening, $B/A$, KZK, and parametric arrays.
+- **Metrology, sediment poroelasticity, and nonlinear acoustics:** ISO 18405:2017 [@iso18405], Ainslie [-@ainslie2010], and Lurton [-@lurton2010] codify decibel definitions and air–water conversions; Biot [-@biot1956a; -@ch01_biot1956b], Stoll [-@ch01_stoll1977], Hamilton and Bachman [-@hamilton1982], Chotiros [-@ch01_chotiros1995], Williams et al. [-@ch01_williams2002], and Jackson and Richardson [-@jackson2007] govern marine sediment and poroelastic acoustics; Beyer [-@ch01_beyer1960], Westervelt [-@westervelt1963], and Hamilton and Blackstock [-@hamilton2024] establish nonlinear steepening, $B/A$, KZK, and parametric arrays.
 
 **Verified Wikipedia Companions**
 

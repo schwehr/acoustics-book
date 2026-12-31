@@ -28,6 +28,12 @@ book:
         - chapters/07-sidescan-interferometric-sas-and-imaging-sonars.qmd
         - chapters/08-fisheries-acoustics-ek60-ek80-and-adcps.qmd
         - chapters/09-acoustic-positioning-navigation-and-communications.qmd
+    - part: "Part IV: Subsea Geophysics, Seismology, and Earthquakes"
+      chapters:
+        - chapters/10-subbottom-profilers-and-chirp-seismic-systems.qmd
+        - chapters/11-multichannel-seismic-systems.qmd
+        - chapters/12-ocean-bottom-hydrophones-and-seismometers.qmd
+        - chapters/13-submarine-earthquakes-t-phases-and-localization.qmd
     - references.qmd
 
 bibliography: references.bib

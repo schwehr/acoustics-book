@@ -478,3 +478,156 @@ def test_ch09_usbl_lbl_and_acomms(tmp_path: Path) -> None:
     out_png = tmp_path / "fig09.png"
     ch09.generate_figure(out_png)
     assert out_png.exists() and out_png.stat().st_size > 20000
+
+
+def test_ch10_chirp_matched_filter_and_parametric(tmp_path: Path) -> None:
+    import numpy as np
+    import pytest
+
+    sys.path.insert(0, str(ROOT / "code"))
+    import ch10_chirp_matched_filter_and_parametric as ch10  # noqa: E402
+
+    z_w = ch10.acoustic_impedance(1025.0, 1500.0)
+    z_m = ch10.acoustic_impedance(1450.0, 1520.0)
+    r01 = ch10.reflection_coefficient(z_w, z_m)
+    assert r01 == pytest.approx((z_m - z_w) / (z_m + z_w), rel=1e-12)
+    assert ch10.reflection_coefficient(z_m, z_w) == pytest.approx(-r01, rel=1e-12)
+    assert ch10.fresnel_zone_radius(100.0, 3500.0) == pytest.approx(4.630, abs=1e-2)
+
+    r_rect = ch10.lfm_chirp_matched_filter(2000.0, 16000.0, 0.020, fs_hz=200_000.0, window="rect")
+    r_hann = ch10.lfm_chirp_matched_filter(2000.0, 16000.0, 0.020, fs_hz=200_000.0, window="hann")
+    r_blk = ch10.lfm_chirp_matched_filter(2000.0, 16000.0, 0.020, fs_hz=200_000.0, window="blackman")
+    assert r_hann["bt_product"] == pytest.approx(280.0)
+    assert r_hann["snr_gain_db"] == pytest.approx(10.0 * np.log10(280.0), rel=1e-9)
+    assert -14.0 < r_rect["peak_sidelobe_db"] < -12.5
+    assert r_hann["peak_sidelobe_db"] < -40.0
+    assert r_blk["peak_sidelobe_db"] < r_hann["peak_sidelobe_db"]
+    assert r_rect["vertical_res_3db_m"] < r_hann["vertical_res_3db_m"] < r_blk["vertical_res_3db_m"]
+
+    tb_1m = ch10.rayleigh_willis_bubble_period(100.0, 1.0)
+    tb_10m = ch10.rayleigh_willis_bubble_period(100.0, 10.0)
+    assert tb_1m == pytest.approx(0.01050, abs=1e-4)
+    assert tb_10m < tb_1m and tb_10m == pytest.approx(0.00640, abs=1e-4)
+
+    alpha_p = ch10._francois_garrison_alpha_np_per_m(100_000.0, 10.0, 35.0, 50.0)
+    bw_param = ch10.westervelt_parametric_beamwidth_deg(5000.0, alpha_p)
+    assert bw_param == pytest.approx(3.11, abs=0.1)
+    assert ch10.linear_piston_beamwidth_deg(5000.0, 0.30) > 15.0 * bw_param
+    assert ch10.linear_piston_beamwidth_deg(5000.0, 3.00) > bw_param
+    d_w = ch10.westervelt_parametric_directivity(np.linspace(0.0, 60.0, 61), 5000.0, alpha_p)
+    assert np.all(np.diff(d_w) <= 0.0)
+
+    out_png = tmp_path / "fig10.png"
+    ch10.generate_figure(out_png)
+    assert out_png.exists() and out_png.stat().st_size > 20000
+
+
+def test_ch11_mcs_nmo_stack_migration(tmp_path: Path) -> None:
+    import numpy as np
+    import pytest
+
+    sys.path.insert(0, str(ROOT / "code"))
+    import ch11_mcs_nmo_stack_migration as ch11  # noqa: E402
+
+    p_fire = 2000.0 * ch11.PSI_TO_PA
+    v250 = 250.0 * ch11.CUIN_TO_M3
+    tb_250 = ch11.rayleigh_willis_period(p_fire, v250, 6.0)
+    assert tb_250 == pytest.approx(0.1061, abs=0.001)
+    assert ch11.rayleigh_willis_period(p_fire, 8.0 * v250, 6.0) == pytest.approx(2.0 * tb_250, rel=1e-9)
+    assert ch11.rayleigh_willis_period(p_fire, v250, 15.0) < tb_250
+
+    assert ch11.ghost_notch_frequencies(6.0, c_water=1500.0)[0] == pytest.approx(125.0)
+    assert ch11.ghost_amplitude_response(125.0, 6.0, c_water=1500.0) == pytest.approx(0.0, abs=1e-12)
+    assert ch11.cmp_fold(468, 12.5, 25.0) == pytest.approx(117.0)
+    v_int = np.array([1500.0, 2100.0, 3200.0])
+    dt_twt = np.array([0.80, 0.5238, 0.4688])
+    t0, v_rms = ch11.rms_velocity_from_intervals(v_int, dt_twt)
+    for k in range(1, len(v_int)):
+        assert ch11.dix_interval_velocity(t0[k - 1], v_rms[k - 1], t0[k], v_rms[k]) == pytest.approx(
+            v_int[k], rel=1e-9
+        )
+
+    diag = ch11.run_diagnostics()
+    assert np.allclose(diag["v_int_dix"], diag["syn"]["v_int_true"], rtol=0.01)
+    assert diag["snr_gain_ratio"] > 0.85 * np.sqrt(diag["fold_r3"])
+    assert diag["e_mig_frac"] > 0.90 and diag["e_unmig_frac"] < 0.35
+
+    avo = ch11.shuey_avo_reflectivity(
+        np.array([0.0, 30.0]), vp1=2600.0, vs1=1150.0, rho1=2300.0, vp2=2150.0, vs2=1300.0, rho2=2050.0
+    )
+    assert avo["intercept_A"] < 0.0 and avo["gradient_B"] < 0.0
+    assert abs(avo["r_pp_3term"][1]) > abs(avo["r_pp_3term"][0])
+
+    out_png = tmp_path / "fig11.png"
+    ch11.generate_figure(out_png)
+    assert out_png.exists() and out_png.stat().st_size > 50000
+
+
+def test_ch12_obs_compliance_and_clock_drift(tmp_path: Path) -> None:
+    import math
+    import numpy as np
+
+    sys.path.insert(0, str(ROOT / "code"))
+    import ch12_obs_compliance_and_clock_drift as ch12  # noqa: E402
+
+    freqs = np.array([0.005, 0.01, 0.02, 0.05, 0.15])
+    depth_m = 4000.0
+    k = ch12.solve_gravity_wave_wavenumber(freqs, depth_m)
+    omega = 2.0 * np.pi * freqs
+    rel_err = np.max(np.abs(ch12.G_STD * k * np.tanh(k * depth_m) - omega**2) / omega**2)
+    assert rel_err < 1e-12
+    fc_4000 = ch12.compliance_cutoff_frequency(depth_m)
+    assert abs(fc_4000 - math.sqrt(ch12.G_STD / (2.0 * math.pi * depth_m))) < 1e-12
+    assert ch12.compliance_cutoff_frequency(100.0) > fc_4000
+    att_fc = float(ch12.seafloor_pressure_attenuation(fc_4000, depth_m))
+    assert abs(att_fc - 1.0 / math.cosh(2.0 * math.pi)) < 1e-4
+
+    obs = ch12.simulate_obs_tilt_compliance_experiment(depth_m=4000.0, fs=1.0)
+    assert obs["snr_raw_db"] < -10.0
+    assert obs["snr_tilt_db"] > obs["snr_raw_db"] + 8.0
+    assert obs["snr_clean_db"] > obs["snr_tilt_db"] + 10.0
+    assert obs["snr_gain_db"] > 20.0
+    assert obs["corr_clean"] > 0.92
+
+    dt_hat, tau_hat = ch12.ambient_noise_clock_offset(28.5 + 0.42, -28.5 + 0.42)
+    assert abs(dt_hat - 0.42) < 1e-12 and abs(tau_hat - 28.5) < 1e-12
+    clk = ch12.simulate_clock_drift_diagnostics(duration_days=365.0)
+    assert clk["final_csac_ms"] < 0.05 * clk["final_ocxo_ms"]
+    assert clk["rms_ccf_err_ms"] < 10.0 < clk["max_linear_err_ms"]
+
+    out_png = tmp_path / "fig12.png"
+    ch12.make_figure(out_png)
+    assert out_png.exists() and out_png.stat().st_size > 20000
+
+
+def test_ch13_earthquake_tphase_localization(tmp_path: Path) -> None:
+    import numpy as np
+
+    sys.path.insert(0, str(ROOT / "code"))
+    import ch13_earthquake_tphase_localization as ch13  # noqa: E402
+
+    theta_crit = ch13.critical_grazing_angle_deg(1.50, 6.00)
+    assert abs(theta_crit - 75.5225) < 0.01
+    race = ch13.travel_time_race(2000.0)
+    assert 200.0 < race["t_p_s"] < race["t_s_s"] < race["t_rayleigh_s"] < race["t_tphase_s"]
+    assert abs(race["t_tphase_s"] - (12.0 + 2000.0 / 1.48)) < 1e-9
+
+    triad = ch13.make_equilateral_triad_km(2.0)
+    sim = ch13.simulate_triad_tphase(triad, true_baz_deg=235.0, c_app_kms=1.48, snr_db=16.0, seed=13)
+    sol = ch13.triad_xcorr_tdoa_solve(sim["waveforms"], triad, sim["fs_hz"])
+    baz_err = abs((sol["baz_deg"] - 235.0 + 180.0) % 360.0 - 180.0)
+    assert baz_err < 0.25
+    assert abs(sol["c_app_kms"] - 1.48) < 0.01
+    assert abs(sol["closure_residual_s"]) < 5e-3
+
+    bench = ch13.build_subduction_benchmark()
+    sl = bench["sol_land"]
+    sc = bench["sol_combined"]
+    assert np.linalg.norm(sl["epicenter_xy_km"] - bench["true_epicenter_xy_km"]) < 1e-5
+    assert np.linalg.norm(sc["epicenter_xy_km"] - bench["true_epicenter_xy_km"]) < 1e-5
+    assert sl["azimuthal_gap_deg"] > 240.0 and sc["azimuthal_gap_deg"] < 110.0
+    assert sl["ellipse_area_95_km2"] / sc["ellipse_area_95_km2"] > 8.0
+
+    out_png = tmp_path / "fig13.png"
+    ch13.generate_figure(out_png)
+    assert out_png.exists() and out_png.stat().st_size > 20000

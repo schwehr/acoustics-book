@@ -1,0 +1,437 @@
+# Ocean-Bottom Hydrophones, Seismometers, and Cabled Seafloor Observatories
+
+More than $71\%$ of Earth's solid surface lies hidden beneath seawater, yet permanent land-based seismic observatories sample only the remaining $29\%$ of the planet's continents and islands. Almost the entire global mid-ocean ridge system, the great oceanic transform faults, the deep mantle plumes rising beneath intraplate hotspots, and the locked offshore megathrust zones where the largest earthquakes and tsunamis originate all sit on the ocean floor—out of direct reach of conventional continental networks. Bridging that observational blind spot requires placing precision acoustic and seismic listening posts directly on the abyssal seabed, whether as autonomous free-fall packages enduring a year in crushing darkness or as permanently powered, fiber-optically linked seafloor observatories streaming data in real time to shore.
+
+This chapter develops the engineering, noise physics, signal-processing mathematics, global observatory infrastructure, and modern software workflows of seafloor acoustic and seismic instrumentation. We begin with an intuitive comparison of **Ocean-Bottom Hydrophones (OBHs)**, **Ocean-Bottom Seismometers (OBSs)**, and commercial **Ocean-Bottom Nodes (OBNs)**. We then dissect their pressure housings, flotation, seabed coupling, short-period geophones, broadband force-balance seismometers, **Differential Pressure Gauges (DPGs)**, lithium power budgets, and atomic/crystal clocks. Next, we analyze the unique seafloor noise field—primary and secondary microseisms, infragravity wave compliance, and bottom-current tilt—and derive the exact frequency-domain transfer-function cleaning algorithms of Crawford and Webb [-@ch12_crawford2000] and Bell et al. [-@ch12_bell2015], demonstrated quantitatively in `code/ch12_obs_compliance_and_clock_drift.py`. After examining horizontal sensor orientation and ambient-noise clock-drift diagnostics, we survey the global **Comprehensive Nuclear-Test-Ban Treaty Organization (CTBTO)** **International Monitoring System (IMS)** hydroacoustic network, flagship regional cabled observatories, **Science Monitoring And Reliable Telecommunications (SMART)** cables, community OBS pools, and the **International Federation of Digital Seismograph Networks (FDSN)** / **ObsPy** software ecosystem. Every technical section closes with verified concepts from the **National Aeronautics and Space Administration (NASA)** **Global Change Master Directory (GCMD)** **Keyword Management System (KMS v25.5)**.
+
+## Why Listening From the Abyssal Seafloor Is Hard—and Essential
+
+Imagine trying to record the faintest rumble of a distant earthquake—ground vibrations smaller than the diameter of a single atomic nucleus—by tossing a delicate laboratory instrument off the stern of a rolling ship into $6{,}000\,\mathrm{m}$ of pitch-black, near-freezing seawater. During its two-hour free fall, external hydrostatic pressure climbs by roughly $10\,\mathrm{MPa}$ per kilometer to exceed $60\,\mathrm{MPa}$ (nearly $600\,\mathrm{atm}$, or roughly $600\,\mathrm{kg}$ pushing on every square centimeter of housing). The moment the package slips below the waves, **Global Positioning System (GPS)** radio signals vanish within millimeters, solar panels become useless, and real-time telemetry ceases. On arrival at the abyssal plain ($1\text{--}2\,^{\circ}\mathrm{C}$), the instrument must land upright on unknown soft pelagic ooze or jagged basalt, level its internal seismic sensors to within a fraction of a degree, record four channels continuously for $12\text{--}18$ months on batteries with millisecond timing fidelity, survive deep-sea bottom currents and fishing trawls, and finally shed its iron anchor on acoustic command so it can bob back to the surface for recovery [@ch12_webb1998; @ch12_suetsugu2014].
+
+Despite these heroic mechanical demands, seafloor stations are indispensable to both underwater acoustics and solid-Earth geophysics. Land stations alone suffer severe azimuthal gaps when locating offshore earthquakes, cannot resolve shallow megathrust slip or slow-slip transients offshore of subduction zones, miss low-amplitude submarine volcanic tremor and hydrothermal cracking, and cannot record water-borne acoustic phases before those waves scatter or attenuate across continental shelves.
+
+Marine geophysicists and acousticians deploy three distinct classes of seabed listening instruments, distinguished primarily by their sensor suite, coupling physics, and operational mission (@tbl-ch12-obh-obs-obn):
+
+- **Ocean-Bottom Hydrophone (OBH):** A single omnidirectional pressure hydrophone suspended slightly above or mounted on a compact seafloor lander (often sharing electronics and flotation with an OBS frame). Because an OBH measures scalar acoustic pressure $p(t)$ in the water column rather than solid-Earth particle velocity, it does not require rigid mechanical coupling to the seabed or sensor leveling. OBHs excel in active-source **Wide-Angle Seismic (WAS)** refraction surveys (recording high-frequency $4\text{--}80\,\mathrm{Hz}$ airgun refractions through oceanic crust), long-term passive acoustic monitoring of marine mammals, and abyssal **Sound Fixing and Ranging (SOFAR)** listening.
+- **Ocean-Bottom Seismometer (OBS):** A four-channel instrument combining a **three-component (3C)** ground-motion sensor—one vertical axis ($Z$) and two orthogonal horizontal axes ($H_{1}, H_{2}$)—mechanically coupled to the seabed, paired with a **fourth pressure channel** (a piezoelectric hydrophone on short-period units, or a low-frequency **Differential Pressure Gauge [DPG]** or **Absolute Pressure Gauge [APG]** on broadband units). Measuring both vector ground motion and scalar water pressure enables shear-wave ($S$-wave) imaging, seismic anisotropy, focal mechanisms, and—crucially—removal of wave-induced seafloor compliance noise from the vertical seismogram [@ch12_crawford2000; @ch12_suetsugu2014].
+- **Ocean-Bottom Node (OBN):** A compact, ruggedized, commercial 4-component ($3\text{C}$ geophone or **Micro-Electro-Mechanical Systems [MEMS]** accelerometer + $1\text{C}$ hydrophone) seabed recorder developed by the offshore energy industry for ultra-dense 3-D and 4-D time-lapse reservoir imaging. Unlike free-fall academic OBSs that carry syntactic foam and acoustic releases, thousands of OBNs are deployed along pre-surveyed grids by **Remotely Operated Vehicles (ROVs)** or node-on-a-rope handling systems for $30\text{--}150\,\mathrm{day}$ campaigns, offering superb seabed coupling and full-azimuth wavefield sampling without towed-streamer feathering.
+
+| Instrument Class | Channels Recorded | Seabed Coupling Requirement | Typical Frequency Band | Typical Deployment Mode | Primary Scientific and Industrial Applications |
+|:---|:---|:---|:---|:---|:---|
+| **OBH** (Ocean-Bottom Hydrophone) | $1\text{C}$ scalar pressure ($P$) | Minimal (water-coupled; anchor holds station) | $2\text{--}250\,\mathrm{Hz}$ (up to tens of $\mathrm{kHz}$ for bioacoustics) | Free-fall autonomous lander + acoustic release | Wide-angle crustal refraction, T-phase monitoring, marine mammal acoustics, ambient noise |
+| **Short-Period OBS** | $3\text{C}$ geophone ($Z, H_1, H_2$) + $1\text{C}$ hydrophone ($P$) | Moderate–high (rigid frame or dropped sensor) | $1\text{--}100\,\mathrm{Hz}$ (corner $1\text{--}4.5\,\mathrm{Hz}$) | Free-fall autonomous ($1\text{--}12$ months) | Active-source crustal tomography, microseismicity, hydrothermal vents, ridge dynamics |
+| **Broadband OBS (BBOBS)** | $3\text{C}$ force-balance seismometer + $1\text{C}$ DPG/APG | Very high (decoupled sensor package, active leveling, current shield) | $0.004\text{--}50\,\mathrm{Hz}$ ($120\text{--}240\,\mathrm{s}$ corner) | Free-fall autonomous ($12\text{--}18+$ months) or ROV-emplaced | Teleseismic mantle tomography, surface waves, receiver functions, slow-slip geodesy |
+| **Commercial OBN** | $3\text{C}$ geophone or MEMS accel. + $1\text{C}$ hydrophone | Very high (compact low-profile case planted on seabed) | $1\text{--}400\,\mathrm{Hz}$ (MEMS flat to DC) | ROV planting or node-on-a-rope ($30\text{--}150$ days) | Full-azimuth 3-D/4-D subsalt reservoir imaging, $\mathrm{CO_{2}}$ storage monitoring |
+
+: Comparison of ocean-bottom acoustic and seismic receiver classes [@ch12_webb1998; @ch12_suetsugu2014]. Abbreviations: Component (C), Direct Current (DC). {#tbl-ch12-obh-obs-obn tbl-colwidths="[16,17,17,16,16,18]"}
+
+**NASA GCMD Keywords:** [SEISMOMETERS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/aac114f4-64ec-4117-9a4c-b7babe53f24a) · [HYDROPHONES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/8adf0af6-f62f-4559-a17b-d9d7cb1bba14) · [OCEAN ACOUSTICS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/0517ae1f-7617-4f3b-80cb-649178032825) · [EARTHQUAKES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/601d36fc-8171-475c-a1c5-84802aecb77e) · [PLATE TECTONICS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/78a4dbe2-2d6b-4562-988c-022c3a83f4c1)
+
+## OBH and OBS Hardware Architecture
+
+### Pressure Housings, Flotation, Seabed Coupling, and Acoustic Release
+
+Every autonomous OBH or OBS is a miniature deep-submergence spacecraft engineered to survive $60\,\mathrm{MPa}$ external hydrostatic compression while remaining positively buoyant once its anchor detaches. Four mechanical subsystems dictate whether an instrument returns pristine waveforms or unrecoverable current noise:
+
+1. **Pressure housings:** High-pressure enclosures must resist elastic buckling under $6{,}000\text{--}8{,}000\,\mathrm{m}$ water depth without leaking a single drop of conductive seawater across bulkhead connectors. Academic pools use three principal pressure-vessel materials: **Ti-6Al-4V (Grade 5) titanium alloy** cylinders and spheres (immune to galvanic seawater corrosion, non-magnetic, high strength-to-weight ratio, standard for $6{,}000\text{--}8{,}000\,\mathrm{m}$ depths); hard-anodized **7075-T6 or 6061-T6 aluminum alloy** tubes (lower cost and lighter for $\le 6{,}000\,\mathrm{m}$, but requiring sacrificial zinc anodes and meticulous O-ring groove inspection against pitting corrosion); and **$17\,\mathrm{in}$ ($43.2\,\mathrm{cm}$) borosilicate glass spheres** (e.g., Benthos / Teledyne Marine spheres rated to $6{,}700\,\mathrm{m}$), which simultaneously serve as pressure housings and intrinsic net buoyancy (~$25\,\mathrm{kg}$ net lift per sphere) while demanding careful vacuum sealing and protective yellow polyethylene hardhats to prevent catastrophic sympathetic implosion.
+2. **Flotation and recovery hardware:** Instruments using metallic pressure tubes rely on machined blocks of **syntactic foam**—a composite of microscopic hollow glass spheres suspended in a cured epoxy resin—providing $\sim 450\text{--}550\,\mathrm{kg\,m^{-3}}$ density at $6{,}000\,\mathrm{m}$ rating with zero water absorption. To guarantee shipboard recovery after surfacing in heavy swells or fog, every frame carries a high-intensity **xenon or Light-Emitting Diode (LED) strobe**, a **Very High Frequency (VHF)** radio beacon (typically $154\text{--}161\,\mathrm{MHz}$), a high-visibility flag, and increasingly a miniature **Iridium or Argos satellite beacon** that texts its GPS fix back to the research vessel upon breaching the surface.
+3. **Acoustic release and disposable ballast:** During deployment, a $30\text{--}80\,\mathrm{kg}$ biodegradable mild-steel or cast-iron anchor overcomes the frame's positive buoyancy, driving descent at $0.8\text{--}1.2\,\mathrm{m\,s^{-1}}$. At recovery, the ship lowers an acoustic deck transducer and transmits a coded frequency-shift-keyed (FSK) or spread-spectrum acoustic release command (typically $8\text{--}16\,\mathrm{kHz}$). The OBS acoustic transponder (such as K.U.M. KumQuat, Edgetech, or Benthos models) replies with slant-range confirmation and actuates either a **motorized mechanical latch** or an **electrolytic burn wire**—applying a DC voltage across a sacrificial stainless-steel or Inconel pin in seawater so electrochemical dissolution severs the anchor link within $5\text{--}15\,\mathrm{min}$. Dual redundant release circuits and timed backup releases guard against single-point failures that would strand a USD 80,000–150,000 broadband instrument permanently on the seafloor.
+4. **Seabed coupling and hydrodynamic shielding:** Poor mechanical coupling between an OBS frame and soft marine mud creates a damped spring-mass resonance right inside the seismic band ($2\text{--}15\,\mathrm{Hz}$), distorting amplitudes and phase while allowing bottom currents to rock the entire chassis [@ch12_webb1998; @ch12_suetsugu2014]. Modern broadband OBS designs solve this problem in two ways:
+
+   - **Sensor-package decoupling:** Instead of bolting the broadband seismometer rigidly to the tall buoyant frame, the sensor sphere rests in a cradle during descent and is mechanically released onto the seafloor $0.5\text{--}1.0\,\mathrm{m}$ away from the main frame after landing (connected only by a limp, neutrally buoyant umbilical cable). The buoyant frame absorbs bottom-current drag without shaking the seismometer!
+   - **Trawl-Resistant Mounts (TRMs) and low-profile cowlings:** On continental shelves and upper slopes ($<1{,}500\,\mathrm{m}$ depth), bottom-fishing trawlers pose an existential threat. Instruments like the **Cascadia Initiative TRM** and the **Scripps/Nanometrics Abalone** house the entire OBS inside a smooth, low-profile, sloped syntactic-foam dome so heavy trawl doors glide harmlessly over the shell while simultaneously streamlining benthic flow and cutting vortex-induced tilt noise by $10\text{--}20\,\mathrm{dB}$ [@ch12_toomey2014]. For permanent stations where ROV intervention is available, burying the seismometer package inside a sediment-filled caisson—or cementing it into a subseafloor basalt borehole as demonstrated during the Ocean Seismic Network Pilot Experiment—reduces horizontal long-period noise by an additional $20\text{--}30\,\mathrm{dB}$ [@ch12_collins2001].
+
+**NASA GCMD Keywords:** [SEISMOMETERS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/aac114f4-64ec-4117-9a4c-b7babe53f24a) · [TRANSPONDERS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/3ceae8e3-4f8d-49d7-b07a-d779b5fb33c2) · [ROVS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/platforms/3d5edc3b-2f75-45a3-a02e-59b6a88c2652) · [Ships](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/platforms/1bb21d0f-bf48-42b5-8e09-cc0d58407e4a)
+
+### Transducers: Short-Period Geophones, Broadband Seismometers, Hydrophones, and DPGs
+
+Capturing both crisp $20\,\mathrm{Hz}$ airgun refractions and sluggish $100\,\mathrm{s}$ teleseismic Rayleigh waves requires fundamentally different electromechanical transducers.
+
+#### Short-Period Geophones vs. Broadband Force-Balance Seismometers
+
+A **short-period geophone** (typically $4.5\,\mathrm{Hz}$, $2\,\mathrm{Hz}$, or $1\,\mathrm{Hz}$ natural corner frequency, e.g., Mark Products L28, Sercel/Sensor SM6, or Geospace GS-One) is a passive, zero-power electromagnetic velocity transducer: a wire coil suspended on delicate leaf springs oscillates around a permanent magnet inside a cylindrical case. Above its natural resonant frequency $f_{0} = \omega_{0}/(2\pi)$, inertia holds the proof mass nearly stationary while the case moves with the seafloor, generating a voltage proportional to ground velocity ($\sim 28\text{--}100\,\mathrm{V\,m^{-1}\,s}$). Below $f_{0}$, however, the mechanical restoring spring drags the coil along with the case, causing sensitivity to plummet at $40\,\mathrm{dB/decade}$ ($12\,\mathrm{dB/octave}$)—making $4.5\,\mathrm{Hz}$ geophones practically blind to teleseismic surface waves below $\sim 0.5\,\mathrm{Hz}$.
+
+Recording ultra-long-period earthquakes ($0.004\text{--}0.1\,\mathrm{Hz}$) therefore demands an active **force-balance feedback broadband seismometer**—such as the **Nanometrics Trillium Compact OBS** (flat to velocity from $120\,\mathrm{s}$ to $100\,\mathrm{Hz}$, ultra-low $\sim 180\text{--}195\,\mathrm{mW}$ power draw, integrated $360^{\circ}$ kinematic leveling gimbal), **Nanometrics Trillium 120/240**, **Güralp CMG-3T / CMG-40T / Aquarius**, or **Streckeisen STS-2** (used on cabled observatories). Rather than letting a heavy pendulum swing freely across large displacements, a capacitive displacement transducer detects nanometer-scale proof-mass motion and drives an electromagnetic feedback coil with an opposing force that locks the mass rigidly at its null position. The feedback current required to hold the mass still provides a linear, wide-dynamic-range ($>140\,\mathrm{dB}$), flat velocity output spanning $4\text{--}5$ decades of frequency!
+
+Because broadband seismometers use three symmetric triaxial spring-mass booms (Galperin $54.7^{\circ}$ UVW geometry) or orthogonal pendulums whose null balance fails if tilted more than $\sim 1^{\circ}\text{--}2.5^{\circ}$ from gravity, every broadband OBS requires an **active motorized leveling gimbal** (often operating from $\pm 15^{\circ}$ to $\pm 90^{\circ}$ drop angles, such as the Güralp Aquarius and Nanometrics Trillium Compact OBS). By contrast, rugged omnidirectional short-period geophones can use compact **passive gravity-damped gimbals** immersed in silicone oil (or require no gimbal at all for $360^{\circ}$ MEMS accelerometers in commercial OBNs). Even with motorized leveling, soft seafloor sediments consolidate slowly beneath a $300\,\mathrm{kg}$ lander; well-configured broadband OBSs therefore run scheduled **re-leveling cycles** (e.g., 24 hours after touchdown and monthly thereafter) whenever mass-position voltages drift beyond threshold [@ch12_suetsugu2014].
+
+#### Fourth-Channel Pressure Sensors: Piezoelectric Hydrophones vs. DPGs and APGs
+
+Why does an OBS need a pressure channel alongside its three seismic axes? First, water-borne acoustic waves (airgun shots, submarine volcano explosions, T-phases, whale calls) couple cleanly into pressure without sediment-coupling distortion. Second, comparing upward-propagating seismic waves against water-column pressure separates upgoing from downgoing waves (**PZ summation / deghosting**). Third, as we prove later in this chapter, measuring seafloor infragravity pressure ($0.002\text{--}0.05\,\mathrm{Hz}$) is mandatory to remove seafloor compliance noise from the vertical seismogram!
+
+Standard **piezoelectric ceramic hydrophones** (e.g., High Tech Inc. HTI-04-PCA or HTI-90-U, sensitivity $\sim -165$ to $-195\,\mathrm{dB\ re\ } 1\,\mathrm{V}\,\mu\mathrm{Pa}^{-1}$) work superbly from $\sim 2\,\mathrm{Hz}$ to tens of kilohertz, but their electrical $RC$ high-pass roll-off and pyroelectric thermal drift degrade performance drastically below $0.1\,\mathrm{Hz}$. In 1984, Charles Cox, Thomas Deaton, and Spahr Webb at Scripps Institution of Oceanography solved this problem with the **Differential Pressure Gauge (DPG)** [@ch12_cox1984]: a strain-gauge pressure transducer sandwiched between two compliant, silicone-oil-filled rubber bellows—an exterior chamber exposed directly to ocean pressure and an interior reference chamber linked to the exterior via a microscopic **capillary leak**! Static ambient hydrostatic pressure ($60\,\mathrm{MPa}$ at $6{,}000\,\mathrm{m}$) equalizes slowly across the capillary so the delicate strain diaphragm never ruptures, while faster pressure fluctuations above the capillary cutoff frequency ($f_{c,\mathrm{DPG}} \approx 0.001\text{--}0.003\,\mathrm{Hz}$) deflect the diaphragm cleanly with sub-millipascal resolution ($<10^{-3}\,\mathrm{Pa}$) across $0.002\text{--}1\,\mathrm{Hz}$! Where true DC pressure sensitivity is needed to detect millimeter-scale vertical tectonic uplift or hours-long tsunami waves, observatories add a quartz-resonator **Absolute Pressure Gauge (APG)** such as a Paroscientific Digiquartz transducer.
+
+::: {.callout-note collapse="true" title="Mathematical Deep Dive: Geophone Velocity Response and DPG Capillary Transfer Function"}
+
+1. **Damped Harmonic Geophone Response:** Modeling a moving-coil geophone as a single-degree-of-freedom mass $m$, spring stiffness $k_{s}$, and viscous/electrical damping coefficient $c_{d}$ driven by vertical ground displacement $u_{z}(t)$, the relative coil displacement $x_{r}(t)$ obeys $\ddot{x}_{r} + 2\zeta\omega_{0}\dot{x}_{r} + \omega_{0}^{2}x_{r} = -\ddot{u}_{z}$, where $\omega_{0} = \sqrt{k_{s}/m}$ is natural angular frequency in $\mathrm{rad\,s^{-1}}$ and $\zeta = c_{d}/(2m\omega_{0})$ is the dimensionless damping ratio (typically $\zeta \approx 0.707$ for maximally flat passband). Because output voltage is $V(t) = G_{e}\,\dot{x}_{r}(t)$ (with generator constant $G_{e}$ in $\mathrm{V\,s\,m^{-1}}$), the frequency-domain transfer function from ground velocity $v_{z}(\omega) = i\omega\,u_{z}(\omega)$ to voltage is:
+
+$$
+H_{\mathrm{geo}}(\omega) = \frac{V(\omega)}{v_{z}(\omega)} = \frac{-G_{e}\,\omega^{2}}{(\omega_{0}^{2} - \omega^{2}) + 2i\zeta\omega_{0}\omega}
+$$ {#eq-ch12-geophone-tf}
+
+For $\omega \gg \omega_{0}$, $|H_{\mathrm{geo}}(\omega)| \to G_{e}$ (flat to ground velocity). For $\omega \ll \omega_{0}$, $|H_{\mathrm{geo}}(\omega)| \approx G_{e}\,(\omega/\omega_{0})^{2}$, rolling off at $-40\,\mathrm{dB/decade}$.
+
+2. **Differential Pressure Gauge (DPG) High-Pass Capillary Filter:** Let external seafloor pressure perturbation be $p_{\mathrm{ext}}(t)$ and internal reference-chamber pressure be $p_{\mathrm{ref}}(t)$. Poiseuille laminar flow of silicone oil through the capillary leak of hydraulic resistance $R_{h}$ into a reference chamber of acoustic compliance $C_{h}$ yields a first-order relaxation time constant $\tau_{c} = R_{h} C_{h}$ (typically $50\text{--}200\,\mathrm{s}$), governed by $\tau_{c}\,\dot{p}_{\mathrm{ref}} + p_{\mathrm{ref}} = p_{\mathrm{ext}}$. The transducer measures $\Delta p = p_{\mathrm{ext}} - p_{\mathrm{ref}}$, giving a single-pole high-pass transfer function [@ch12_cox1984]:
+
+$$
+H_{\mathrm{DPG}}(\omega) = \frac{\Delta P(\omega)}{P_{\mathrm{ext}}(\omega)} = \frac{i\omega\,\tau_{c}}{1 + i\omega\,\tau_{c}}
+$$ {#eq-ch12-dpg-tf}
+
+where $\Delta P(\omega)$ is the sensed differential pressure spectrum in $\mathrm{Pa}$, $P_{\mathrm{ext}}(\omega)$ is true ambient seafloor pressure perturbation in $\mathrm{Pa}$, $\omega = 2\pi f$ is angular frequency in $\mathrm{rad\,s^{-1}}$, and $\tau_{c}$ is the capillary equalization time constant in $\mathrm{s}$. Because oil viscosity increases slightly under abyssal pressure ($60\,\mathrm{MPa}$) and cold temperatures ($1.5\,^{\circ}\mathrm{C}$), $\tau_{c}$ lengthens in situ compared to shipboard bench calibration—requiring careful in situ phase/amplitude verification against co-located APGs or tidal/infragravity models!
+
+:::
+
+**NASA GCMD Keywords:** [SEISMOMETERS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/aac114f4-64ec-4117-9a4c-b7babe53f24a) · [GEOPHONES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/11572015-20da-4642-a3d9-af2ac25393a8) · [DPG](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/39feceb3-722b-4ddb-935b-0c0e6e80410e) · [BOTTOM PRESSURE GAUGES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/ed5e049a-e17a-469f-8de4-20d9faa94b26) · [HYDROPHONES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/8adf0af6-f62f-4559-a17b-d9d7cb1bba14)
+
+### Power Budgets, Precision Clocks, and Flagship Global OBS/OBN Systems
+
+Two invisible internal subsystems control how long an autonomous OBS can remain on the seafloor and how accurately its seismic arrivals can be combined across an array: **battery chemistry** and **precision timekeeping**.
+
+Long-duration passive broadband deployments ($12\text{--}18+$ months) rely overwhelmingly on primary (non-rechargeable) **Lithium Thionyl Chloride ($\mathrm{Li\text{-}SOCl_{2}}$)** cells. With an energy density of $\sim 500\text{--}700\,\mathrm{Wh\,kg^{-1}}$, a flat $3.6\,\mathrm{V}$ discharge plateau down to $0\,^{\circ}\mathrm{C}$, and an annual self-discharge rate below $1\%$, $\mathrm{Li\text{-}SOCl_{2}}$ packs deliver roughly three times the endurance per kilogram of rechargeable **Lithium-Ion ($\mathrm{Li\text{-}ion}$)** batteries ($\sim 150\text{--}250\,\mathrm{Wh\,kg^{-1}}$). Rechargeable $\mathrm{Li\text{-}ion}$ packs remain preferred for rapid-turnaround short-period active-source OBSs (such as IFREMER MicrOBS) and commercial OBNs that are cycled every $30\text{--}150$ days, avoiding costly hazardous-waste disposal of primary lithium packs.
+
+Consider a realistic **1-year broadband OBS power budget**: a Nanometrics Trillium Compact OBS draws $\sim 190\,\mathrm{mW}$, a 24-bit 4-channel ultra-low-power digitizer (e.g., Quanterra Q8, Nanometrics Pegasus, or K.U.M. 6D7) draws $\sim 220\text{--}300\,\mathrm{mW}$ at $100\,\mathrm{Hz}$ continuous sampling, a DPG preamplifier adds $\sim 30\,\mathrm{mW}$, and a **Chip-Scale Atomic Clock (CSAC)** consumes $\sim 120\,\mathrm{mW}$ [@ch12_gardner2012]. Total continuous load is $P_{\mathrm{tot}} \approx 0.60\,\mathrm{W}$, requiring:
+
+$$
+E_{\mathrm{yr}} = P_{\mathrm{tot}} \times 8{,}760\,\mathrm{h} \approx 5.26\,\mathrm{kWh}
+$$ {#eq-ch12-power-budget}
+
+Adding a $25\%$ cold-temperature derating and gimbal/release margin brings the pack to $\sim 6.6\,\mathrm{kWh}$—roughly $12\text{--}14\,\mathrm{kg}$ of $\mathrm{Li\text{-}SOCl_{2}}$ D-cells fitting cleanly inside a single titanium battery cylinder.
+
+For precision timing without GPS, older short-period OBSs used **Temperature-Compensated Crystal Oscillators (TCXOs)** or **Microprocessor-Compensated Crystal Oscillators (MCXOs)**, which drift at $\sim 5\text{--}20\,\mathrm{ms\,day^{-1}}$ (accumulating $2\text{--}7\,\mathrm{s}$ over a year). Modern broadband OBSs deploy either ultra-stable **Oven-Controlled Crystal Oscillators (OCXOs)** or low-power **CSACs** (such as the Microchip/Microsemi SA.45s, using coherent population trapping in a miniature cesium-133 vapor cell). As demonstrated in deepwater trials by Gardner and Collins [-@ch12_gardner2012], a CSAC consumes $\sim 120\,\mathrm{mW}$ while cutting drift by two orders of magnitude—to $\sim 0.01\text{--}0.05\,\mathrm{ms\,day^{-1}}$ ($\lesssim 10\text{--}18\,\mathrm{ms}$ over an entire year!), eliminating catastrophic timing errors in high-frequency crustal tomography and tsunami array beamforming.
+
+@tbl-ch12-flagship-obs synthesizes verified architectural specifications across leading academic and commercial OBS/OBN fleets worldwide, explicitly flagging unpublished proprietary parameters.
+
+| System / Institution | Sensor Suite (3C + 4th Ch.) | Max Depth ($\mathrm{m}$) | Endurance | Housing / Flotation | Clock & Logger Notes |
+|:---|:---|:---|:---|:---|:---|
+| **WHOI / OBSIC Angler** (USA) | Broadband seismometer (T-120/T-240 class) + DPG/APG | $6{,}000$ | $12\text{--}18$ months | Dual aluminum housings, syntactic foam, motorized gimbal | Quanterra Q8 logger, CSAC or OCXO timing |
+| **Scripps / Nanometrics Abalone** (USA / Canada) | Nanometrics Trillium Compact OBS ($120\,\mathrm{s}\text{--}100\,\mathrm{Hz}$) + DPG/hydrophone | $5{,}500$ (sensor $6{,}000$) | Up to $600$ days | Low-profile trawl-resistant syntactic foam dome, $360^{\circ}$ gimbal | Nanometrics Pegasus digitizer, $\sim 180\text{--}195\,\mathrm{mW}$ sensor, integrated north finder |
+| **Scripps L-CHEAPO** (USA) | Short-period 3C geophone ($4.5\,\mathrm{Hz}$ / L28) or broadband + hydrophone/DPG | $6{,}000$ | $1\text{--}12+$ months | Modular frame, glass spheres or syntactic foam | Scripps L-CHEAPO low-cost logger; MCXO/CSAC options |
+| **GEOMAR / K.U.M. LOBSTER & NAMMU** (Germany) | 3C short-period (SM6 $4.5\,\mathrm{Hz}$) or broadband + HTI hydrophone / APG | $6{,}000$ (std); $8{,}000$ (abyssal) | $12\text{--}18+$ months (up to $3\,\mathrm{yr}$ cfg.) | Titanium frame & pressure tubes, syntactic foam, KumQuat release | K.U.M. 6D6 / 6D7 ultra-low-power logger (7-ch, Wi-Fi deck check) |
+| **IFREMER MicrOBS** (France) | 3C geophone (or MEMS) + 1C hydrophone | $5{,}000$ ($6{,}000$ Sercel variant) | $15\text{--}60$ days ($180\,\mathrm{d}$ Long Life) | Compact $17\,\mathrm{in}$ glass sphere, rechargeable Li-ion | External USB offload without opening sphere |
+| **JAMSTEC BBOBS** (Japan) | Broadband seismometer in decoupled sphere + DPG/hydrophone | $6{,}000+$ | $3\text{--}12$ months | Pop-up frame, acoustic release, syntactic foam | OCXO / high-stability clock; `[Archival gap: exact proprietary logger power budget]` |
+| **Güralp Aquarius** (UK) | Triaxial broadband ($120\,\mathrm{s}$ class) + hydrophone / DPG / APG | $6{,}000$ | $12\text{--}18$ months | Free-fall $\pm 90^{\circ}$ omni-angle leveling, syntactic foam | Optional acoustic telemetry for seafloor state-of-health & event offload |
+| **Sercel GPR300 / GPR3000+ OBN** (France) | 3C QuietSeis MEMS accelerometer + 1C hydrophone | 300 (GPR300); 4,000+ (3000+) | $60$ days battery ($128\,\mathrm{d}$ memory) | Low-profile ROV / node-on-a-rope commercial node | `[Archival gap: exact proprietary oscillator aging curve not reported in public primary documentation]` |
+| **Magseis Fairfield MASS III OBN** (Norway / USA) | 3C omnidirectional geophones + 1C hydrophone | $3{,}000$ | Up to $150$ days | Compact automated-handling ROV node ($128\text{--}256\,\mathrm{GB}$) | `[Archival gap: internal clock architecture and gimbal tolerance not reported in public primary documentation]` |
+
+: Representative global academic OBS and commercial OBN hardware fleets. Unpublished proprietary vendor specifications are explicitly flagged as archival gaps. Sources: institutional specifications; see also [@ch12_suetsugu2014; @ch12_toomey2014; @ch12_gardner2012]. {#tbl-ch12-flagship-obs tbl-colwidths="[17,20,13,13,18,19]"}
+
+**NASA GCMD Keywords:** [SEISMOMETERS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/aac114f4-64ec-4117-9a4c-b7babe53f24a) · [CLOCKS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/8742da0d-37b0-4807-8f6b-fc9fd0a82c39) · [Recorders/Loggers](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/ebfff02c-2e5a-476e-aafb-c00167bf2daa) · [ACCELEROMETERS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/0fdcd01a-d31f-4f34-aecc-55f541147b52)
+
+## The Seafloor Noise Environment
+
+### Primary and Secondary Microseisms
+
+On a quiet night inside a continental seismic vault, you might expect the Earth to be perfectly still. Yet even $2{,}000\,\mathrm{km}$ inland from the nearest coastline, every broadband seismometer on Earth hums continuously with two prominent spectral peaks between $0.05$ and $0.30\,\mathrm{Hz}$: **microseisms**, the planet's restless acoustic heartbeat driven by ocean storms [@ch12_webb1998; @ch12_ardhuin2015]. On the ocean floor, directly beneath the storm-tossed water column, these microseisms dominate the ambient seismic spectrum by orders of magnitude:
+
+1. **Primary (Single-Frequency) Microseisms ($0.05\text{--}0.08\,\mathrm{Hz}$, period $12\text{--}20\,\mathrm{s}$):** First explained quantitatively by Klaus Hasselmann [-@ch12_hasselmann1963], primary microseisms occur at the **exact same frequency** $f = f_{w}$ as incoming ocean swell. As long-period swell shoals onto sloping continental shelves and shallow submerged seamounts (water depth $H < \lambda/2$), the wave's orbital water pressure reaches the seabed and pushes directly against the sloping bathymetry, converting wave energy into horizontally propagating seismic Rayleigh and Love waves. Because deep abyssal water exponentially filters linear swell pressures at $0.06\,\mathrm{Hz}$, primary microseisms are generated almost exclusively in coastal and shallow-bank zones and then propagate outward across ocean basins and continents.
+2. **Secondary (Double-Frequency) Microseisms ($0.10\text{--}0.30\,\mathrm{Hz}$, period $3\text{--}10\,\mathrm{s}$):** Towering $15\text{--}30\,\mathrm{dB}$ higher than the primary peak—and representing the single loudest continuous background signal on Earth's seismograms—secondary microseisms oscillate at **twice the ocean wave frequency** ($f = 2 f_{w}$)! In a landmark 1950 paper, Michael Longuet-Higgins [-@ch12_longuet_higgins1950] solved a paradox that had baffled geophysicists for half a century: how can $10\,\mathrm{s}$ storm waves (wavelength $\lambda \approx 156\,\mathrm{m}$) shake the abyssal seafloor $4{,}000\,\mathrm{m}$ below when linear wave pressure decays by a factor of $e^{-kH} \approx e^{-160} \approx 10^{-70}$? Longuet-Higgins proved that whenever two ocean wave trains of nearly equal frequency $f_{w}$ travel in **opposite directions** (e.g., coastal wave reflections meeting incoming swell, or opposing quadrants of a fast-moving cyclone), their nonlinear interaction creates a standing wave whose center of mass bobs vertically twice per wave cycle ($2 f_{w}$). That vertical acceleration generates a **second-order acoustic pressure fluctuation** whose horizontal wavenumber is nearly zero ($\mathbf{k}_{1} + \mathbf{k}_{2} \approx \mathbf{0}$), so it propagates **unattenuated** all the way to the abyssal seafloor as a vertically traveling acoustic compression wave!
+
+::: {.callout-note collapse="true" title="Mathematical Deep Dive: Longuet-Higgins Second-Order Microseism Pressure"}
+
+Consider two opposing linear surface gravity waves of amplitudes $a_{1}, a_{2}$, angular frequency $\omega_{w} = 2\pi f_{w}$, and opposite horizontal wavenumbers $+k$ and $-k$:
+$$\eta(x,t) = a_{1}\cos(kx - \omega_{w} t) + a_{2}\cos(kx + \omega_{w} t)$$
+
+Substituting $\eta$ into the nonlinear Bernoulli boundary condition at the free surface yields a horizontally uniform ($k_{\mathrm{eff}} = 0$) second-order pressure term that does **not** decay with depth $z$ [@ch12_longuet_higgins1950; @ch12_ardhuin2015]:
+
+$$
+p^{(2)}(t) = -2\,\rho_{w}\,a_{1}\,a_{2}\,\omega_{w}^{2}\,\cos(2\omega_{w}\,t)
+$$ {#eq-ch12-longuet-higgins}
+
+where $p^{(2)}(t)$ is the depth-independent acoustic pressure fluctuation in $\mathrm{Pa}$, $\rho_{w} \approx 1{,}025\,\mathrm{kg\,m^{-3}}$ is seawater density, $a_{1}$ and $a_{2}$ are the opposing surface wave amplitudes in $\mathrm{m}$, and $\omega_{w} = 2\pi f_{w}$ is the ocean wave angular frequency in $\mathrm{rad\,s^{-1}}$. Because $p^{(2)}(t)$ oscillates at $2\omega_{w}$ with near-zero horizontal wavenumber, it excites vertically reverberating acoustic **organ-pipe modes** in the ocean layer of depth $H$ whenever $H \approx (2n - 1)\,c_{w}/(8 f_{w})$ ($n = 1, 2, \dots$), dramatically amplifying secondary microseism excitation over specific abyssal water depths ($\sim 1.5\text{--}2.5\,\mathrm{km}$ and $\sim 4.5\text{--}5.5\,\mathrm{km}$)!
+
+:::
+
+**NASA GCMD Keywords:** [AMBIENT NOISE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/a74abbc1-dd75-4f22-bbec-7d45091a4593) · [OCEAN WAVES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/a04804d5-1064-48fd-a7a7-8da8e10399e1) · [GRAVITY WAVES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/dc9fcd27-58ac-4705-a522-6475d59cfb81) · [SEISMIC SURFACE WAVES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/02836842-3d46-46e0-a816-bd2f407f3fb3)
+
+### Infragravity Wave Compliance Noise, Bottom-Current Tilt, and Peterson's Models
+
+Move below the primary microseism band into the long-period teleseismic window ($0.004\text{--}0.04\,\mathrm{Hz}$, period $25\text{--}250\,\mathrm{s}$), and continental stations enjoy a deep, quiet valley known as the **noise notch**. Abyssal ocean-bottom seismometers, however, experience two ruthless noise mechanisms right inside this critical earthquake band [@ch12_webb1998; @ch12_crawford2000; @ch12_bell2015]:
+
+1. **Infragravity Wave Compliance Noise ($0.005\text{--}0.03\,\mathrm{Hz}$):** When storm swell breaks along distant coastlines, nonlinear wave-group interactions radiate ultra-long-period ocean surface gravity waves—**infragravity waves**—with periods of $30\text{--}300\,\mathrm{s}$, wavelengths of $5\text{--}60\,\mathrm{km}$, and open-ocean surface amplitudes of only a few millimeters to centimeters. Because their wavelengths vastly exceed even abyssal water depths ($4\text{--}5\,\mathrm{km}$), their hydrodynamic pressure reaches the seafloor unattenuated. As each infragravity crest rolls overhead, the extra weight of water ($10\text{--}300\,\mathrm{Pa}$) **elastically depresses the marine sediment and underlying oceanic crust** by micrometers! An OBS sitting on that elastic seabed rides up and down with every passing wave, generating massive vertical acceleration noise directly coherent with the co-located DPG pressure record [@ch12_crawford1991].
+2. **Bottom-Current-Induced Tilt Noise ($<0.05\,\mathrm{Hz}$):** Deep-sea benthic currents ($2\text{--}20\,\mathrm{cm\,s^{-1}}$) flowing past an OBS frame shed turbulent von Kármán vortices and apply unsteady hydrodynamic drag, tilting the instrument chassis back and forth by tiny angles $\delta\theta(t) \sim 10^{-8}\text{--}10^{-6}\,\mathrm{rad}$. On a **horizontal** seismometer axis, tilting by $\delta\theta$ projects Earth's massive gravitational acceleration $g \approx 9.81\,\mathrm{m\,s^{-2}}$ straight onto the sensing axis:
+   $$
+   a_{H,\mathrm{tilt}}(t) = g\,\sin\bigl(\delta\theta(t)\bigr) \approx g\,\delta\theta(t)
+   $$ {#eq-ch12-horiz-tilt}
+   where $a_{H,\mathrm{tilt}}$ is apparent horizontal ground acceleration in $\mathrm{m\,s^{-2}}$, $g = 9.80665\,\mathrm{m\,s^{-2}}$ is gravitational acceleration, and $\delta\theta$ is dynamic tilt angle in $\mathrm{rad}$. Even a microscopic $10^{-7}\,\mathrm{rad}$ wobble produces $a_{H,\mathrm{tilt}} \approx 10^{-6}\,\mathrm{m\,s^{-2}}$—driving OBS horizontal acceleration **Power Spectral Density (PSD)** $20\text{--}50\,\mathrm{dB}$ louder than quiet continental stations! Worse still, if the OBS's vertical gimbal sits off true plumb by even a small static angle $\psi \approx 1^{\circ}\text{--}3^{\circ}$, horizontal tilt leaks directly into the vertical channel as $a_{Z,\mathrm{tilt}} = \tan\psi\,a_{H,\mathrm{tilt}}$, burying distant earthquakes under bottom-current noise [@ch12_crawford2000].
+
+Geophysicists benchmark every seismometer against **Jon Peterson's (1993) U.S. Geological Survey (USGS) New Low Noise Model (NLNM) and New High Noise Model (NHNM)** [@ch12_peterson1993], which envelope the quietest and noisiest global continental stations in ground-acceleration PSD units of $\mathrm{dB\ re\ (m\,s^{-2})^{2}\,Hz^{-1}}$. Comparing a typical abyssal free-fall broadband OBS ($H = 4{,}000\,\mathrm{m}$) against Peterson's curves reveals four striking regimes:
+
+- **High-frequency band ($1\text{--}10\,\mathrm{Hz}$):** Far from coastal cultural traffic and wind-blown trees, deep abyssal vertical noise can approach within $5\text{--}15\,\mathrm{dB}$ of the land NLNM—unless local shipping lanes, breaking sea-surface waves, or frame-strumming resonances intrude.
+- **Secondary microseism peak ($0.10\text{--}0.35\,\mathrm{Hz}$):** Abyssal OBS vertical and horizontal PSDs routinely peak at $-115$ to $-95\,\mathrm{dB\ re\ (m\,s^{-2})^{2}\,Hz^{-1}}$, exceeding the NLNM by $30\text{--}45\,\mathrm{dB}$ and rivaling or exceeding the land NHNM during winter ocean storms.
+- **Infragravity compliance band ($0.005\text{--}0.025\,\mathrm{Hz}$):** Raw vertical OBS PSD climbs to $-160$ to $-135\,\mathrm{dB}$ ($25\text{--}50\,\mathrm{dB}$ above the $-185\,\mathrm{dB}$ NLNM notch), scaled by water depth and sediment softness.
+- **Ultra-long-period horizontal tilt band ($<0.05\,\mathrm{Hz}$):** Unshielded abyssal OBS horizontal PSDs routinely climb to $-115$ to $-90\,\mathrm{dB}$, soaring $20\text{--}40\,\mathrm{dB}$ *above* Peterson's NHNM! Only trawl-resistant streamlining, sediment burial, borehole emplacement [@ch12_collins2001], or post-processing transfer-function subtraction restores vertical noise toward the continental NLNM.
+
+**NASA GCMD Keywords:** [AMBIENT NOISE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/a74abbc1-dd75-4f22-bbec-7d45091a4593) · [OCEAN CURRENTS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/510c5f78-e19e-4ce4-b59a-8937aeb84631) · [OCEAN PRESSURE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/bfa56100-6fb5-4e49-9633-298fa3b45508) · [SEAFLOOR DEFORMATION](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/090aa2ed-698b-4947-ac00-ab05d390c77b)
+
+## Tilt and Compliance Noise Removal and Horizontal Orientation
+
+### Surface-Gravity-Wave Dispersion and the Seafloor Compliance Cutoff
+
+How deep must an OBS sit before surface waves stop squishing the seabed directly? Linear surface-gravity-wave theory supplies an exact, parameter-free answer. For an ocean of uniform water depth $H$ (in $\mathrm{m}$), a linear surface wave of angular frequency $\omega = 2\pi f$ (in $\mathrm{rad\,s^{-1}}$) and horizontal wavenumber $k = 2\pi/\lambda$ (in $\mathrm{rad\,m^{-1}}$) satisfies the **exact gravity-wave dispersion relation**:
+
+$$
+\omega^{2} = g\,k\,\tanh(k H)
+$$ {#eq-ch12-dispersion}
+
+where $g = 9.80665\,\mathrm{m\,s^{-2}}$ is gravitational acceleration. The dynamic pressure amplitude decays smoothly from the sea surface ($z = 0$) to the seafloor ($z = -H$) by the **hydrodynamic attenuation factor**:
+
+$$
+\frac{P_{\mathrm{bed}}(f)}{P_{\mathrm{surf}}(f)} = \frac{1}{\cosh(k H)} = \mathrm{sech}(k H)
+$$ {#eq-ch12-sech-atten}
+
+where $P_{\mathrm{bed}}(f)$ is seafloor pressure amplitude in $\mathrm{Pa}$ and $P_{\mathrm{surf}}(f) = \rho_{w} g\,\eta_{\mathrm{surf}}(f)$ is the hydrostatic pressure equivalent of surface elevation $\eta_{\mathrm{surf}}$ in $\mathrm{Pa}$. In the shallow-water limit ($kH \ll 1$), $\cosh(kH) \to 1$ and full wave pressure reaches the bottom; in the deep-water limit ($kH \gg 1$), $\tanh(kH) \to 1$ so $k \approx \omega^{2}/g$ and $1/\cosh(kH) \approx 2\,e^{-kH}$ drops precipitously!
+
+Following Crawford, Webb, and Hildebrand [-@ch12_crawford1991] and Bell et al. [-@ch12_bell2015], the practical high-frequency **seafloor compliance cutoff frequency** $f_{c}$ occurs where wavelength shrinks to the water depth ($\lambda \approx H$, i.e., $kH = 2\pi$, where $\mathrm{sech}(2\pi) = 0.00373$, or $-48.6\,\mathrm{dB}$ pressure attenuation):
+
+$$
+f_{c} \approx \sqrt{\frac{g}{2\pi H}}
+$$ {#eq-ch12-compliance-cutoff}
+
+where $f_{c}$ is in $\mathrm{Hz}$, $g$ is in $\mathrm{m\,s^{-2}}$, and $H$ is water depth in $\mathrm{m}$. Evaluating @eq-ch12-dispersion–@eq-ch12-compliance-cutoff with `code/ch12_obs_compliance_and_clock_drift.py` (visualized in @fig-ch12-obs-cleaning, Panel a) demonstrates why shallow shelf OBSs suffer vastly broader compliance contamination than abyssal stations:
+
+- **Continental shelf ($H = 100\,\mathrm{m}$):** $f_{c} = 0.125\,\mathrm{Hz}$ ($T_{c} = 8.0\,\mathrm{s}$)—compliance invades the entire primary microseism band and touches secondary microseisms!
+- **Continental slope ($H = 500\,\mathrm{m}$):** $f_{c} = 0.056\,\mathrm{Hz}$ ($T_{c} = 17.9\,\mathrm{s}$)—strongly contaminating regional $20\,\mathrm{s}$ surface waves.
+- **Mid-ocean ridge flank ($H = 2{,}000\,\mathrm{m}$):** $f_{c} = 0.028\,\mathrm{Hz}$ ($T_{c} = 35.8\,\mathrm{s}$).
+- **Abyssal plain ($H = 4{,}000\text{--}4{,}500\,\mathrm{m}$):** $f_{c} = 0.020\text{--}0.019\,\mathrm{Hz}$ ($T_{c} = 50.6\text{--}53.7\,\mathrm{s}$)—confining compliance noise strictly below $0.02\,\mathrm{Hz}$.
+
+Remarkably, what is **noise** to an earthquake seismologist is **signal** to a marine geophysicist! Defining the **normalized seafloor compliance** $\eta(f)$ as the ratio of vertical seabed displacement $u_{z}(f)$ to seafloor infragravity pressure $P_{\mathrm{bed}}(f)$ normalized by wavenumber:
+
+$$
+\eta(f) = \frac{-u_{z}(f)}{P_{\mathrm{bed}}(f)} \approx \frac{1 - \nu}{\mu_{\mathrm{eff}}\,k(f)}
+$$ {#eq-ch12-compliance}
+
+(exact for a homogeneous elastic half-space of shear modulus $\mu_{\mathrm{eff}}$ in $\mathrm{Pa}$ and Poisson's ratio $\nu$, dimensionless), longer wavelengths at lower frequencies probe progressively deeper beneath the seafloor (sensitivity peaks near depth $z \approx \lambda/(2\pi) = 1/k$). Inverting $\eta(f)$ across $0.003\text{--}0.025\,\mathrm{Hz}$ passively images marine sediment thickness, shallow gas-hydrate stability zones, and molten axial magma lenses beneath mid-ocean ridges without firing a single airgun [@ch12_crawford1991]!
+
+**NASA GCMD Keywords:** [GRAVITY WAVES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/dc9fcd27-58ac-4705-a522-6475d59cfb81) · [SEAFLOOR DEFORMATION](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/090aa2ed-698b-4947-ac00-ab05d390c77b) · [OCEAN PRESSURE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/bfa56100-6fb5-4e49-9633-298fa3b45508) · [BATHYMETRY](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/80d79c7e-6c64-4ada-bfcc-4093969758a5)
+
+### Sequential Frequency-Domain Transfer-Function Cleaning (Crawford & Webb 2000; Bell et al. 2015)
+
+Because both bottom-current tilt noise and infragravity compliance noise on the vertical channel $Z$ are linearly driven by physical observables recorded simultaneously on the other three OBS channels ($H_{1}$, $H_{2}$, and $P$), we can subtract them cleanly in the frequency domain! This breakthrough—pioneered by Crawford and Webb [-@ch12_crawford2000] and refined into automated, community-scale pipelines for the Cascadia Initiative by Bell, Forsyth, and Ruan [-@ch12_bell2015] and Janiszewski et al. [-@ch12_janiszewski2019] (**ATaCR**)—transformed marine broadband seismology.
+
+For any two stationary zero-mean time series $x(t)$ and $y(t)$ with Welch-averaged one-sided auto-spectral densities $S_{xx}(f)$, $S_{yy}(f)$ and cross-spectral density $S_{yx}(f) = \mathbb{E}[Y^{*}(f)\,X(f)]$ (matching the `scipy.signal.csd(y, x)` sign convention), the complex frequency-domain **transfer function** $H_{yx}(f)$ that minimizes the mean-square residual $|Y(f) - H_{yx}(f)\,X(f)|^{2}$ and the dimensionless **magnitude-squared coherence** $\gamma_{yx}^{2}(f) \in [0, 1]$ are:
+
+$$
+H_{yx}(f) = \frac{S_{yx}^{*}(f)}{S_{xx}(f)} = \frac{S_{xy}(f)}{S_{xx}(f)}, \qquad \gamma_{yx}^{2}(f) = \frac{|S_{yx}(f)|^{2}}{S_{xx}(f)\,S_{yy}(f)}
+$$ {#eq-ch12-tf-coherence}
+
+where $H_{yx}(f)$ carries units of $[y]/[x]$ (dimensionless for tilt leakage $Z/H$, and $\mathrm{m\,s^{-2}\,Pa^{-1}}$ for compliance acceleration transfer $Z/P$). Note that if $S_{yx}(f)$ is instead defined as $\mathbb{E}[Y(f)\,X^{*}(f)]$, the conjugate drops out; verifying the conjugate convention of one's cross-spectral library is essential so phase is subtracted rather than doubled!
+
+Because $H_{1}$, $H_{2}$, and $P$ are often partially correlated with one another (for example, ocean-wave orbital currents push the frame horizontally at the same frequencies as seafloor pressure!), simply subtracting three independent single-channel predictions would double-count the shared noise. Crawford and Webb [-@ch12_crawford2000] therefore apply **sequential orthogonalized regression** (equivalent to Gram–Schmidt orthogonalization in spectral space):
+
+1. **Remove $H_{1}$ tilt leakage** from $Z$, $H_{2}$, and $P$ simultaneously:
+   $$
+   Z^{(1)}(f) = Z(f) - H_{Z H_{1}}(f)\,H_{1}(f), \quad H_{2}^{(1)}(f) = H_{2}(f) - H_{H_{2} H_{1}}(f)\,H_{1}(f), \quad P^{(1)}(f) = P(f) - H_{P H_{1}}(f)\,H_{1}(f)
+   $$ {#eq-ch12-cw-step1}
+2. **Remove residual $H_{2}^{(1)}$ tilt leakage** (now orthogonal to $H_{1}$) from $Z^{(1)}$ and $P^{(1)}$:
+   $$
+   Z^{(2)}(f) = Z^{(1)}(f) - H_{Z^{(1)} H_{2}^{(1)}}(f)\,H_{2}^{(1)}(f), \quad P^{(2)}(f) = P^{(1)}(f) - H_{P^{(1)} H_{2}^{(1)}}(f)\,H_{2}^{(1)}(f)
+   $$ {#eq-ch12-cw-step2}
+   *(Equivalently, Bell et al. [-@ch12_bell2015] first rotate $(H_{1}, H_{2})$ to the single dominant tilt azimuth maximizing $\gamma_{ZH}^{2}$—which reduces free parameters when tilt is polarized along a single gimbal misalignment or bottom-current direction—before removing pressure.)*
+3. **Remove residual pressure-coupled compliance $P^{(2)}$** (now orthogonal to both horizontal channels) from $Z^{(2)}$:
+   $$
+   Z_{\mathrm{clean}}(f) = Z^{(2)}(f) - H_{Z^{(2)} P^{(2)}}(f)\,P^{(2)}(f)
+   $$ {#eq-ch12-cw-step3}
+
+Crucially, as emphasized by Bell et al. [-@ch12_bell2015] and Janiszewski et al. [-@ch12_janiszewski2019], the transfer functions $H_{Z H_{1}}$, $H_{Z^{(1)} H_{2}^{(1)}}$, and $H_{Z^{(2)} P^{(2)}}$ **must be estimated exclusively on quiet, earthquake-free noise windows** (typically stacking $12\text{--}24\,\mathrm{h}$ of quality-controlled daily noise segments), and then applied to separate earthquake event windows! If transfer functions were estimated on the earthquake window itself, coherent seismic Rayleigh waves—which excite both vertical motion $Z$ and horizontal/pressure motion simultaneously—would be treated as noise and inadvertently stripped out of the seismogram!
+
+::: {.callout-note collapse="true" title="Mathematical Deep Dive: Equivalence to Multivariate Wiener Filtering"}
+
+Writing the three predictor spectra as $\mathbf{x}(f) = [H_{1}(f), H_{2}(f), P(f)]^{T}$ with $3 \times 3$ Hermitian cross-spectral matrix $\mathbf{S}_{XX}(f) = \mathbb{E}[\mathbf{x}(f)\mathbf{x}^{H}(f)]$ and cross-spectral vector $\mathbf{s}_{XZ}(f) = \mathbb{E}[\mathbf{x}(f)Z^{*}(f)]$, minimizing $\mathbb{E}[|Z(f) - \mathbf{h}^{H}(f)\mathbf{x}(f)|^{2}]$ yields the classic multivariate Wiener normal equation:
+
+$$
+\mathbf{h}(f) = \mathbf{S}_{XX}^{-1}(f)\,\mathbf{s}_{XZ}(f), \qquad Z_{\mathrm{clean}}(f) = Z(f) - \mathbf{h}^{H}(f)\,\mathbf{x}(f)
+$$ {#eq-ch12-multivariate-wiener}
+
+Performing a lower–diagonal–upper (LDU; Gram–Schmidt) factorization of $\mathbf{S}_{XX}(f)$ recovers @eq-ch12-cw-step1–@eq-ch12-cw-step3 identically, while giving the analyst direct physical visibility into each intermediate noise contribution (tilt-only reduction versus tilt-plus-compliance reduction) and allowing frequency-dependent coherence gating so transfer functions are zeroed wherever $\gamma^{2}(f)$ drops below statistical significance.
+
+:::
+
+**Worked Example 1 — Recovering a Buried Teleseismic Arrival on a 4-Channel Abyssal OBS:** `code/ch12_obs_compliance_and_clock_drift.py` simulates a $4{,}000\,\mathrm{m}$ abyssal broadband OBS ($f_{s} = 1\,\mathrm{Hz}$, $f_{c} = 0.020\,\mathrm{Hz}$) experiencing strong benthic-current horizontal tilt along azimuth $32^{\circ}$ (leaking across static gimbal misalignments $\psi_{1} = 2.8^{\circ}, \psi_{2} = -1.9^{\circ}$) plus infragravity compliance over sedimented oceanic crust ($\mu_{\mathrm{eff}} = 2.0\,\mathrm{GPa}$, $\nu = 0.28$). A faint dispersed teleseismic Rayleigh-wave arrival ($0.014\text{--}0.032\,\mathrm{Hz}$, peak vertical acceleration $42\,\mathrm{nm\,s^{-2}}$) enters the event window completely hidden beneath the seafloor noise (@fig-ch12-obs-cleaning, Panel b):
+
+- **Raw vertical channel $Z$:** **Signal-to-Noise Ratio (SNR)** is $-15.7\,\mathrm{dB}$ (waveform correlation $r = -0.06$ with the true arrival—visually indistinguishable from random noise!).
+- **After horizontal tilt removal ($H_{1}, H_{2}$):** Tilt leakage drops out, boosting SNR by $+11.6\,\mathrm{dB}$ to $-4.1\,\mathrm{dB}$, yet infragravity compliance still obscures the waveform.
+- **After sequential tilt + compliance removal ($H_{1}, H_{2}, P$):** Using transfer functions learned strictly on a quiet $9.1\,\mathrm{h}$ pre-event noise window, the cleaned vertical seismogram recovers the buried arrival cleanly at $\mathrm{SNR} = +10.0\,\mathrm{dB}$—a total **SNR gain of $+25.7\,\mathrm{dB}$** with waveform correlation leaping to **$r = 0.95$**!
+
+![Numerical demonstration of Ocean-Bottom Seismometer (OBS) seafloor compliance physics, four-channel tilt and compliance noise removal, and ambient-noise clock-drift diagnostics generated by `code/ch12_obs_compliance_and_clock_drift.py`. (a) Exact linear surface-gravity-wave seafloor pressure attenuation $20\log_{10}[\mathrm{sech}(kH)]$ across four water depths showing compliance cutoff $f_{c} = \sqrt{g/(2\pi H)}$ relative to primary and secondary microseism bands. (b) Sequential Crawford–Webb frequency-domain transfer-function cleaning ($0.008\text{--}0.040\,\mathrm{Hz}$ bandpass) on a $4{,}000\,\mathrm{m}$ synthetic broadband OBS, elevating a buried teleseismic moment-magnitude ($M_{w}$) Rayleigh-wave arrival from $-15.7\,\mathrm{dB}$ to $+10.0\,\mathrm{dB}$ Signal-to-Noise Ratio (SNR) ($+25.7\,\mathrm{dB}$ gain, $r = 0.95$). (c) One-year nonlinear Oven-Controlled Crystal Oscillator (OCXO) drift ($883\,\mathrm{ms\,yr^{-1}}$) versus linear Global Positioning System (GPS) endpoint skew interpolation ($76\,\mathrm{ms}$ peak mid-deployment bias), monthly ambient-noise cross-correlation function (CCF) recovery ($3.3\,\mathrm{ms}$ Root-Mean-Square [RMS] error), and Chip-Scale Atomic Clock (CSAC) stability ($12.3\,\mathrm{ms\,yr^{-1}}$).](../figures/fig12_obs_tilt_compliance_cleaning.png){#fig-ch12-obs-cleaning width="100%"}
+
+**NASA GCMD Keywords:** [SEISMOMETERS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/aac114f4-64ec-4117-9a4c-b7babe53f24a) · [DPG](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/39feceb3-722b-4ddb-935b-0c0e6e80410e) · [AMBIENT NOISE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/a74abbc1-dd75-4f22-bbec-7d45091a4593) · [SEISMIC SURFACE WAVES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/02836842-3d46-46e0-a816-bd2f407f3fb3)
+
+### Determining Horizontal Component Orientation on the Seafloor
+
+Once a free-fall OBS spins down through $4{,}000\,\mathrm{m}$ of ocean currents and settles on the abyssal plain, its internal leveling gimbal aligns the $Z$ axis cleanly with gravity—but the azimuth $\phi_{1}$ of horizontal channel $H_{1}$ relative to geographic North is completely unknown! Why not simply read an internal fluxgate compass? Steel anchors, battery packs, electromagnetic coils, and strongly magnetized oceanic basaltic crust routinely deflect internal magnetic compasses by $10^{\circ}\text{--}45^{\circ}$ (although modern north-finding gyroscopic or calibrated triaxial magnetometer modules such as those on Nanometrics Trillium Compact OBS help constrain initial orientation).
+
+Before analysts can rotate $(H_{1}, H_{2})$ into geographic $(N, E)$ or earthquake Radial–Transverse $(R, T)$ coordinates for shear-wave splitting, Love-wave tomography, or receiver functions, they determine $\phi_{1}$ directly from recorded seismic and acoustic waves using three complementary methods:
+
+1. **Active-source water-wave / airgun polarization:** During crustal refraction cruises, firing a ring of airgun shots around each OBS yields direct water-wave arrivals whose horizontal particle motion points straight from the known ship GPS coordinates to the station, fixing $\phi_{1}$ to $\pm 2^{\circ}\text{--}5^{\circ}$ while simultaneously locating the OBS's true seafloor position via acoustic travel-time inversion.
+2. **Teleseismic P-wave polarization:** On passive deployments without airguns, steeply incident compressional $P$ waves from large distant earthquakes ($M_{w} \ge 6.0$) are linearly polarized in the vertical-radial plane; minimizing transverse energy across dozens of back-azimuths constrains $\phi_{1}$ to $\pm 5^{\circ}\text{--}10^{\circ}$ (with a $180^{\circ}$ polarity ambiguity resolved by checking $Z\text{--}R$ sign correlation).
+3. **Automated Rayleigh-wave polarization (`DLOPy` / Stachnik method):** For broadband OBSs, the gold-standard passive method exploits the **retrograde elliptical particle motion** of fundamental-mode Rayleigh waves ($0.02\text{--}0.05\,\mathrm{Hz}$), in which radial ground velocity $R(t)$ is phase-shifted by exactly $90^{\circ}$ relative to vertical velocity $Z(t)$ [@ch12_stachnik2012; @ch12_doran2017]. Computing the Hilbert transform $\mathcal{H}[Z(t)]$ brings vertical motion into phase with radial motion; maximizing the normalized cross-correlation $C_{ZR}(\theta)$ across candidate trial azimuths $\theta \in [0^{\circ}, 360^{\circ})$ over $20\text{--}100$ teleseismic events (using circular statistics to reject outliers) resolves $\phi_{1}$ unambiguously—including the $180^{\circ}$ sign—to within $\pm 3^{\circ}\text{--}8^{\circ}$!
+
+**NASA GCMD Keywords:** [SEISMOMETERS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/aac114f4-64ec-4117-9a4c-b7babe53f24a) · [SEISMIC BODY WAVES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/f66893ce-3ea6-4c52-bc27-bc322a41b748) · [SEISMIC SURFACE WAVES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/02836842-3d46-46e0-a816-bd2f407f3fb3) · [EARTHQUAKES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/601d36fc-8171-475c-a1c5-84802aecb77e)
+
+## Clock Drift, Ambient-Noise Diagnostics, and Timing Impact
+
+Because GPS radio waves cannot penetrate seawater, every autonomous OBH and OBS runs free-wheeling on its internal oscillator from the moment it leaves the ship's deck until it returns to the surface a year later. Standard OBS operations measure the clock offset against a shipboard GPS pulse-per-second (1-PPS) reference immediately **before deployment** ($\delta t_{0}$ at $T = 0$) and immediately **after recovery** ($\delta t_{1}$ at $T = T_{\mathrm{end}}$), and then apply a linear **clock-skew correction** to every recorded sample:
+
+$$
+t_{\mathrm{true}} = t_{\mathrm{obs}} - \left[\delta t_{0} + \frac{\delta t_{1} - \delta t_{0}}{T_{\mathrm{end}}}\,t_{\mathrm{obs}}\right]
+$$ {#eq-ch12-linear-skew}
+
+where $t_{\mathrm{obs}}$ is the raw instrument timestamp in $\mathrm{s}$, $t_{\mathrm{true}}$ is corrected Coordinated Universal Time (UTC) in $\mathrm{s}$, and $\delta t_{0}, \delta t_{1}$ are pre- and post-deployment clock errors (instrument minus GPS) in $\mathrm{s}$.
+
+In real deep-sea deployments, linear endpoint interpolation fails in three dangerous ways: (1) if the OBS battery dies before recovery, $\delta t_{1}$ is completely lost; (2) quartz crystal oscillators experience an exponential thermal stabilization transient during the first weeks in $1.5\,^{\circ}\mathrm{C}$ bottom water followed by quadratic aging, curving away from a straight line by tens to hundreds of milliseconds; and (3) firmware watchdogs or leap-second bugs occasionally introduce unlogged static step jumps!
+
+Remarkably, the ocean's own secondary microseism noise field ($0.10\text{--}0.25\,\mathrm{Hz}$) acts as a free, planet-wide synchronization beacon! As established by Sabra et al. [-@ch12_sabra2005], Stehly, Campillo, and Shapiro [-@ch12_stehly2007], Sens-Schönfelder [-@ch12_sens_schoenfelder2008], and extended specifically to OBS arrays by Hannemann, Krüger, and Dahm [-@ch12_hannemann2014], cross-correlating diffuse ambient seismic noise between a GPS-locked reference station $A$ (on land or on a cabled observatory) and a drifting autonomous OBS $B$ converges to the two-sided **Empirical Green's Function (EGF)** $C_{AB}(\tau) = \int u_{A}(t)\,u_{B}(t + \tau)\,dt$.
+
+Now observe the clean symmetry breaking between physical Earth changes and instrumental clock drift:
+
+- A wave traveling from $A \to B$ over true inter-station travel time $\tau_{AB}$ arrives at $B$ at true time $t + \tau_{AB}$, which $B$'s fast clock stamps as $t_{B} = t + \tau_{AB} + \delta t_{B}$. The **causal** correlation peak therefore shifts to $\tau_{+} = +\tau_{AB} + \delta t_{B}$.
+- A wave traveling in the reverse direction ($B \to A$) leaves $B$ at true time $t - \tau_{AB}$ (stamped $t_{B} = t - \tau_{AB} + \delta t_{B}$) and reaches $A$ at $t$. The **acausal** correlation peak therefore shifts in the **same direction** to $\tau_{-} = -\tau_{AB} + \delta t_{B}$!
+
+Adding and subtracting the causal and acausal peak lags cleanly decouples instrumental clock error $\delta t_{B}$ from true structural travel time $\tau_{AB}$ (and any symmetric seasonal crustal velocity perturbations $\delta v/v$, which stretch $\tau_{+}$ and $\tau_{-}$ equally in opposite directions and therefore cancel identically in the sum!):
+
+$$
+\delta t_{B}(T) = \frac{\tau_{+}(T) + \tau_{-}(T)}{2}, \qquad \tau_{AB}(T) = \frac{\tau_{+}(T) - \tau_{-}(T)}{2}
+$$ {#eq-ch12-ccf-clock}
+
+where $\delta t_{B}(T)$ is the OBS clock offset at deployment epoch $T$ in $\mathrm{s}$, $\tau_{+}(T)$ and $\tau_{-}(T)$ are the measured causal and acausal EGF arrival lags in $\mathrm{s}$, and $\tau_{AB}(T)$ is the true inter-station wave travel time in $\mathrm{s}$.
+
+**Worked Example 2 — Nonlinear OCXO Aging vs. Ambient-Noise Diagnostics:** In @fig-ch12-obs-cleaning (Panel c), computed by `simulate_clock_drift_diagnostics()` in `code/ch12_obs_compliance_and_clock_drift.py`, an abyssal OCXO drifts at $1.85\,\mathrm{ms\,day^{-1}}$ plus quadratic aging and a $45\,\mathrm{day}$ cold-soak transient, accumulating $883.1\,\mathrm{ms}$ over $365$ days. Naive linear GPS skew interpolation between Day 0 and Day 365 leaves a hidden **$76.1\,\mathrm{ms}$ mid-deployment timing bias** around Day 168! By contrast, stacking monthly secondary-microseism cross-correlations against a GPS-locked land station ($85\,\mathrm{km}$ away, $\tau_{AB} = 28.5\,\mathrm{s}$) via @eq-ch12-ccf-clock tracks the curved drift trajectory across the entire year with **$3.3\,\mathrm{ms}$ RMS accuracy**—even in the presence of a $\pm 0.08\%$ seasonal velocity oscillation! Replacing the OCXO with a CSAC limits cumulative annual drift to just **$12.3\,\mathrm{ms}$**.
+
+Why do tens to hundreds of milliseconds of uncorrected OBS clock error matter so severely in geophysical imaging?
+
+- **Earthquake hypocenter location:** At upper-mantle $P$-wave speeds ($v_{P} \approx 8.0\,\mathrm{km\,s^{-1}}$), an unmodeled $0.5\,\mathrm{s}$ clock error displaces an offshore hypocenter by $\sim 4\,\mathrm{km}$—enough to misassign an earthquake from the megathrust plate interface into the overriding crust or subducting slab.
+- **Surface-wave phase-velocity tomography:** Across a typical $100\,\mathrm{km}$ OBS spacing, a $20\,\mathrm{s}$ Rayleigh wave ($c_{R} \approx 3.3\,\mathrm{km\,s^{-1}}$) takes $\tau \approx 30.3\,\mathrm{s}$. A $0.5\,\mathrm{s}$ relative clock bias induces a $\Delta c_{R}/c_{R} = -\delta t/\tau \approx 1.65\%$ apparent phase-velocity error—rivaling the entire thermal anomaly of a hot oceanic mantle plume!
+- **Receiver functions and teleseismic imaging:** Single-station $P$-to-$S$ receiver functions deconvolve the radial trace against the vertical trace of the *same* OBS, so a pure static clock shift cancels internally—provided all four channels share a common digitizer clock! However, migrating receiver functions into a 3-D Common Conversion Point (CCP) stack or computing teleseismic $P$-wave travel-time residuals across an amphibious array degrades immediately whenever relative station clocks exceed $\sim 50\text{--}100\,\mathrm{ms}$.
+
+**NASA GCMD Keywords:** [CLOCKS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/8742da0d-37b0-4807-8f6b-fc9fd0a82c39) · [GPS CLOCKS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/2ecf8017-d760-45ca-b32d-c1ff7c4897f2) · [AMBIENT NOISE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/a74abbc1-dd75-4f22-bbec-7d45091a4593) · [ACOUSTIC TOMOGRAPHY](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/1295cf9a-c345-40eb-9b79-82bddc6acf50)
+
+## Cabled Observatories, CTBTO IMS, and Community Instrument Pools
+
+### The CTBTO International Monitoring System (IMS) Hydroacoustic Network
+
+Autonomous free-fall OBSs illuminate one region for a year, then must be retrieved. Monitoring the global oceans continuously in real time—for nuclear test verification, tsunami early warning, or decade-long volcano surveillance—requires submarine electro-optical cables supplying continuous shore power, microsecond GPS, Network Time Protocol (NTP), and Precision Time Protocol (PTP) synchronization, and gigabit telemetry.
+
+The premier global acoustic backbone is the **Hydroacoustic Network of the International Monitoring System (IMS)** operated by the **Comprehensive Nuclear-Test-Ban Treaty Organization (CTBTO)** in Vienna [@ch12_lawrence2002]. Because low-frequency underwater explosions ($1\text{--}100\,\mathrm{Hz}$) trapped in the oceanic **SOFAR channel** propagate across entire ocean basins ($>10{,}000\,\mathrm{km}$) with minimal spreading and absorption loss [@munk1974; @ewing1948], just **11 strategically positioned stations**—**6 cabled hydrophone stations** and **5 island-based T-phase seismic stations**—monitor nearly the entire world ocean for clandestine underwater or low-altitude atmospheric nuclear tests down to yields well below $1\,\mathrm{kt}$ trinitrotoluene (TNT) equivalent!
+
+Each **cabled hydrophone station** deploys two underwater **triplets** (except **HA01** Cape Leeuwin, which operates a single triplet on the continental slope facing the Indian and Southern Oceans) on opposite sides of a remote oceanic island to prevent acoustic shadowing by the island's volcanic edifice. Each triplet consists of three calibrated hydrophones arranged in a roughly **$2\,\mathrm{km}$ equilateral triangle**, moored on bottom anchors and buoyed upward into the local **SOFAR channel axis** ($\sim 600\text{--}1{,}200\,\mathrm{m}$ water depth), linked via $20\text{--}200+\,\mathrm{km}$ armored electro-optical cables to a shore Central Recording Facility (CRF) that relays continuous $250\,\mathrm{Hz}$ data via satellite to Vienna. Measuring arrival-time differences across the $2\,\mathrm{km}$ triangle yields precise back-azimuth bearings for every passing acoustic wavefront!
+
+Where rugged bathymetry or prohibitive cable cost precludes deep SOFAR moorings, the IMS operates **5 T-phase stations**—land-based three-component seismometers sited near steep coastal slopes of oceanic islands. When water-borne SOFAR acoustic waves strike the steep submerged island flank, they convert efficiently into crustal seismic waves (**Tertiary** or **T-phases**; examined in detail in Chapter 13) recorded on land. @tbl-ch12-ctbto-ims compiles the complete verified 11-station IMS hydroacoustic inventory (**HA01–HA11**).
+
+{{< pagebreak >}}
+
+| Station Code | Station Name & Location | Host State / Territory | Ocean Basin | Station Technology & Configuration |
+|:---|:---|:---|:---|:---|
+| **HA01** | Cape Leeuwin, Western Australia | Australia | Southeast Indian / Southern Ocean | **Cabled Hydrophone** (1 triplet, 3 sensors in SOFAR axis, $\sim 1{,}050\,\mathrm{m}$) |
+| **HA02** | Queen Charlotte Islands (Haida Gwaii), BC | Canada | Northeast Pacific | **T-phase** (land seismic elements near steep shelf slope) |
+| **HA03** | Juan Fernández Islands (Robinson Crusoe) | Chile | Southeast Pacific | **Cabled Hydrophone** (2 triplets: North & South; rebuilt after 2010 tsunami) |
+| **HA04** | Crozet Islands (TAAF) | France | Southern Indian Ocean | **Cabled Hydrophone** (2 triplets: North & South; final IMS HA station certified 2017) |
+| **HA05** | Guadeloupe (La Désirade / French West Indies) | France | Western Atlantic / Caribbean | **T-phase** (land seismic station) |
+| **HA06** | Socorro Island (Revillagigedo Archipelago) | Mexico | Eastern Tropical Pacific | **T-phase** (land seismic station on steep volcanic island) |
+| **HA07** | Flores Island, Azores | Portugal | North Atlantic | **T-phase** (land seismic station near Mid-Atlantic Ridge) |
+| **HA08** | Diego Garcia (Chagos Archipelago, BIOT) | United Kingdom | Central Indian Ocean | **Cabled Hydrophone** (2 triplets: North & South) |
+| **HA09** | Tristan da Cunha | United Kingdom | South Atlantic | **T-phase** (2 land 3C seismic elements: H09N1 & H09W1, certified Dec. 2014) |
+| **HA10** | Ascension Island | United Kingdom | Central / South Atlantic | **Cabled Hydrophone** (2 triplets: North & South) |
+| **HA11** | Wake Island | United States | Northwest Pacific | **Cabled Hydrophone** (2 triplets: North & South) |
+
+: Complete verified inventory of the 11 CTBTO International Monitoring System (IMS) hydroacoustic stations (6 cabled hydrophone stations and 5 T-phase seismic stations) [@ch12_lawrence2002]. Abbreviations: British Columbia (BC), British Indian Ocean Territory (BIOT), French Southern and Antarctic Lands (TAAF). {#tbl-ch12-ctbto-ims tbl-colwidths="[10,24,16,17,33]"}
+
+Beyond treaty verification, CTBTO IMS hydroacoustic streams have revolutionized civil ocean acoustics—detecting remote submarine volcanic eruptions (such as the 2022 Hunga Tonga–Hunga Ha'apai blast), tracking Antarctic iceberg calving and breakup, monitoring endangered blue and fin whale migrations across entire ocean basins, and constraining impact search zones for lost vessels and aircraft (including Malaysia Airlines Flight MH370 and the Argentine submarine ARA *San Juan*).
+
+**NASA GCMD Keywords:** [HYDROPHONES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/8adf0af6-f62f-4559-a17b-d9d7cb1bba14) · [OCEAN ACOUSTICS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/0517ae1f-7617-4f3b-80cb-649178032825) · [ACOUSTIC ATTENUATION/TRANSMISSION](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/025c1e31-1a97-4a30-a887-0b9a5127fd4d) · [SEISMOLOGICAL STATIONS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/platforms/182fc560-a2b1-4c9d-9acf-febe0e1bf179)
+
+### Regional Cabled Observatories and SMART Subsea Cables
+
+Complementing the global CTBTO hydroacoustic backbone, national science and disaster-resilience agencies operate permanent **regional cabled seafloor observatories** that bring continuous multi-kilowatt power and real-time fiber-optic bandwidth directly onto active tectonic plate boundaries:
+
+- **OOI Regional Cabled Array (RCA, USA):** Funded by the U.S. **National Science Foundation (NSF)** and operated by the University of Washington, the RCA extends $\sim 900\,\mathrm{km}$ of high-power, high-bandwidth submarine cable off Oregon across the Cascadia subduction margin and out onto the Juan de Fuca Ridge at **Axial Seamount** ($\sim 1{,}500\text{--}2{,}600\,\mathrm{m}$ depth). Broadband and short-period seismometers, low- and broadband hydrophones, and bottom-pressure/tilt meters stream live data into EarthScope archives—capturing the entire April 2015 seafloor eruption of Axial Seamount in real time!
+- **ONC NEPTUNE (Canada):** Operated by **Ocean Networks Canada (ONC)** off Vancouver Island, the **North-East Pacific Time-series Undersea Networked Experiments (NEPTUNE)** observatory forms an $\sim 850\,\mathrm{km}$ looped fiber-optic cable spanning the Cascadia accretionary prism, Barkley Canyon gas hydrates, abyssal plain ($2{,}660\,\mathrm{m}$), and hydrothermal vents at Endeavour Ridge, powering buried broadband seismometers, tsunami bottom pressure recorders, and high-frequency hydrophone arrays.
+- **Japan's MOWLAS Seafloor Networks — DONET and S-net:** Following devastating subduction megathrust disasters—culminating in the $2011$ $M_{w}\,9.1$ Tohoku-oki earthquake and tsunami—Japan built the world's densest cabled seafloor hazard-warning infrastructure, unified under the **Monitoring of Waves on Land and Seafloor (MOWLAS)** umbrella operated by the **National Research Institute for Earth Science and Disaster Resilience (NIED)** [@ch12_aoi2020]:
+
+  - **DONET (Dense Oceanfloor Network system for Earthquakes and Tsunamis):** Originally constructed by **Japan Agency for Marine-Earth Science and Technology (JAMSTEC)** and transferred to NIED, **DONET1** (20 observatories) and **DONET2** (31 observatories) blanket the Nankai Trough megathrust zone with 51 ROV-connected, sediment-buried broadband seismometers, strong-motion accelerometers, hydrophones, and high-precision quartz pressure gauges linked via redundant looped backbone cables [@ch12_kawaguchi2015].
+  - **S-net (Seafloor Observation Network for Earthquakes and Tsunamis along the Japan Trench):** A monumental **150-station** inline cabled observatory spanning $\sim 5{,}500\,\mathrm{km}$ of submarine cable across the Japan and Kuril Trenches (water depths down to $\sim 8{,}000\,\mathrm{m}$!). Each cylindrical inline pressure housing integrates velocity seismometers, accelerometers, and dual pressure gauges, delivering **up to $\sim 30\,\mathrm{s}$ earlier Earthquake Early Warning (EEW)** and **up to $\sim 20\,\mathrm{min}$ earlier direct tsunami detection** before waves reach coastal cities [@ch12_aoi2020].
+- **ALOHA Cabled Observatory (ACO, Hawaii):** Sited $100\,\mathrm{km}$ north of Oahu at Station ALOHA at a water depth of **$4{,}728\,\mathrm{m}$**—the world's deepest operating plug-and-play cabled ocean observatory—the ACO ingeniously repurposed a retired commercial trans-Pacific fiber-optic cable (AT&T HAW-4) to deliver real-time power, precision timing, and Ethernet telemetry to deep-sea hydrophones, broadband sensors, and oceanographic instruments [@ch12_howe2015_aco].
+- **SMART Cables (Science Monitoring And Reliable Telecommunications):** Dedicated science cables cost tens to hundreds of millions of dollars, leaving the vast open oceans largely unwired. Led by an international Joint Task Force of the **International Telecommunication Union (ITU)**, **World Meteorological Organization (WMO)**, and **Intergovernmental Oceanographic Commission (IOC-UNESCO)**, the **SMART Cables** initiative embeds three compact environmental sensors—**bottom temperature**, **absolute ocean pressure**, and **3-axis seismic acceleration**—directly into the optical repeaters of commercial transoceanic telecommunications cables (spaced every $\sim 50\text{--}100\,\mathrm{km}$) [@ch12_howe2019]. Piggybacking on the $>1.4\,\mathrm{million\,km}$ commercial subsea telecom network promises a $5\text{--}10\%$ incremental cost revolution in global tsunami warning, deep-ocean heat-content tracking, and abyssal seismology.
+
+**NASA GCMD Keywords:** [TSUNAMIS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/7a79a3f3-1817-4c9f-8485-550a022b5a8d) · [VOLCANIC ACTIVITY](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/1faaede0-2cd6-4447-b28b-0a28d9e2d067) · [BOTTOM PRESSURE GAUGES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/ed5e049a-e17a-469f-8de4-20d9faa94b26) · [EMSO](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/projects/cabdfc84-b201-4ffd-9483-3bd1d79a2441) · [NEMO](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/projects/785f7c57-93c9-4fe0-8309-ff32aa59a637)
+
+### Temporary Community OBS Pools and Amphibious Initiatives
+
+Because permanent cables cover only tiny ribbons of the seafloor, most marine geophysical discoveries come from shared national and international **autonomous OBS instrument pools** that lend fleets of dozens to over a hundred instruments to peer-reviewed shipboard expeditions:
+
+- **OBSIC (Ocean Bottom Seismometer Instrument Center, USA):** Funded by NSF and housed at the **Woods Hole Oceanographic Institution (WHOI)**, OBSIC succeeded the multi-institutional **Ocean Bottom Seismograph Instrument Pool (OBSIP)** consortium (WHOI, Scripps Institution of Oceanography, and Lamont-Doherty Earth Observatory [LDEO]) to operate a unified U.S. national fleet of broadband and short-period OBSs with standardized FDSN archival directly to EarthScope.
+- **DEPAS (Germany) and European Pools:** Germany's **Deutscher Geräte-Pool für amphibische Seismologie (DEPAS)**, jointly managed by the **Alfred Wegener Institute (AWI)** and **GFZ German Research Centre for Geosciences**, maintains dozens of K.U.M. LOBSTER broadband/short-period OBSs alongside land stations, complementing France's *Institut National des Sciences de l'Univers*–Centre National de la Recherche Scientifique (INSU-CNRS)/IFREMER pool, the UK Ocean Bottom Instrumentation Consortium (OBIC), and Japan's JAMSTEC / Earthquake Research Institute (ERI) BBOBS pools.
+- **Landmark Amphibious Community Experiments:** The **Cascadia Initiative (2011–2015)** deployed $\sim 70$ broadband OBSs per year over four consecutive field seasons across the entire Juan de Fuca and Gorda plates—from shallow trawl-prone shelf waters to the abyssal spreading ridge—providing the open-access benchmark dataset that catalyzed modern automated tilt-and-compliance cleaning [@ch12_toomey2014; @ch12_bell2015; @ch12_janiszewski2019]. In the North Atlantic, the **UPFLOW (Upward Mantle Flow from Novel Seismic Observations, 2021–2022)** project deployed $\sim 50$ broadband OBSs from European pools (including DEPAS and UK/French/Irish fleets) across the Azores–Madeira–Canary region to image deep mantle upwellings from the lower mantle to the oceanic lithosphere.
+
+**NASA GCMD Keywords:** [SEISMOMETERS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/aac114f4-64ec-4117-9a4c-b7babe53f24a) · [PLATE TECTONICS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/78a4dbe2-2d6b-4562-988c-022c3a83f4c1) · [Ships](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/platforms/1bb21d0f-bf48-42b5-8e09-cc0d58407e4a) · [ESONET-NOE-LIDO](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/projects/86f81701-8e58-4929-89a1-34d6cd0eb051)
+
+## Seismic Data Formats, FDSN Web Services, and Open-Source Software
+
+Recovering terabytes of continuous 4-channel waveforms from a 60-station OBS expedition—and fusing them seamlessly with continental seismic arrays—relies on standardized data formats, uniform **Network–Station–Location–Channel (SEED/FDSN)** channel naming (e.g., `BHZ`, `BH1`, `BH2` for unoriented $20\text{--}80\,\mathrm{Hz}$ broadband channels; `BDH` or `EDH` for DPG/hydrophone pressure channels), and programmatic open-data web services:
+
+- **MiniSEED:** The universal compact binary waveform format (using lossless Steim-1 or Steim-2 integer difference compression inside fixed $512\text{--}4{,}096\,\mathrm{byte}$ blocks). MiniSEED stores timestamps, sample rates, and waveform counts, intentionally omitting full instrument metadata so continuous archives stream efficiently.
+- **SEED and StationXML:** Complete archival metadata standards defined by the **FDSN**. Modern **StationXML** files encode station coordinates, seabed elevation (negative meters), sensor azimuth/dip (once horizontal orientation is determined), and the full multi-stage instrument response—analog poles and zeros (for seismometers and DPG capillary roll-off), digitizer sensitivity, and digital **Finite Impulse Response (FIR)** decimation filters—required to deconvolve raw digital counts into physical ground acceleration ($\mathrm{m\,s^{-2}}$), velocity ($\mathrm{m\,s^{-1}}$), or pressure ($\mathrm{Pa}$).
+- **QuakeML, SAC, and ASDF:** **QuakeML** standardizes earthquake catalogs, phase picks, and moment tensors in XML; **Seismic Analysis Code (SAC)** remains a classic single-trace binary format widely used in legacy scripts; and the **Adaptable Seismic Data Format (ASDF)** bundles MiniSEED waveforms, StationXML metadata, QuakeML catalogs, and provenance into parallel **Hierarchical Data Format version 5 (HDF5)** containers for high-performance computing workflows [@ch12_krischer2016].
+- **FDSN Web Services:** Standard RESTful endpoints (`fdsnws-dataselect`, `fdsnws-station`, `fdsnws-event`) hosted by **EarthScope Consortium** (merging IRIS and the University NAVSTAR Consortium [UNAVCO]), the European Integrated Data Archive (EIDA) / Observatories and Research Facilities for European Seismology (ORFEUS), and NIED allow a few lines of Python to query decades of OBS and cabled-observatory data directly over HTTPS.
+
+Around these open standards thrives a mature open-source Python ecosystem: **ObsPy** [@beyreuther2010] provides core waveform I/O, FDSN clients, instrument response removal, and probabilistic PSD quality checks (`PPSD`); **ATaCR** (MATLAB; @ch12_janiszewski2019) and **OBStools** (Python; @ch12_audet2020_obstools) automate daily noise-window selection and Crawford–Webb tilt/compliance cleaning; and **MSNoise** [@ch12_lecocq2014] and **NoisePy** [@ch12_jiang2020] automate massive ambient-noise cross-correlation pipelines for both seismic velocity monitoring and OBS clock-drift diagnostics.
+
+The following idiomatic, non-executed **ObsPy** snippet (`pip install obspy`) demonstrates fetching a 4-channel Cascadia Initiative broadband OBS window (`7D.G03A`) via EarthScope/IRIS FDSN web services, removing instrument responses into physical acceleration ($\mathrm{m\,s^{-2}}$) and pressure ($\mathrm{Pa}$), and computing a **Probabilistic Power Spectral Density (PPSD)** benchmarked directly against Peterson's NLNM/NHNM:
+
+```python
+# Non-executed ecosystem example; requires: pip install obspy
+from obspy import UTCDateTime
+from obspy.clients.fdsn import Client
+from obspy.signal import PPSD
+
+client = Client("IRIS")  # EarthScope / IRIS FDSN web service
+t1 = UTCDateTime("2012-03-15T00:00:00")
+t2 = t1 + 6 * 3600  # 6-hour continuous broadband OBS window
+
+# Fetch 4-channel OBS waveforms (LHZ/LH1/LH2 + LDH DPG) & StationXML
+inv = client.get_stations(
+    network="7D", station="G03A", location="*",
+    channel="LH?,LDH", starttime=t1, endtime=t2, level="response",
+)
+st = client.get_waveforms(
+    network="7D", station="G03A", location="*",
+    channel="LH?,LDH", starttime=t1, endtime=t2,
+)
+
+# Remove instrument response to physical acceleration (m/s^2) on Z
+tr_z = st.select(channel="LHZ")[0].copy()
+tr_z.detrend("demean")
+tr_z.remove_response(
+    inventory=inv,
+    pre_filt=(0.002, 0.004, 0.40, 0.48),
+    output="ACC",  # m/s^2; use "VEL" for m/s or default Pa on LDH
+)
+
+# Compute Probabilistic PSD (PPSD) vs. Peterson (1993) NLNM / NHNM
+tr_raw = st.select(channel="LHZ")[0]
+ppsd = PPSD(tr_raw.stats, metadata=inv, ppsd_length=3600.0)
+ppsd.add(tr_raw)
+ppsd.plot(show_noise_models=True)  # Overlays USGS NLNM & NHNM
+```
+
+**NASA GCMD Keywords:** [SEISMOMETERS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/aac114f4-64ec-4117-9a4c-b7babe53f24a) · [DPG](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/39feceb3-722b-4ddb-935b-0c0e6e80410e) · [AMBIENT NOISE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/a74abbc1-dd75-4f22-bbec-7d45091a4593) · [ACOUSTIC MONITORING, PMEL/NOAA](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/projects/5be44f3f-87a8-4549-99f0-9a9102b10240)
+
+## Further Reading, Wikipedia, and Video Resources
+
+**Foundational Primary Literature**
+
+- **Seafloor noise physics and broadband OBS design:** Spahr C. Webb's classic synthesis on broadband seafloor noise mechanisms [@ch12_webb1998], Daisuke Suetsugu and Hajime Shiobara's comprehensive review of broadband OBS hardware and mantle imaging [@ch12_suetsugu2014], Collins et al. on borehole versus seafloor broadband noise suppression [@ch12_collins2001], and Cox, Deaton, and Webb's original design of the deep-sea Differential Pressure Gauge [@ch12_cox1984].
+- **Microseisms, compliance, and tilt removal:** Michael Longuet-Higgins's foundational theory of secondary double-frequency microseisms [@ch12_longuet_higgins1950], Klaus Hasselmann's statistical formulation of primary microseisms [@ch12_hasselmann1963], Ardhuin et al.'s modern unified wave-modeling framework [@ch12_ardhuin2015], Jon Peterson's USGS continental background noise models [@ch12_peterson1993], Crawford, Webb, and Hildebrand on seafloor compliance [@ch12_crawford1991], Crawford and Webb's sequential tilt-noise subtraction [@ch12_crawford2000], Bell, Forsyth, and Ruan on Cascadia OBS cleaning [@ch12_bell2015], and Janiszewski et al. introducing ATaCR [@ch12_janiszewski2019].
+- **Clock drift, orientation, and cabled observatories:** Sabra et al. [-@ch12_sabra2005], Stehly, Campillo, and Shapiro [-@ch12_stehly2007], Sens-Schönfelder [-@ch12_sens_schoenfelder2008], and Hannemann, Krüger, and Dahm [-@ch12_hannemann2014] on ambient-noise synchronization and OBS clock diagnostics; Gardner and Collins [-@ch12_gardner2012] on CSAC subsea timing; Stachnik et al. [-@ch12_stachnik2012] and Doran and Laske [-@ch12_doran2017] on automated Rayleigh-wave OBS orientation; Lawrence et al. [-@ch12_lawrence2002] on the CTBTO IMS hydroacoustic network; Toomey et al. [-@ch12_toomey2014] on the Cascadia Initiative; Kawaguchi et al. [-@ch12_kawaguchi2015] and Aoi et al. [-@ch12_aoi2020] on Japan's MOWLAS (DONET and S-net) seafloor networks; Howe, Duennebier, and Lukas [-@ch12_howe2015_aco] on the ALOHA Cabled Observatory; Howe et al. [-@ch12_howe2019] on SMART subsea cables; and Beyreuther et al. [-@beyreuther2010], Lecocq et al. [-@ch12_lecocq2014], Krischer et al. [-@ch12_krischer2016], Audet and Janiszewski [-@ch12_audet2020_obstools], and Jiang and Denolle [-@ch12_jiang2020] on open-source seismic formats and software.
+
+**Section-Mapped Wikipedia Reference Articles**
+
+- *OBS, OBH, and Transducer Hardware:* [Ocean-bottom seismometer](https://en.wikipedia.org/wiki/Ocean-bottom_seismometer), [Seismometer](https://en.wikipedia.org/wiki/Seismometer), [Geophone](https://en.wikipedia.org/wiki/Geophone), [Hydrophone](https://en.wikipedia.org/wiki/Hydrophone), and [Chip-scale atomic clock](https://en.wikipedia.org/wiki/Chip-scale_atomic_clock).
+- *Seafloor Noise and Compliance:* [Microseism](https://en.wikipedia.org/wiki/Microseism) and [Infragravity wave](https://en.wikipedia.org/wiki/Infragravity_wave).
+- *CTBTO IMS and Cabled Observatories:* [International Monitoring System](https://en.wikipedia.org/wiki/International_Monitoring_System), [SOFAR channel](https://en.wikipedia.org/wiki/SOFAR_channel), [Ocean Observatories Initiative](https://en.wikipedia.org/wiki/Ocean_Observatories_Initiative), [Ocean Networks Canada](https://en.wikipedia.org/wiki/Ocean_Networks_Canada), and [Axial Seamount](https://en.wikipedia.org/wiki/Axial_Seamount).
+
+**Verified Video Resources**
+
+- [Video 2: Hydroacoustic Stations (subtitles)](https://www.youtube.com/watch?v=1ScWeisyUZI) — *CTBTO* (2025). Concise institutional animation illustrating SOFAR-channel hydrophone triplets, submarine cables, shore Central Recording Facilities, and satellite transmission to Vienna (*The CTBTO International Monitoring System [IMS] Hydroacoustic Network*).
+- [HA04 - CTBTO's last hydroacoustic station](https://www.youtube.com/watch?v=nPsOzfLFE9A) — *CTBTO* (2016). Field documentary aboard R/V *Marion Dufresne* detailing bathymetric surveying and hydrophone-triplet cable engineering at Crozet Islands in the Southern Indian Ocean (*The CTBTO International Monitoring System [IMS] Hydroacoustic Network*).
+- [Seafloor Geodesy and the Hunt for Shallow Slip in Cascadia](https://www.youtube.com/watch?v=gom6M6m9HFo) — *EarthScope Consortium Presentations* (2025). Technical webinar examining offshore bottom pressure, seafloor geodesy, and subduction-zone instrumentation along the Cascadia margin (*Regional Cabled Observatories and Temporary Community OBS Pools*).
+- [OBS recovery at EPR with Jason 2](https://www.youtube.com/watch?v=pp8wwcEPwy4) — *Ridge2000Data* (2011). Deep-sea footage of the WHOI ROV *Jason 2* freeing a seafloor OBS partially encased in freshly erupted basalt lava on the East Pacific Rise (*OBH and OBS Hardware Architecture*).
