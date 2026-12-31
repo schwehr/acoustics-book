@@ -236,18 +236,28 @@ def check_leaf_subsection_gcmd(doc: Path, txt: str, gcmd_schemes: dict[str, dict
     headings: list[tuple[int, int, str]] = []
     in_code = False
     in_yaml = False
+    callout_depth = 0
     for idx, line in enumerate(lines):
-        if idx == 0 and line.strip() == "---":
+        s = line.strip()
+        if idx == 0 and s == "---":
             in_yaml = True
             continue
         if in_yaml:
-            if line.strip() == "---":
+            if s == "---":
                 in_yaml = False
             continue
-        if line.strip().startswith("```"):
+        if s.startswith("```") or s.startswith("~~~"):
             in_code = not in_code
             continue
         if in_code:
+            continue
+        if s.startswith(":::"):
+            if len(s) > 3:
+                callout_depth += 1
+            elif callout_depth > 0:
+                callout_depth -= 1
+            continue
+        if callout_depth > 0:
             continue
         hm = re.match(r"^(#{2,3})\s+(.*)$", line)
         if hm:

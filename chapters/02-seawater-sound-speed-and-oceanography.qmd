@@ -1,0 +1,363 @@
+# Seawater Sound Speed and Ocean Acoustic Structure
+
+In air, the speed of sound is a quiet background constant that changes noticeably only with large swings in altitude or weather. In the ocean, by contrast, seawater sound speed $c$ varies continuously by roughly $120\,\mathrm{m\,s^{-1}}$—from about $1{,}435\,\mathrm{m\,s^{-1}}$ in freezing polar surface water to over $1{,}555\,\mathrm{m\,s^{-1}}$ in warm hypersaline seas and exceeding $1{,}650\,\mathrm{m\,s^{-1}}$ in abyssal trenches. Those seemingly modest fractional variations of a few percent govern almost every phenomenon in underwater acoustics: they bend sonar beams away from submarines in afternoon shadow zones, trap baleen whale calls and earthquake signals inside basin-spanning waveguides, distort outer-beam depths on multibeam bathymetric charts, and allow acoustic oceanographers to measure basin-scale ocean warming from pulse travel times [@jensen2011; @lurton2010; @ainslie2010].
+
+This chapter connects marine thermodynamics and physical oceanography to acoustic wave propagation. We begin from first principles with the thermodynamic definition of sound speed and its sensitivity to temperature, salinity, and pressure; trace the evolution of sound-speed equations from Wilson (1960) to the modern Thermodynamic Equation of Seawater - 2010 (TEOS-10); examine how ocean stratification, eddies, internal waves, and breaking-wave bubbles sculpt the vertical sound-speed profile (SSP); survey shipboard, expendable, and autonomous profiling instruments alongside global ocean archives; derive Snell's law and circular-arc ray curvature in stratified water; and profile the scientists and instrument makers who built this foundation. Each leaf technical section concludes with verified keywords from the National Aeronautics and Space Administration (NASA) Global Change Master Directory (GCMD).
+
+## Thermodynamic Origin of Sound Speed in Seawater
+
+Before writing an equation, think of a fluid as a chain of tiny masses connected by invisible springs. When a sound source pushes on one end of the chain, each fluid parcel compresses the next parcel and passes the impulse forward. Two competing properties set how fast that compression wave travels: **stiffness** (how strongly the fluid resists being squeezed) speeds the wave up, whereas **inertia** (how much mass must be accelerated per unit volume) slows it down.
+
+Everyday intuition often guesses that sound should travel slowly in water because water is heavy—roughly $835$ times denser than sea-level air ($\rho \approx 1{,}025\,\mathrm{kg\,m^{-3}}$ versus $1.225\,\mathrm{kg\,m^{-3}}$). Yet sound travels about **$4.4$ times faster** in temperate seawater ($\sim 1{,}500\,\mathrm{m\,s^{-1}}$) than in air ($\sim 343\,\mathrm{m\,s^{-1}}$). The reason is that liquid water molecules are already packed closely together by hydrogen bonds, making seawater roughly $16{,}000$ times stiffer (less compressible) than air at atmospheric pressure. Because wave speed scales with the square root of stiffness divided by density, the overwhelming stiffness advantage of liquid water easily defeats its higher inertia ($\sqrt{16{,}000 / 835} \approx 4.4$).
+
+Formally, linear acoustic waves in an inviscid fluid compress and expand seawater so rapidly that negligible heat diffuses between neighboring crests and troughs during an acoustic cycle. The thermodynamic process is therefore **isentropic** (adiabatic and reversible, at constant specific entropy $s$). Under these conditions, the thermodynamic sound speed $c$ is defined by:
+
+$$
+c = \sqrt{\left(\frac{\partial p}{\partial \rho}\right)_{s}} = \sqrt{\frac{K_{s}}{\rho}} = \frac{1}{\sqrt{\rho \kappa_{s}}}
+$$
+
+where $c$ is the speed of sound in $\mathrm{m\,s^{-1}}$, $p$ is thermodynamic pressure in $\mathrm{Pa}$, $\rho$ is seawater density in $\mathrm{kg\,m^{-3}}$, $s$ is specific entropy in $\mathrm{J\,kg^{-1}\,K^{-1}}$, $K_{s} = \rho(\partial p/\partial \rho)_{s}$ is the adiabatic bulk modulus in $\mathrm{Pa}$ ($\approx 2.3 \times 10^{9}\,\mathrm{Pa}$ in surface seawater, compared with $1.42 \times 10^{5}\,\mathrm{Pa}$ in air), and $\kappa_{s} = K_{s}^{-1} = \rho^{-1}(\partial \rho/\partial p)_{s}$ is the adiabatic compressibility in $\mathrm{Pa}^{-1}$ ($\approx 4.3 \times 10^{-10}\,\mathrm{Pa}^{-1}$).
+
+::: {.callout-note collapse="true" title="Mathematical Deep Dive: Adiabatic versus Isothermal Compressibility in Seawater"}
+
+Laboratory equation-of-state measurements typically determine the **isothermal** compressibility $\kappa_{T} = \rho^{-1}(\partial \rho/\partial p)_{T}$ rather than the adiabatic compressibility $\kappa_{s}$ directly. Standard Maxwell thermodynamic identities relate the two through the ratio of specific heats $\gamma = c_{p}/c_{v}$:
+
+$$
+\kappa_{s} = \kappa_{T} - \frac{T_{\mathrm{K}} \alpha_{V}^{2}}{\rho c_{p}}, \qquad \gamma = \frac{c_{p}}{c_{v}} = \frac{\kappa_{T}}{\kappa_{s}} = \frac{K_{s}}{K_{T}}
+$$
+
+where $T_{\mathrm{K}}$ is absolute temperature in $\mathrm{K}$, $\alpha_{V} = -\rho^{-1}(\partial \rho/\partial T)_{p}$ is the thermal expansion coefficient in $\mathrm{K}^{-1}$, $c_{p}$ is specific heat capacity at constant pressure in $\mathrm{J\,kg^{-1}\,K^{-1}}$ ($\approx 3{,}990\,\mathrm{J\,kg^{-1}\,K^{-1}}$ for surface seawater), and $c_{v}$ is specific heat capacity at constant volume in $\mathrm{J\,kg^{-1}\,K^{-1}}$.
+
+In an ideal diatomic gas such as dry air, $\gamma = 1.40$—a $40\%$ stiffness boost over Newton's isothermal assumption that Laplace famously resolved in 1816. In liquid seawater, however, thermal expansion $\alpha_{V}$ is very small ($\sim 5 \times 10^{-5}\,\mathrm{K}^{-1}$ near $0\,^{\circ}\mathrm{C}$ to $\sim 3 \times 10^{-4}\,\mathrm{K}^{-1}$ at $25\,^{\circ}\mathrm{C}$), so $\gamma$ lies between $1.0004$ in cold polar water and $1.015$ in warm tropical surface water. Even though $\gamma - 1$ is only $\sim 0.04\%$ to $1.5\%$, ignoring it shifts sound speed by up to $\sim 11\,\mathrm{m\,s^{-1}}$ in warm surface oceans—far larger than modern hydrographic and tomographic accuracy requirements ($\sim 0.05\text{--}0.2\,\mathrm{m\,s^{-1}}$).
+:::
+
+Because both $\rho$ and $\kappa_{s}$ depend on water temperature $T$, dissolved salt concentration (salinity $S$), and hydrostatic pressure $p$ (or geometric depth $z$), sound speed in the ocean responds predictably to all three state variables:
+
+1. **Temperature ($T$):** Heating liquid water breaks down open, ice-like hydrogen-bonded molecular clusters, reducing compressibility $\kappa_{s}$ far more strongly than it lowers density $\rho$. Consequently, warmer seawater conducts sound faster, up to a peak near $74\,^{\circ}\mathrm{C}$ in pure water. Near the ocean surface, $\partial c/\partial T$ ranges from $+4.8\,\mathrm{m\,s^{-1}\,^{\circ}C^{-1}}$ in freezing polar water to $+2.4\,\mathrm{m\,s^{-1}\,^{\circ}C^{-1}}$ in tropical seas (commonly remembered by the rule of thumb $\approx +4.0\,\mathrm{m\,s^{-1}\,^{\circ}C^{-1}}$ in cool-to-temperate oceans).
+2. **Salinity ($S$):** Adding dissolved ions ($\mathrm{Na^{+}}$, $\mathrm{Cl^{-}}$, $\mathrm{Mg^{2+}}$, $\mathrm{SO_{4}^{2-}}$) pulls neighboring water molecules into tightly bound hydration shells via electrostriction. Although salt increases density $\rho$, it stiffens the bulk modulus $K_{s}$ even more strongly, yielding $\partial c/\partial S \approx +1.1\text{--}1.4\,\mathrm{m\,s^{-1}\,PSU^{-1}}$ (where PSU denotes the Practical Salinity Unit on the Practical Salinity Scale of 1978 [PSS-78]).
+3. **Pressure ($p$) / Depth ($z$):** Descending through the ocean increases hydrostatic weight by roughly $1\,\mathrm{dbar}$ ($10^{4}\,\mathrm{Pa} \approx 0.1\,\mathrm{atm}$) per meter of depth. Squeezing water molecules closer together stiffens the intermolecular repulsion curve, increasing sound speed almost linearly at $\partial c/\partial z \approx +0.016\text{--}0.017\,\mathrm{m\,s^{-1}\,m^{-1}}$ (equivalently $+1.6\text{--}1.7\,\mathrm{m\,s^{-1}}$ per $100\,\mathrm{m}$ of depth), steepening slightly to $+0.0185\,\mathrm{m\,s^{-1}\,m^{-1}}$ in hadal trenches.
+
+@tbl-ch02-sensitivities summarizes exact sound speeds and local partial derivatives across representative global oceanographic regimes, evaluated directly from the Del Grosso [-@ch02_delgrosso1974] equation and Saunders [-@ch02_saunders1981] pressure-depth conversion implemented in `code/ch02_sound_speed_equations.py`.
+
+| Ocean Regime | $T$ ($^{\circ}\mathrm{C}$) | $S$ (PSU) | $z$ ($\mathrm{m}$) | $c$ ($\mathrm{m\,s^{-1}}$) | $\partial c/\partial T$ | $\partial c/\partial S$ | $\partial c/\partial z$ |
+|:---|:---|:---|:---|:---|:---|:---|:---|
+| Arctic surface | $-1.5$ | $32.0$ | $0$ | $1{,}438.05$ | $+4.76$ | $+1.36$ | $+0.0160$ |
+| Subpolar surface | $5.0$ | $34.5$ | $0$ | $1{,}470.01$ | $+4.07$ | $+1.28$ | $+0.0162$ |
+| Temperate surface | $15.0$ | $35.0$ | $0$ | $1{,}506.68$ | $+3.16$ | $+1.17$ | $+0.0165$ |
+| Tropical surface | $25.0$ | $35.5$ | $0$ | $1{,}534.90$ | $+2.39$ | $+1.08$ | $+0.0163$ |
+| Main thermocline | $10.0$ | $35.0$ | $500$ | $1{,}498.02$ | $+3.61$ | $+1.22$ | $+0.0165$ |
+| Mid-latitude Sound Fixing and Ranging (SOFAR) axis | $4.0$ | $34.6$ | $1{,}100$ | $1{,}484.09$ | $+4.19$ | $+1.29$ | $+0.0166$ |
+| Abyssal plain | $1.5$ | $34.7$ | $4{,}000$ | $1{,}523.36$ | $+4.35$ | $+1.30$ | $+0.0177$ |
+| Hadal trench | $1.5$ | $34.7$ | $8{,}000$ | $1{,}596.17$ | $+3.98$ | $+1.24$ | $+0.0185$ |
+
+: Exact seawater sound speed and local partial sensitivities ($\partial c/\partial T$ in $\mathrm{m\,s^{-1}\,^{\circ}C^{-1}}$, $\partial c/\partial S$ in $\mathrm{m\,s^{-1}\,PSU^{-1}}$, and $\partial c/\partial z$ in $\mathrm{m\,s^{-1}\,m^{-1}}$) across global ocean regimes, computed at $45^{\circ}$ latitude using Del Grosso [-@ch02_delgrosso1974] and Saunders [-@ch02_saunders1981]. {#tbl-ch02-sensitivities tbl-colwidths="[26,9,9,10,13,11,11,11]"}
+
+In the upper kilometer of the mid-latitude ocean, temperature can drop by $15\text{--}25\,^{\circ}\mathrm{C}$—pulling sound speed down by $50\text{--}80\,\mathrm{m\,s^{-1}}$—whereas salinity typically shifts by less than $1\text{--}2\,\mathrm{PSU}$ (affecting $c$ by only $1\text{--}3\,\mathrm{m\,s^{-1}}$). Thus temperature dominates upper-ocean sound speed outside polar seas and river plumes, salinity dominates near estuaries and sea-ice melt zones, and hydrostatic pressure dominates the nearly isothermal deep ocean below $\sim 1{,}000\,\mathrm{m}$.
+
+**NASA GCMD Keywords:** [ACOUSTIC VELOCITY](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/e4aae1a4-b4d5-4b13-9cc0-c0df6234ce3b) · [OCEAN ACOUSTICS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/0517ae1f-7617-4f3b-80cb-649178032825) · [OCEAN TEMPERATURE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/251c87cd-03b3-464f-8390-8ede2fec28fc) · [OCEAN SALINITY](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/1a4e5774-7d4a-4ce7-9a4c-e2c72c8c377f) · [OCEAN PRESSURE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/bfa56100-6fb5-4e49-9633-298fa3b45508) · [DENSITY](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/007ab607-2ee1-484d-85fb-0bfb89f18c9b)
+
+## Empirical and Thermodynamic Sound-Speed Equations
+
+Measuring the adiabatic compressibility $\kappa_{s}$ directly at sea is impractical, whereas temperature, conductivity (salinity), and pressure are measured routinely to high precision. For more than six decades, acousticians and oceanographers have therefore developed mathematical equations to convert $(T, S, p)$ or $(T, S, z)$ into sound speed $c$—progressing from early ultrasonic pressure-cell fits to compact field polynomials and, finally, to a unified thermodynamic Gibbs potential.
+
+### Classical Empirical Formulations: Wilson to Leroy
+
+Think of empirical sound-speed equations as precision lookup curves fit to laboratory measurements of ultrasonic pulse travel time inside pressurized seawater cells. Early formulas used dozens of polynomial terms that were tedious to compute by hand and occasionally disagreed at abyssal pressures because subtle errors in laboratory temperature, pressure, or dissolved-gas control biased high-pressure fits. Later authors created either ultra-compact approximations for rapid field work or globally reconciled equations valid from estuaries to the Mariana Trench.
+
+The historical progression spans six landmark formulations (@tbl-ch02-equations):
+
+1. **Wilson (1960):** Working at the U.S. Naval Ordnance Laboratory, Wayne D. Wilson [-@ch02_wilson1960] published the first widely adopted high-pressure seawater sound-speed formula using laboratory ultrasonic pulse measurements up to $1{,}000\,\mathrm{kg\,cm^{-2}}$. Later comparisons showed Wilson's formula ran roughly $+0.5\text{--}0.8\,\mathrm{m\,s^{-1}}$ fast at atmospheric pressure and diverged in the deep ocean, motivating higher-accuracy re-measurements.
+2. **Del Grosso (1974):** At the U.S. Naval Research Laboratory (NRL), V. A. Del Grosso [-@ch02_delgrosso1974] conducted meticulous pure-water and natural-seawater interferometric measurements and produced a 19-term polynomial (known as NRL II) in temperature $T$ ($^{\circ}\mathrm{C}$ on the International Practical Temperature Scale of 1968 [IPTS-68]), salinity $S$ (parts per thousand [ppt]), and gauge pressure $P$ in $\mathrm{kg\,cm^{-2}}$ ($1\,\mathrm{kg\,cm^{-2}} = 0.980665\,\mathrm{bar} = 9.80665\,\mathrm{dbar}$). Decades later, basin-scale acoustic tomography experiments by Dushaw et al. [-@ch02_dushaw1993] revealed that Del Grosso's 1974 equation predicted deep-ocean acoustic travel times far more accurately than the then-official international standard.
+3. **Medwin (1975):** Recognizing that field acousticians and students often need a pocket-calculator formula for shelf and upper-ocean work, Herman Medwin [-@ch02_medwin1975] condensed earlier fits into a six-term depth equation valid to $1{,}000\,\mathrm{m}$:
+
+$$
+c_{\mathrm{Medwin}}(T, S, D) = 1449.2 + 4.6\,T - 0.055\,T^{2} + 0.00029\,T^{3} + (1.34 - 0.010\,T)(S - 35) + 0.016\,D
+$$
+
+where $c_{\mathrm{Medwin}}$ is sound speed in $\mathrm{m\,s^{-1}}$, $T$ is temperature in $^{\circ}\mathrm{C}$ ($0 \le T \le 35\,^{\circ}\mathrm{C}$), $S$ is salinity in ppt or PSU ($0 \le S \le 45$), and $D$ is geometric depth in $\mathrm{m}$ ($0 \le D \le 1{,}000\,\mathrm{m}$). Because Medwin's depth term is strictly linear ($0.016\,D$) and omits the quadratic stiffening of compressed deep water, extrapolating it beyond $1{,}000\,\mathrm{m}$ incurs errors exceeding $-2\,\mathrm{m\,s^{-1}}$ by $3{,}000\,\mathrm{m}$ depth.
+
+4. **Chen & Millero (1977) and United Nations Educational, Scientific and Cultural Organization (UNESCO) (1983):** Chen-Tung Chen and Frank J. Millero [-@ch02_chen1977] measured sound speed relative to pure water across $0\text{--}40\,^{\circ}\mathrm{C}$, $5\text{--}40\,\mathrm{PSU}$, and $0\text{--}1{,}000\,\mathrm{bar}$ ($0\text{--}100\,\mathrm{MPa}$), producing a 40-term polynomial adopted by UNESCO in the Equation of State of Seawater 1980 (EOS-80) algorithm handbook of Fofonoff and Millard [-@ch02_fofonoff1983]. Although UNESCO (1983) became standard in oceanographic software, Dushaw et al. [-@ch02_dushaw1993] demonstrated that it overpredicts sound speed by $+0.5\text{--}0.7\,\mathrm{m\,s^{-1}}$ at abyssal depths ($4{,}000\text{--}5{,}000\,\mathrm{m}$) compared with Del Grosso [-@ch02_delgrosso1974] and long-range tomographic travel times—an offset later confirmed by TEOS-10 thermodynamics.
+5. **Mackenzie (1981):** Kenneth V. Mackenzie [-@ch02_mackenzie1981] published a nine-term depth polynomial balancing simplicity and full-ocean reach ($0\text{--}8{,}000\,\mathrm{m}$), achieving a standard error of $0.070\,\mathrm{m\,s^{-1}}$ over its fit domain:
+
+$$
+\begin{aligned}
+c_{\mathrm{Mackenzie}}(T, S, D) =\;& 1448.96 + 4.591\,T - 5.304 \times 10^{-2}\,T^{2} + 2.374 \times 10^{-4}\,T^{3} \\
+& + 1.340\,(S - 35) + 1.630 \times 10^{-2}\,D + 1.675 \times 10^{-7}\,D^{2} \\
+& - 1.025 \times 10^{-2}\,T\,(S - 35) - 7.139 \times 10^{-13}\,T\,D^{3}
+\end{aligned}
+$$
+
+where $c_{\mathrm{Mackenzie}}$ is sound speed in $\mathrm{m\,s^{-1}}$, $T$ is temperature in $^{\circ}\mathrm{C}$ ($2 \le T \le 30\,^{\circ}\mathrm{C}$), $S$ is salinity in ppt or PSU ($25 \le S \le 40$), and $D$ is depth in $\mathrm{m}$ ($0 \le D \le 8{,}000\,\mathrm{m}$). At $T = 25\,^{\circ}\mathrm{C}$, $S = 35\,\mathrm{PSU}$, and $D = 1{,}000\,\mathrm{m}$, this formula yields $1{,}550.744\,\mathrm{m\,s^{-1}}$.
+
+6. **Wong & Zhu (1995) and Leroy, Robinson, & Goldsmith (2008):** When metrologists replaced IPTS-68 with the International Temperature Scale of 1990 (ITS-90, related approximately by $T_{68} = 1.00024\,T_{90}$), Wong and Zhu [-@ch02_wong1995] refit both the UNESCO (1983) and Del Grosso (1974) equations onto ITS-90. Building on depth-pressure relationships developed by Leroy and Parthiot [-@ch02_leroy1998], Claude C. Leroy, Stephen P. Robinson, and Mike J. Goldsmith [-@ch02_leroy2008] at the UK National Physical Laboratory (NPL) then crafted a 14-term depth-and-latitude equation on ITS-90 that matches Del Grosso's deep-ocean accuracy to within $\pm 0.2\,\mathrm{m\,s^{-1}}$ across all open oceans and marginal seas (including the cold Arctic, the warm salty Red Sea, and the Baltic Sea) without requiring an intermediate pressure-to-depth conversion:
+
+$$
+\begin{aligned}
+c_{\mathrm{Leroy}}(T, S, Z, \phi) =\;& 1402.5 + 5\,T - 5.44 \times 10^{-2}\,T^{2} + 2.1 \times 10^{-4}\,T^{3} \\
+& + 1.33\,S - 1.23 \times 10^{-2}\,S\,T + 8.7 \times 10^{-5}\,S\,T^{2} \\
+& + 1.56 \times 10^{-2}\,Z + 2.55 \times 10^{-7}\,Z^{2} - 7.3 \times 10^{-12}\,Z^{3} \\
+& + 1.2 \times 10^{-6}\,Z\,(\phi - 45) - 9.5 \times 10^{-13}\,T\,Z^{3} \\
+& + 3 \times 10^{-7}\,T^{2}\,Z + 1.43 \times 10^{-5}\,S\,Z
+\end{aligned}
+$$
+
+where $c_{\mathrm{Leroy}}$ is sound speed in $\mathrm{m\,s^{-1}}$, $T$ is temperature in $^{\circ}\mathrm{C}$ (ITS-90), $S$ is salinity in PSU or ppt, $Z$ is depth in $\mathrm{m}$, and $\phi$ is geographic latitude in degrees (accounting for Earth's pole-to-equator variation in gravitational acceleration $g(\phi)$). Notably, the original 2008 journal publication contained typesetting errors printing "%" instead of parts per thousand in several text passages, subsequently corrected in an erratum [@ch02_leroy2009].
+
+| Formulation | Year | Temp. ($^{\circ}\mathrm{C}$) | Salinity | Press. / Depth | Accuracy ($\mathrm{m\,s^{-1}}$) | Strength / Limitation |
+|:---|:---|:---|:---|:---|:---|:---|
+| Wilson [-@ch02_wilson1960] | 1960 | IPTS-48; $-4$ to $30$ | $0\text{--}37\,\mathrm{ppt}$ | $P$ ($\mathrm{kg\,cm^{-2}}$); $0\text{--}1{,}000$ | $\sim 0.5\text{--}1.0$ | Historical milestone; biased slightly high |
+| Del Grosso [-@ch02_delgrosso1974] | 1974 | IPTS-68; $0$ to $30$ | $30\text{--}40\,\mathrm{ppt}$ | $P$ ($\mathrm{kg\,cm^{-2}}$); $0\text{--}1{,}000$ | $\pm 0.05$ | Gold-standard deep fit; narrow $S$ range |
+| Medwin [-@ch02_medwin1975] | 1975 | IPTS-68; $0$ to $35$ | $0\text{--}45\,\mathrm{ppt}$ | Depth $D$ ($\mathrm{m}$); $0\text{--}1{,}000$ | $\sim 0.1\text{--}0.3$ | Simple 6-term fit; invalid $>1{,}000\,\mathrm{m}$ |
+| Chen & Millero / UNESCO [-@ch02_chen1977; -@ch02_fofonoff1983] | 1977 / 1983 | IPTS-68; $0$ to $40$ | $0\text{--}40\,\mathrm{PSU}$ | $P$ ($\mathrm{bar}$); $0\text{--}1{,}000$ | $\pm 0.1$ shallow; $+0.6$ deep | Legacy EOS-80; known deep bias |
+| Mackenzie [-@ch02_mackenzie1981] | 1981 | IPTS-68; $2$ to $30$ | $25\text{--}40\,\mathrm{PSU}$ | Depth $D$ ($\mathrm{m}$); $0\text{--}8{,}000$ | $\sim 0.07\text{--}0.3$ | Compact 9-term fit; omits latitude $g(\phi)$ |
+| Leroy, Robinson, & Goldsmith [-@ch02_leroy2008] | 2008 | ITS-90; $-2$ to $34$ | $0\text{--}42\,\mathrm{PSU}$ | $Z$ ($\mathrm{m}$), lat $\phi$; $0\text{--}12{,}000$ | $\pm 0.2$ global | Direct depth + latitude; all seas |
+| TEOS-10 / Gibbs SeaWater (GSW) [-@ch02_feistel2008; -@ch02_mcdougall2011] | 2010 | ITS-90; $-6$ to $40$ | $S_{A}$ $0\text{--}42\,\mathrm{g\,kg^{-1}}$ | $p$ ($\mathrm{dbar}$); $0\text{--}10{,}000$ | $\pm 0.05$ | Current thermodynamic standard |
+
+: Comparison of historical empirical and modern thermodynamic seawater sound-speed equations, highlighting temperature scales (International Practical Temperature Scale IPTS-48/68, ITS-90), salinity conventions, pressure/depth units, and accuracy bounds. {#tbl-ch02-equations tbl-colwidths="[18,8,13,13,15,13,20]"}
+
+::: {.callout-note collapse="true" title="Mathematical Deep Dive: Pressure Units, Depth Conversion, and Verification Benchmarks"}
+
+A surprisingly common source of silent bugs in ocean-acoustics software is mixing pressure units across equations:
+
+- **Decibar ($\mathrm{dbar}$):** Standard oceanographic unit ($1\,\mathrm{dbar} = 10^{4}\,\mathrm{Pa} = 0.1\,\mathrm{bar} = 0.01\,\mathrm{MPa}$), chosen because $1\,\mathrm{dbar}$ corresponds numerically to $\sim 0.99\,\mathrm{m}$ of seawater depth. Used by TEOS-10 / GSW.
+- **Bar ($\mathrm{bar}$):** $1\,\mathrm{bar} = 10^{5}\,\mathrm{Pa} = 10\,\mathrm{dbar} = 0.1\,\mathrm{MPa}$. Used by Chen and Millero [-@ch02_chen1977] and Fofonoff and Millard [-@ch02_fofonoff1983] (which converts input $\mathrm{dbar}$ via $P_{\mathrm{bar}} = P_{\mathrm{dbar}}/10$).
+- **Kilogram-force per square centimeter ($\mathrm{kg\,cm^{-2}}$):** Used by Wilson [-@ch02_wilson1960] and Del Grosso [-@ch02_delgrosso1974], where $1\,\mathrm{kg\,cm^{-2}} = 0.980665\,\mathrm{bar} = 9.80665\,\mathrm{dbar}$. Passing $\mathrm{bar}$ directly into Del Grosso's equation introduces a $1.97\%$ pressure error—nearly $1.3\,\mathrm{m\,s^{-1}}$ at $4{,}000\,\mathrm{m}$ depth!
+
+To compare depth-based equations (Mackenzie, Medwin, Leroy) against pressure-based equations (Del Grosso, Chen & Millero, TEOS-10), Saunders [-@ch02_saunders1981] provided a compact latitude-dependent conversion between pressure $P_{\mathrm{dbar}}$ and geometric depth $Z$ ($\mathrm{m}$) accurate to $\sim 0.1\,\mathrm{m}$ over $0\text{--}5{,}000\,\mathrm{m}$:
+
+$$
+Z = (1 - c_{1})\,P_{\mathrm{dbar}} - 2.21 \times 10^{-6}\,P_{\mathrm{dbar}}^{2}, \qquad c_{1} = (5.92 + 5.25\sin^{2}\phi) \times 10^{-3}
+$$
+
+where $Z$ is depth in $\mathrm{m}$, $P_{\mathrm{dbar}}$ is gauge pressure in $\mathrm{dbar}$, and $\phi$ is latitude in radians.
+
+Every software implementation should verify exact published check values before field deployment:
+- **UNESCO (1983) / Chen & Millero (1977) IPTS-68 check value** [@ch02_fofonoff1983]: at $T = 40\,^{\circ}\mathrm{C}$, $S = 40\,\mathrm{PSU}$, and $P = 10{,}000\,\mathrm{dbar}$ ($1{,}000\,\mathrm{bar}$), $c = 1{,}731.995\,\mathrm{m\,s^{-1}}$. (Note: several online code snippets erroneously pair Wong and Zhu's [-@ch02_wong1995] ITS-90 coefficients with the IPTS-68 UNESCO check value, producing $1{,}732.003\,\mathrm{m\,s^{-1}}$ instead of $1{,}731.995\,\mathrm{m\,s^{-1}}$.)
+- **Mackenzie (1981) check value**: at $T = 25\,^{\circ}\mathrm{C}$, $S = 35\,\mathrm{PSU}$, and $D = 1{,}000\,\mathrm{m}$, $c = 1{,}550.744\,\mathrm{m\,s^{-1}}$.
+:::
+
+**NASA GCMD Keywords:** [ACOUSTIC VELOCITY](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/e4aae1a4-b4d5-4b13-9cc0-c0df6234ce3b) · [OCEAN ACOUSTICS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/0517ae1f-7617-4f3b-80cb-649178032825) · [PRACTICAL SALINITY](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/9c778b59-6ed9-442e-897e-c48ce5baa3b0) · [OCEAN TEMPERATURE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/251c87cd-03b3-464f-8390-8ede2fec28fc) · [OCEAN PRESSURE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/bfa56100-6fb5-4e49-9633-298fa3b45508)
+
+### TEOS-10, Absolute Salinity, and the Gibbs SeaWater Toolbox
+
+Under the older EOS-80 framework, seawater density, enthalpy, entropy, and sound speed were computed from separate, loosely coupled polynomial fits—so differentiating the density equation did not exactly match the sound-speed equation. Moreover, EOS-80 measured salt solely through **Practical Salinity ($S_{P}$)**, a dimensionless electrical-conductivity ratio calibrated against North Atlantic Standard Seawater. In the real ocean, however, deep waters in the North Pacific and Indian Oceans accumulate non-conductive dissolved nutrients—especially silicic acid ($\mathrm{Si(OH)_{4}}$), nitrate, and dissolved inorganic carbon—that add mass and alter compressibility without changing electrical conductivity.
+
+In 2010, the Intergovernmental Oceanographic Commission (IOC), Scientific Committee on Oceanic Research (SCOR), and International Association for the Physical Sciences of the Oceans (IAPSO) replaced EOS-80 with **TEOS-10** [@ch02_millero2008; @ch02_feistel2008; @ch02_mcdougall2011]. TEOS-10 introduces two transformative upgrades:
+
+1. **Absolute Salinity ($S_{A}$, in $\mathrm{g\,kg^{-1}}$):** Defined as the true mass fraction of dissolved material in seawater, computed by combining conductivity-derived Reference Salinity ($S_{R} \approx (35.16504/35)\,S_{P}$) with a geographically mapped Absolute Salinity Anomaly $\delta S_{A}(\text{lon}, \text{lat}, p)$ that accounts for non-conductive biogeochemical solutes (reaching $+0.025\,\mathrm{g\,kg^{-1}}$ in the deep North Pacific, shifting density and subtly adjusting deep sound speed by up to $\sim 0.03\,\mathrm{m\,s^{-1}}$).
+2. **Unified Gibbs potential $g(S_{A}, T, p)$:** Rainer Feistel [-@ch02_feistel2008] formulated a single specific Gibbs free energy function whose exact partial derivatives yield every thermodynamic property—density, specific heat, entropy, potential temperature, Conservative Temperature ($\Theta$), and sound speed—with complete mathematical self-consistency. Trevor J. McDougall and Paul M. Barker [-@ch02_mcdougall2011] and Roquet et al. [-@ch02_roquet2015] further developed fast, accurate 75-term rational/polynomial approximations in the **Gibbs SeaWater (GSW) Oceanographic Toolbox**, which is now the international standard for computing seawater sound speed in Python, MATLAB, C, Fortran, and R.
+
+::: {.callout-note collapse="true" title="Mathematical Deep Dive: Sound Speed Directly from the TEOS-10 Gibbs Potential"}
+
+Given the specific Gibbs free energy $g(S_{A}, T_{\mathrm{K}}, p)$ (in $\mathrm{J\,kg^{-1}}$), the fundamental thermodynamic identity $dg = -s\,dT_{\mathrm{K}} + v\,dp + \mu_{\mathrm{rel}}\,dS_{A}$ (where $\mu_{\mathrm{rel}}$ is the relative chemical potential of sea salt in $\mathrm{J\,kg^{-1}}$, with $S_{A}$ expressed as mass fraction in $\mathrm{kg\,kg^{-1}}$) identifies specific volume $v = 1/\rho = (\partial g/\partial p)_{S_{A}, T_{\mathrm{K}}} \equiv g_{p}$ and specific entropy $s = -(\partial g/\partial T_{\mathrm{K}})_{S_{A}, p} \equiv -g_{T}$. Holding $S_{A}$ and $s$ constant yields the exact TEOS-10 expression for sound speed purely from second partial derivatives of $g$ [@ch02_feistel2008]:
+
+$$
+c(S_{A}, T_{\mathrm{K}}, p) = g_{p}\sqrt{\frac{g_{TT}}{g_{pT}^{2} - g_{TT} g_{pp}}}
+$$
+
+where $g_{p} = \partial g/\partial p$ is specific volume in $\mathrm{m^{3}\,kg^{-1}}$, $g_{pp} = \partial^{2} g/\partial p^{2}$ in $\mathrm{m^{3}\,kg^{-1}\,Pa^{-1}}$, $g_{TT} = \partial^{2} g/\partial T_{\mathrm{K}}^{2} = -c_{p}/T_{\mathrm{K}}$ in $\mathrm{J\,kg^{-1}\,K^{-2}}$, and $g_{pT} = \partial^{2} g/(\partial p\,\partial T_{\mathrm{K}})$ in $\mathrm{m^{3}\,kg^{-1}\,K^{-1}}$. Because $g_{pp} < 0$ and $g_{TT} < 0$, the denominator $g_{pT}^{2} - g_{TT}g_{pp}$ is negative (matching the negative sign of $g_{TT}$), keeping the argument of the square root strictly positive. Importantly, Feistel's Gibbs function fits Del Grosso's [-@ch02_delgrosso1974] high-pressure sound-speed measurements in the deep ocean, independently corroborating Dushaw et al.'s [-@ch02_dushaw1993] conclusion that UNESCO (1983) was biased high at abyssal pressures.
+:::
+
+In operational workflows where the external `gsw` package is installed, computing TEOS-10 sound speed from Conductivity, Temperature, and Depth (CTD) cast data requires three explicit steps—converting Practical Salinity $S_{P}$ to Absolute Salinity $S_{A}$, converting *in situ* temperature $t$ (ITS-90) to Conservative Temperature $\Theta$ (`CT`), and evaluating `gsw.sound_speed(SA, CT, p)`:
+
+```python
+# Non-executed ecosystem example — requires: pip install gsw numpy
+import gsw
+import numpy as np
+
+# Example North Pacific CTD station at 35 N, 150 W
+lon, lat = -150.0, 35.0
+p_dbar = np.array([0.0, 100.0, 500.0, 1100.0, 4000.0])  # Gauge pressure (dbar)
+SP = np.array([34.50, 34.35, 34.10, 34.42, 34.68])      # Practical Salinity (PSS-78)
+t_its90 = np.array([19.5, 14.2, 6.4, 3.6, 1.5])         # In situ temperature (ITS-90, deg C)
+
+# Step 1: Convert Practical Salinity -> Absolute Salinity (g/kg) with geographic anomaly
+SA = gsw.SA_from_SP(SP, p_dbar, lon, lat)
+
+# Step 2: Convert in situ temperature -> Conservative Temperature (deg C)
+CT = gsw.CT_from_t(SA, t_its90, p_dbar)
+
+# Step 3: Compute TEOS-10 sound speed (m/s) and geometric depth z (m, positive downward)
+c_teos10 = gsw.sound_speed(SA, CT, p_dbar)
+z_m = -gsw.z_from_p(p_dbar, lat)
+```
+
+**NASA GCMD Keywords:** [ABSOLUTE SALINITY](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/f1964fd8-9ab6-4f36-b761-131ff79a12bc) · [PRACTICAL SALINITY](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/9c778b59-6ed9-442e-897e-c48ce5baa3b0) · [ACOUSTIC VELOCITY](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/e4aae1a4-b4d5-4b13-9cc0-c0df6234ce3b) · [POTENTIAL TEMPERATURE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/e02b0b50-a0f2-4c47-841b-9689fdb99121) · [POTENTIAL DENSITY](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/fe4a246b-4614-422b-8ca5-0481ee417318)
+
+## Ocean Acoustic Stratification and Variability
+
+Imagine dropping a sensor straight down from a tropical research ship to an abyssal plain $5{,}000\,\mathrm{m}$ below. Sunlight warms only the uppermost tens of meters, while winds stir that warm water into a uniform blanket. Beneath that blanket lies a dramatic plunge into cold dark water, followed kilometers deeper by a vast, nearly uniform cold reservoir crushed under immense hydrostatic pressure. That vertical layering—**ocean stratification**—turns the ocean into a giant acoustic lens whose shape changes with latitude, season, weather, and ocean circulation.
+
+### Vertical Sound-Speed Layers and Regional Regimes
+
+A canonical mid-latitude or tropical deep-ocean SSP displays four distinct vertical layers (@fig-ch02-ssp a):
+
+1. **Surface Mixed Layer ($0\text{--}100\,\mathrm{m}$, variable by wind and season):** Wind stress and nighttime convective cooling homogenize temperature and salinity across this layer. Because $T$ and $S$ are nearly constant while pressure increases with depth, sound speed rises gently downward at the isothermal/adiabatic pressure gradient ($\partial c/\partial z \approx +0.016\,\mathrm{m\,s^{-1}\,m^{-1}}$). This positive gradient bends shallow rays gently upward toward the sea surface, forming a **surface duct** that can trap mid- and high-frequency sonar signals over tens of kilometers until rough seas scatter them out. On calm, sunny afternoons, however, solar heating warms the top few meters faster than wind mixes it, creating a shallow negative gradient ($\partial c/\partial z < 0$) right beneath the waves—the classic **afternoon effect** that bends sonar beams sharply downward and opens an acoustic shadow zone near the surface.
+2. **Seasonal and Permanent Thermocline ($\sim 50\text{--}1{,}200\,\mathrm{m}$):** Below the mixed layer, temperature drops rapidly across the **seasonal thermocline** (tens of meters thick in summer, erased by winter storm mixing) and the deeper **permanent (main) thermocline** (extending down to $800\text{--}1{,}200\,\mathrm{m}$). Because thermal cooling overwhelms hydrostatic compression, sound speed decreases steeply with depth ($\partial c/\partial z < 0$), refracting sound rays downward.
+3. **Deep Sound Channel (SOFAR) Axis ($\sim 800\text{--}1{,}300\,\mathrm{m}$ at mid-latitudes):** Where the downward thermal decline finally balances the upward hydrostatic pressure rise ($\partial c/\partial z = 0$), sound speed reaches a global minimum defining the axis of the Sound Fixing and Ranging (SOFAR) channel. Rays traveling near this axis are continuously refracted back toward the minimum from both above and below, forming a natural low-loss waveguide capable of carrying low-frequency acoustic energy across entire ocean basins [@munk1974].
+4. **Deep Isothermal Layer ($\sim 1{,}300\,\mathrm{m}$ to the seafloor):** Below the permanent thermocline, deep ocean temperature changes very little (hovering near $1\text{--}4\,^{\circ}\mathrm{C}$ in the open Atlantic and Pacific), and salinity is nearly uniform. Hydrostatic pressure therefore dominates completely, driving a steady positive gradient $\partial c/\partial z \approx +0.0165\text{--}0.0185\,\mathrm{m\,s^{-1}\,m^{-1}}$. At abyssal depths exceeding roughly $4{,}000\text{--}5{,}000\,\mathrm{m}$, deep sound speed surpasses the surface value—the depth where $c(z_{\mathrm{crit}}) = c(0)$ is called the **critical depth**, enabling deep-cycling **convergence zones** every $50\text{--}65\,\mathrm{km}$ (Chapter 3).
+
+Not every ocean basin follows this mid-latitude template. Two contrasting regional regimes are essential in operational oceanography and acoustics (@fig-ch02-ssp a):
+
+- **Polar and Arctic Basins (Halocline-Controlled, Upward-Refracting):** In the high-latitude Arctic Ocean, surface waters sit near the freezing point of seawater ($-1.6$ to $-1.8\,^{\circ}\mathrm{C}$) and are freshened by river runoff and sea-ice melt ($S \approx 30\text{--}33\,\mathrm{PSU}$). Beneath this cold, fresh surface layer sits a strong **halocline** (sharp vertical salinity increase to $\sim 34.9\,\mathrm{PSU}$) capping warmer Atlantic-derived water ($0$ to $+2\,^{\circ}\mathrm{C}$) at $200\text{--}500\,\mathrm{m}$ depth. Because temperature, salinity, and pressure *all* increase downward through the upper Arctic ocean, there is **no deep sound-speed minimum**—the minimum lies right at the sea surface (or beneath the ice canopy). Every ray bends monotonically upward into the underside of the sea ice, making under-ice scattering the dominant propagation loss in Arctic acoustics.
+- **Warm, Hypersaline Marginal Seas (Mediterranean and Red Seas):** Evaporative basins such as the Mediterranean Sea possess warm, salty deep water ($\sim 13\,^{\circ}\mathrm{C}$, $38.5\,\mathrm{PSU}$ down to $4{,}000\,\mathrm{m}$), eliminating the cold permanent thermocline. Their sound-speed minimum sits shallow (often $100\text{--}300\,\mathrm{m}$ in summer, vanishing in winter) and deep sound speeds climb rapidly past $1{,}540\,\mathrm{m\,s^{-1}}$ by $2{,}500\,\mathrm{m}$ depth.
+
+To provide a clean analytical benchmark for waveguide propagation theory and numerical ray/mode models, Walter H. Munk [-@munk1974] introduced the canonical **Munk profile** for an exponentially stratified mid-latitude ocean:
+
+$$
+c(z) = c_{a}\left[1 + \varepsilon\left(\tilde{z} + e^{-\tilde{z}} - 1\right)\right], \qquad \tilde{z} = \frac{2(z - z_{a})}{B}
+$$
+
+where $c(z)$ is sound speed at depth $z$ in $\mathrm{m\,s^{-1}}$, $c_{a}$ is the axial minimum sound speed in $\mathrm{m\,s^{-1}}$ (canonically $1{,}500\,\mathrm{m\,s^{-1}}$ in Munk's original paper, or tuned to a basin minimum such as $1{,}483\,\mathrm{m\,s^{-1}}$), $z_{a}$ is the SOFAR channel axis depth in $\mathrm{m}$ (canonically $1{,}300\,\mathrm{m}$), $B$ is the thermocline scale depth in $\mathrm{m}$ (canonically $1{,}300\,\mathrm{m}$), $\tilde{z}$ is dimensionless scaled depth relative to the axis, and $\varepsilon$ is the dimensionless perturbation coefficient (canonically $\varepsilon = 7.37 \times 10^{-3}$, chosen so that the deep asymptotic gradient $2\varepsilon c_{a}/B \approx 0.017\,\mathrm{s}^{-1}$ matches the hydrostatic pressure gradient of seawater).
+
+![Seawater sound-speed structure, equation intercomparison, and bubbly-water physics generated offline by `code/ch02_sound_speed_equations.py`. (a) Representative mid-latitude Atlantic-like profile with canonical Munk [-@munk1974] comparison, warm hypersaline Mediterranean profile, and upward-refracting Arctic profile. (b) Residuals $\Delta c = c_{\mathrm{eq}} - c_{\mathrm{Del\,Grosso}}$ along the mid-latitude profile, showing agreement within $\pm 0.2\,\mathrm{m\,s^{-1}}$ for Leroy et al. [-@ch02_leroy2008], the classic $+0.65\,\mathrm{m\,s^{-1}}$ deep-ocean bias of Chen & Millero [-@ch02_chen1977] / UNESCO [-@ch02_fofonoff1983], and rapid divergence when Medwin [-@ch02_medwin1975] is extrapolated past its $1{,}000\,\mathrm{m}$ limit. (c) Wood's [-@ch02_wood1941] equation demonstrating how tiny near-surface air-bubble void fractions ($\chi = 10^{-4}\text{--}10^{-2}$) collapse effective low-frequency sound speed below that of pure air.](../figures/fig02_sound_speed_profiles_and_equations.png){#fig-ch02-ssp}
+
+**NASA GCMD Keywords:** [OCEAN TEMPERATURE PROFILES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/f952e80e-77de-4dc8-aa6b-0f3be186aba5) · [THERMOCLINE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/68772b70-e493-48d5-b063-00b9d2dd4078) · [HALOCLINE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/04305c55-14f0-42a3-a099-79eb326946d7) · [OCEAN MIXED LAYER](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/64074461-95d0-4538-869a-0114e39216aa) · [PYCNOCLINE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/2ad73f85-8bad-4e5a-a902-e83eee910b5e) · [ACOUSTIC VELOCITY](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/e4aae1a4-b4d5-4b13-9cc0-c0df6234ce3b)
+
+### Dynamic Variability: Eddies, Fronts, Internal Waves, and Surface Bubbles
+
+A single vertical profile $c(z)$ is only an instantaneous snapshot. The real ocean is a restless four-dimensional fluid $c(x, y, z, t)$ perturbed across spatial scales from millimeters to hundreds of kilometers:
+
+- **Oceanic Fronts and Mesoscale Eddies ($10\text{--}300\,\mathrm{km}$, days to months):** Along western boundary currents such as the Gulf Stream and Kuroshio, sharp **fronts** separate warm subtropical water from cold subpolar water across just $10\text{--}30\,\mathrm{km}$, creating horizontal sound-speed jumps of $20\text{--}40\,\mathrm{m\,s^{-1}}$ and shifting the SOFAR axis vertically by hundreds of meters. Pinched-off **mesoscale eddies** (warm-core anticyclonic rings and cold-core cyclonic rings, $50\text{--}200\,\mathrm{km}$ wide) depress or elevate isotherms by $100\text{--}400\,\mathrm{m}$, acting as giant horizontal lenses that deflect long-range acoustic rays laterally and shift convergence-zone ranges by kilometers.
+- **Internal Gravity Waves and Shelf Solitons ($100\,\mathrm{m}\text{--}10\,\mathrm{km}$, minutes to hours):** Because ocean density increases with depth, fluid parcels displaced vertically oscillate around their equilibrium depth at the buoyancy (Brunt-Väisälä) frequency $N$. In the open ocean, a broadband background of **internal waves** described statistically by the Garrett-Munk spectrum [@ch02_garrett1975] vertically heaves the thermocline by $5\text{--}20\,\mathrm{m}$, inducing fluctuating sound-speed anomalies of $0.5\text{--}2\,\mathrm{m\,s^{-1}}$ that scatter acoustic phase and cause signal fading. On continental shelves, strong tidal flows over shelf breaks launch packets of large-amplitude nonlinear **internal solitons** that depress the thermocline by $20\text{--}60\,\mathrm{m}$ within minutes—producing dramatic, rapid refraction artifacts on multibeam echo sounders (MBES) and horizontal mode coupling in shallow-water sonar [@jensen2011].
+- **Near-Surface Bubble Clouds (Wood's Equation):** Breaking wind waves and ship hulls inject dense plumes of microscopic air bubbles into the upper $1\text{--}10\,\mathrm{m}$ of the ocean. Even an almost invisible trace of entrained air dramatically alters sound speed because a bubbly mixture inherits the **high inertia (density) of liquid water** combined with the **high compressibility (softness) of air**. At acoustic frequencies well below the Minnaert resonance frequency of individual bubbles ($f \ll f_{0}$, where $f_{0} \approx 3.26/a_{\mathrm{mm}}\,\mathrm{kHz}$ at the sea surface for bubble radius $a_{\mathrm{mm}}$ in millimeters), Albert B. Wood [-@ch02_wood1941] derived the effective mixture sound speed $c_{\mathrm{eff}}$ from volume-averaged density and compressibility:
+
+$$
+c_{\mathrm{eff}} = \frac{1}{\sqrt{\rho_{\mathrm{eff}}\,\kappa_{\mathrm{eff}}}} = \left\{\left[(1 - \chi)\,\rho_{w} + \chi\,\rho_{g}\right]\left[\frac{1 - \chi}{\rho_{w}\,c_{w}^{2}} + \frac{\chi}{\gamma\,P_{0}}\right]\right\}^{-1/2}
+$$
+
+where $c_{\mathrm{eff}}$ is effective low-frequency sound speed in $\mathrm{m\,s^{-1}}$, $\chi$ is the dimensionless gas void fraction ($0 \le \chi < 1$, volume of gas per unit mixture volume), $\rho_{w}$ is bubble-free seawater density in $\mathrm{kg\,m^{-3}}$, $\rho_{g}$ is gas density at ambient pressure in $\mathrm{kg\,m^{-3}}$, $c_{w}$ is bubble-free seawater sound speed in $\mathrm{m\,s^{-1}}$, $\gamma$ is the gas polytropic exponent ($1.4$ for adiabatic compression of larger bubbles; $1.0$ for isothermal compression of very small bubbles), and $P_{0}$ is ambient static pressure in $\mathrm{Pa}$ ($P_{0} = P_{\mathrm{atm}} + \rho_{w} g z$).
+
+The numbers are astonishing (@fig-ch02-ssp c): at the sea surface ($P_{0} = 101{,}325\,\mathrm{Pa}$, $\gamma = 1.4$), a void fraction of just $\chi = 10^{-4}$ ($0.01\%$ air by volume—equivalent to a single pea-sized volume of air dispersed across $10\,\mathrm{liters}$ of water) drops sound speed from $1{,}500\,\mathrm{m\,s^{-1}}$ down to **$926\,\mathrm{m\,s^{-1}}$**. At $\chi = 10^{-3}$ ($0.1\%$ air), $c_{\mathrm{eff}}$ falls to $361\,\mathrm{m\,s^{-1}}$, and at $\chi = 10^{-2}$ ($1\%$ air, typical inside breaking whitecaps or ship wakes), $c_{\mathrm{eff}}$ collapses to **$118\,\mathrm{m\,s^{-1}}$—nearly three times slower than sound in pure air!** Near and above bubble resonance ($f \gtrsim f_{0}$), bubbles also cause intense phase dispersion and acoustic attenuation modeled by the bubbly-liquid dispersion theory of Commander and Prosperetti [-@ch02_commander1989], explaining why hull-generated bubble sweepdown can completely blind shipboard sonars in heavy seas (Chapter 16).
+
+**NASA GCMD Keywords:** [MESOSCALE EDDIES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/fc95c990-47cb-4087-a08f-235dd1eb1260) · [FRONTS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/22b339b5-1af5-46e3-8191-d93729001eeb) · [WATER MASSES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/113edd07-7b1a-4082-b054-b58d3f23b93a) · [TURBULENCE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/b9f343a1-0b8d-4e88-91bc-21f5d551963f) · [WIND WAVES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/0c9adb35-b203-42d7-8ccf-b7f2079db7ce) · [ACOUSTIC SCATTERING](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/b4a924bb-0d42-4169-bad7-3856f69f0c4a)
+
+## Measuring Sound Speed at Sea and Global Ocean Archives
+
+Because sound speed shifts continuously with weather, tides, fronts, and eddies, accurate sonar mapping, underwater positioning, and propagation modeling require measuring $c(z)$ directly in the field—or retrieving climatological and assimilative forecasts when in situ casts are unavailable. Field acousticians choose between two complementary strategies: **indirect** profiling (measuring conductivity, temperature, and pressure, then computing $c$ via TEOS-10 or empirical formulas) and **direct** profiling (timing an ultrasonic pulse across a calibrated millimeter-to-centimeter path in seawater).
+
+### Direct and Indirect Profiling Instruments
+
+Each profiling system balances accuracy, depth reach, vessel speed constraints, and operational cost (@tbl-ch02-instruments):
+
+- **Conductivity, Temperature, and Depth (CTD) Rosettes:** The gold standard of physical oceanography is a wire-lowered CTD frame—exemplified by the Sea-Bird Scientific SBE 911plus—paired with Niskin water-sampling bottles. A fast-response thermistor measures temperature to $\pm 0.001\,^{\circ}\mathrm{C}$, a borosilicate glass conductivity cell measures electrical conductivity to derive salinity to $\pm 0.003\,\mathrm{PSU}$, and a quartz Paroscientific Digiquartz pressure gauge resolves depth to $< 0.1\,\mathrm{m}$. Together these yield derived sound speed accurate to $\pm 0.02\text{--}0.05\,\mathrm{m\,s^{-1}}$ down to $6{,}800\text{--}10{,}500\,\mathrm{m}$. However, CTD profiling requires halting the vessel ("on station") for $1\text{--}4$ hours in deep water, and fast descent through sharp thermoclines causes **salinity spiking**: because the thermistor and conductivity cell have slightly different response times and the glass conductivity cell stores heat (**thermal inertia lag**), mismatched $T$ and $C$ readings create artificial spikes in computed salinity unless corrected by dynamic thermal-lag filtering [@ch02_lueck1990].
+- **Expendable Bathythermographs (XBTs) and Expendable CTDs (XCTDs):** Developed originally by Sippican (now Lockheed Martin), XBTs allow vessels underway at full cruising speed ($10\text{--}20\,\mathrm{kt}$) to drop a weighted, streamlined probe connected to the ship by hair-thin copper wire. An XBT measures only temperature versus elapsed fall time (estimating depth from an empirical fall-rate equation $z(t) = a t - b t^{2}$ and assuming climatological salinity), costing roughly USD 70--100 per probe and reaching $460\text{--}1{,}830\,\mathrm{m}$ depending on probe model (e.g., T-4, T-5, T-7, Deep Blue). XCTDs add a conductivity cell for simultaneous salinity profiling (roughly USD 800--1,000 per probe) in fresh/estuarine or polar waters where salinity gradients matter. A critical metrological lesson from global climate archives is that historical XBT probes suffered systematic **fall-rate depth biases and thermal offsets** varying with probe type, manufacturing era, and water viscosity; rigorous multi-decadal correction schemes by Gouretski and Reseghetti [-@ch02_gouretski2010] and Cheng et al. [-@ch02_cheng2014] were required to reconcile XBT records with CTD and Argo observations.
+- **Direct Sound Velocity Profilers (SVPs) and Expendable Sound Velocimeters (XSVs):** Direct SVPs measure sound speed physically rather than thermodynamically, eliminating salinity-equation assumptions and thermal-lag spiking. Early designs used the **sing-around** principle (an acoustic pulse arriving at the receiver immediately triggers the next transmitted pulse, making repetition frequency proportional to $c$); modern high-accuracy SVPs—such as Teledyne Valeport's miniSVP and SWiFT SVP, or AML Oceanographic's Base.X and X2change sensors—use digital **time-of-flight** measurement of a $\sim 2\text{--}2.5\,\mathrm{MHz}$ ultrasonic pulse bounced off an Invar/carbon-fiber-spaced reflector across a fixed path length $L \approx 5\text{--}10\,\mathrm{cm}$, achieving $\pm 0.02\text{--}0.025\,\mathrm{m\,s^{-1}}$ accuracy at $20\text{--}60\,\mathrm{Hz}$ sampling rates. Ship-launched XSVs combine time-of-flight velocimetry with expendable wire deployment for rapid underway profiling.
+- **Moving Vessel Profilers (MVPs):** Engineered by ODIM Brooke Ocean (now part of Kongsberg Maritime), an MVP is a computer-controlled high-speed winch mounted on the stern of a hydrographic vessel. While the ship steams continuously at $6\text{--}12\,\mathrm{kt}$, the MVP free-falls a streamlined fish carrying an SVP or CTD down to $200\text{--}2{,}000\,\mathrm{m}$, brakes smoothly before the seabed, and reels it back aboard every $15\text{--}30$ minutes—delivering dense, high-accuracy sound-speed transects without stopping the survey vessel.
+- **Hull-Mounted Surface Sound-Speed Probes and Thermosalinographs (TSGs):** Every modern MBES vessel mounts a continuous sound-velocity sensor (such as a Valeport miniSVS or AML Micro.X) directly adjacent to the hull transducer face (often cross-checked against an underway TSG like the Sea-Bird SBE 21). Why is this tiny surface sensor mission-critical? Electronic phased-array beamforming calculates steering angles directly from the sound speed *at the transducer face* $c(z_{\mathrm{tx}})$; even a $1.5\,\mathrm{m\,s^{-1}}$ error at the hull skews outer swath beams and bends a flat seafloor into a systematic "smile" or "frown" artifact on bathymetric charts (Chapter 6).
+
+| Instrument Class | Measured Quantity | Accuracy in $c$ ($\mathrm{m\,s^{-1}}$) | Max Depth ($\mathrm{m}$) | Vessel Mode | Representative Hardware & Key Trade-Offs |
+|:---|:---|:---|:---|:---|:---|
+| Wire-lowered CTD | $C, T, P$ (via TEOS-10) | $\pm 0.02\text{--}0.05$ | $6{,}800\text{--}10{,}500$ | Stopped | Sea-Bird SBE 911plus; highest thermodynamic accuracy; slow; needs thermal-lag correction [@ch02_lueck1990] |
+| Direct SVP (TOF) | Travel time $t$, $P$ | $\pm 0.02\text{--}0.03$ | $500\text{--}6{,}000$ | Stopped / slow | Teledyne Valeport miniSVP/SWiFT, AML Base.X; direct $c$, zero salinity spiking; biofouling care |
+| Moving Vessel Profiler (MVP) | SVP / CTD on free-fall fish | $\pm 0.03\text{--}0.05$ | $200\text{--}2{,}000$ | $6\text{--}12\,\mathrm{kt}$ ($3\text{--}6\,\mathrm{m\,s^{-1}}$) | Kongsberg (ODIM) MVP200/300/800; dense underway casts; high cost & stern deck footprint |
+| XBT / XCTD / XSV | $T(t)$, $C,T(t)$, $c(t)$ | $\pm 0.5\text{--}2.0$ (XBT); $\pm 0.25$ (XSV) | $460\text{--}2{,}000$ | $10\text{--}20\,\mathrm{kt}$ ($5\text{--}10\,\mathrm{m\,s^{-1}}$) | Lockheed Martin Sippican; rapid, no winch; consumable; XBT needs fall-rate fix [@ch02_cheng2014] |
+| Hull SVS / TSG | Direct $c(z_{\mathrm{tx}})$ or $T, C$ | $\pm 0.02$ | $2\text{--}10$ (draft) | Continuous | Valeport miniSVS, Sea-Bird SBE 21 TSG; mandatory for MBES beamforming; bubble-sensitive |
+
+: Operational comparison of marine sound-speed profiling instruments used in oceanography, hydrography, and sonar operations (`kt` = knots, $1\,\mathrm{kt} = 0.5144\,\mathrm{m\,s^{-1}}$; TOF = time of flight; SVS = surface sound velocity sensor). {#tbl-ch02-instruments tbl-colwidths="[18,16,14,13,13,26]"}
+
+**NASA GCMD Keywords:** [CTD](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/01cc0beb-7c9a-40ed-ad86-0661b41aee53) · [XBT](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/a76dd88f-8a2b-4bd2-867d-5b562b7b4f0d) · [BATHYTHERMOGRAPHS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/92f66be9-30e6-4d0e-b4a8-631fe9341b25) · [THERMOSALINOGRAPHS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/4d3420c1-c7dc-4320-a315-026066debbd6) · [SALINOMETERS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/ed79ec7b-a2df-4948-9877-b75e1fcb8782) · [MBES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/465e0298-da06-4bd8-bc57-b167a5253793)
+
+### Autonomous Arrays, Climatologies, and Operational Ocean Models
+
+When planning a cruise, initializing a sonar performance model, or modeling basin-scale whale detection ranges where no shipboard cast exists, engineers rely on three tiers of global oceanographic infrastructure:
+
+1. **The Global Argo Profiling Float Array:** Since 1999, an international consortium has maintained roughly $3{,}800\text{--}4{,}000$ autonomous buoyancy-driven floats drifting at $1{,}000\,\mathrm{m}$ parking depth and profiling from $2{,}000\,\mathrm{m}$ to the surface every $10$ days, transmitting CTD profiles via satellite within hours [@ch02_wong2020]. Having surpassed two million profiles by 2019 (and now well over three million), **Core Argo** revolutionized upper-ocean acoustic forecasting; the expanding **Deep Argo** fleet now profiles down to $4{,}000\text{--}6{,}000\,\mathrm{m}$ to resolve abyssal warming and deep-water sound-speed changes.
+2. **World Ocean Atlas 2023 (WOA23):** Maintained by the National Oceanic and Atmospheric Administration (NOAA) National Centers for Environmental Information (NCEI), WOA23 compiles quality-controlled historical CTD, XBT, bottle, and Argo observations onto standardized $0.25^{\circ}$ and $1^{\circ}$ monthly, seasonal, and annual climatological grids across $102$ depth levels down to $5{,}500\,\mathrm{m}$. WOA23 provides the default climatological background SSP for mission planning, though climatological averaging smooths out sharp fronts, eddies, and diurnal mixed layers.
+3. **Assimilative Operational Ocean Models:** To capture *today's* mesoscale eddies and frontal positions rather than multi-decade averages, operational acoustics teams draw daily 3-D $(T, S)$ nowcasts and multi-day forecasts from eddy-resolving global circulation models that assimilate satellite altimetry, sea surface temperature (SST), and Argo floats—most prominently the **Hybrid Coordinate Ocean Model (HYCOM)** ($1/12^{\circ} \approx 9\,\mathrm{km}$ horizontal resolution) and the European **Copernicus Marine Environment Monitoring Service (CMEMS)** global ocean physics analysis and forecast products ($1/12^{\circ}$, $50$ vertical levels).
+
+**NASA GCMD Keywords:** [Argo-Float](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/platforms/664e984c-b02d-4516-95b5-2afe0b56d7f7) · [Ships](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/platforms/1bb21d0f-bf48-42b5-8e09-cc0d58407e4a) · [MOORINGS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/platforms/fbcd0c2b-f8ac-4199-9a37-5e7a39150730) · [DOC/NOAA/NESDIS/NCEI](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/e59896e0-3b4d-43ea-9348-f1f456305d05) · [SEA SURFACE TEMPERATURE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/bd24a9a9-7d52-4c29-b2a0-6cefd216ae78)
+
+## Snell's Law, Vertical Gradient Curvature, and Acoustic Refraction
+
+Why does a $2\%$ change in sound speed bend an underwater sound beam so dramatically? Picture a wide line of soldiers marching side-by-side at an angle from firm pavement onto soft sand. The soldiers who step onto the sand first slow down while their comrades still on pavement march faster—causing the entire line to pivot toward the slower medium. An acoustic wavefront behaves identically: whenever sound speed varies with depth $c(z)$, the part of the wavefront in faster water pulls ahead of the part in slower water, continuously bending the propagation path (the **ray**) **toward the region of lower sound speed**.
+
+In a horizontally stratified ocean where sound speed depends only on depth $z$, matching wavefront phase across horizontal layers yields **Snell's law** of acoustics [@jensen2011; @lurton2010]:
+
+$$
+\frac{\cos\theta(z)}{c(z)} = \frac{\cos\theta_{0}}{c(z_{0})} = a = \mathrm{const}
+$$
+
+where $\theta(z)$ is the **grazing angle** of the acoustic ray relative to the horizontal plane in $\mathrm{rad}$ (note that ocean acoustics conventionally measures $\theta$ from the horizontal, whereas optics measures incidence from the vertical, swapping $\sin$ for $\cos$), $c(z)$ is local sound speed at depth $z$ in $\mathrm{m\,s^{-1}}$, $\theta_{0}$ and $c(z_{0})$ are the launch grazing angle and sound speed at source depth $z_{0}$, and $a$ is the constant **ray parameter** (horizontal slowness) in $\mathrm{s\,m^{-1}}$.
+
+Immediately, Snell's law predicts **turning points**: whenever a ray enters progressively faster water until $c(z_{\mathrm{turn}}) = 1/a = c(z_{0})/\cos\theta_{0}$, $\cos\theta(z_{\mathrm{turn}}) = 1$, meaning $\theta = 0$—the ray becomes purely horizontal and curves smoothly back toward slower water without ever hitting a physical boundary!
+
+In any layer with a constant vertical sound-speed gradient $g = dc/dz$ (in $\mathrm{s}^{-1}$, i.e., $\mathrm{m\,s^{-1}\,m^{-1}}$), acoustic rays trace **exact circular arcs** with radius of curvature $R$:
+
+$$
+R = \frac{1}{|a\,g|} = \frac{c(z_{0})}{|g|\cos\theta_{0}}
+$$
+
+where $R$ is the ray radius of curvature in $\mathrm{m}$, $a = \cos\theta_{0}/c(z_{0})$ is the ray parameter in $\mathrm{s\,m^{-1}}$, and $g = dc/dz$ is the constant vertical sound-speed gradient in $\mathrm{s}^{-1}$. For nearly horizontal rays ($\cos\theta_{0} \approx 1$), this simplifies to the celebrated rule of thumb $R \approx c_{0}/|g|$.
+
+::: {.callout-note collapse="true" title="Mathematical Deep Dive: Deriving Circular-Arc Ray Curvature from Snell's Law"}
+
+Along a ray parameterized by arc length $s$ (with horizontal range $r(s)$ and depth $z(s)$ positive downward), local ray geometry gives $dz/ds = \sin\theta$ and $dr/ds = \cos\theta$. Differentiating Snell's law $\cos\theta(z) = a\,c(z)$ with respect to arc length $s$ yields:
+
+$$
+-\sin\theta\,\frac{d\theta}{ds} = a\,\frac{dc}{dz}\,\frac{dz}{ds} = a\,g\,\sin\theta
+$$
+
+Dividing both sides by $-\sin\theta$ (for non-horizontal segments, and holding continuously at $\theta = 0$) gives the signed ray curvature $\kappa_{\mathrm{ray}}$:
+
+$$
+\kappa_{\mathrm{ray}} = \frac{d\theta}{ds} = -a\,g = -\frac{g\,\cos\theta_{0}}{c(z_{0})}
+$$
+
+Because $a$ is strictly constant along the ray, a layer with constant gradient $g = dc/dz$ has strictly **constant curvature** $\kappa_{\mathrm{ray}}$ (in $\mathrm{m^{-1}}$), which uniquely defines a **circular arc** of radius $R = 1/|\kappa_{\mathrm{ray}}| = c(z_{0})/(|g|\cos\theta_{0})$. Notice the sign:
+- When $g > 0$ (sound speed increases with depth, as in a mixed-layer surface duct or the deep isothermal layer), $d\theta/ds < 0$, so rays curve **upward** (toward shallower, slower water).
+- When $g < 0$ (sound speed decreases with depth, as in the main thermocline or an afternoon solar-heated surface layer), $d\theta/ds > 0$, so rays curve **downward** (toward deeper, slower water).
+
+As a concrete numerical check: in the deep isothermal layer ($c_{0} \approx 1{,}500\,\mathrm{m\,s^{-1}}$, $g \approx +0.017\,\mathrm{s}^{-1}$), a nearly horizontal ray curves gently upward with radius $R \approx 1{,}500 / 0.017 \approx 88\,\mathrm{km}$—tight enough to turn deep-diving SOFAR rays smoothly back up before reaching a $5\,\mathrm{km}$ abyssal plain! Conversely, inside a sharp summer thermocline ($g \approx -0.30\,\mathrm{s}^{-1}$), rays bend steeply downward with a tight radius of only $R \approx 5\,\mathrm{km}$, rapidly sweeping sonar energy down into the abyss.
+:::
+
+These two signs of curvature explain four cornerstone operational phenomena:
+
+1. **Surface Duct Trapping ($g > 0$ in the mixed layer):** Rays launched at grazing angles shallower than the critical duct angle $\theta_{\mathrm{crit}} = \arccos[c(z_{0})/c(z_{\mathrm{base}})]$ (typically $1\text{--}3^{\circ}$) refract upward, reflect off the sea surface, and bounce repeatedly inside the mixed layer.
+2. **Downward Refraction, Shadow Zones, and the Afternoon Effect ($g < 0$):** When a hull-mounted sonar transmits into a negative gradient—either directly beneath a sun-warmed afternoon surface layer or across the sharp base of a mixed layer into the thermocline—rays bend sharply downward. Just below the mixed-layer boundary, the steepest ray trapped in the surface duct splits apart from the shallowest ray plunging into the thermocline, creating a triangular **acoustic shadow zone** practically devoid of direct-path sonar energy—historically exploited by submarines to evade surface-ship detection.
+3. **SOFAR Channel Trapping ($g < 0$ above $z_{a}$, $g > 0$ below $z_{a}$):** Around the deep sound-speed minimum, upward curvature below the axis and downward curvature above the axis form a continuous sinusoidal trapping corridor for rays within roughly $\pm 12\text{--}15^{\circ}$ of horizontal.
+4. **Hydrographic Refraction Errors in Swath Mapping:** Every MBES outer beam (steered $45\text{--}75^{\circ}$ from vertical) must be ray-traced through the measured SSP using Snell's law layer by layer. An unmodeled $1\,\mathrm{m\,s^{-1}}$ sound-speed bias in the water column causes outer-beam refraction errors that quickly violate International Hydrographic Organization (IHO) S-44 depth-accuracy limits (Chapter 6).
+
+**NASA GCMD Keywords:** [ACOUSTIC VELOCITY](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/e4aae1a4-b4d5-4b13-9cc0-c0df6234ce3b) · [ACOUSTIC ATTENUATION/TRANSMISSION](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/025c1e31-1a97-4a30-a887-0b9a5127fd4d) · [ACOUSTIC TOMOGRAPHY](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/1295cf9a-c345-40eb-9b79-82bddc6acf50) · [THERMOCLINE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/68772b70-e493-48d5-b063-00b9d2dd4078) · [OCEAN MIXED LAYER](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/64074461-95d0-4538-869a-0114e39216aa)
+
+## Key People, Companies, and Institutions
+
+Progress in seawater acoustics grew from close collaboration between precision metrologists, theoretical oceanographers, and specialized marine instrument manufacturers:
+
+- **Pioneering Scientists:**
+  - **V. A. Del Grosso (NRL):** Established the benchmark high-pressure laboratory sound-speed measurements and 1974 NRL II equation that withstood decades of basin-scale tomographic validation [@ch02_delgrosso1974; @ch02_dushaw1993].
+  - **Chen-Tung Chen and Frank J. Millero (University of Miami):** Built the high-pressure seawater sound-speed and equation-of-state measurements underpinning EOS-80 / UNESCO (1983) and later co-led the Reference-Composition Salinity Scale of TEOS-10 [@ch02_chen1977; @ch02_millero2008].
+  - **Kenneth V. Mackenzie (U.S. Navy Electronics Laboratory) and Herman Medwin (Naval Postgraduate School):** Distilled complex laboratory datasets into the classic nine-term and six-term sound-speed equations still used worldwide for rapid engineering calculations and acoustics education [@ch02_mackenzie1981; @ch02_medwin1975].
+  - **Wayne D. Wilson (U.S. Naval Ordnance Laboratory):** Published the first widely adopted high-pressure laboratory polynomial sound-speed equation in 1960, catalyzing modern acoustic metrology [@ch02_wilson1960].
+  - **Claude C. Leroy (with Stephen P. Robinson and Mike J. Goldsmith, NPL):** Unified global depth-pressure relationships and produced the 14-term ITS-90 sound-speed equation valid across all world oceans and marginal seas [@ch02_leroy1998; @ch02_leroy2008].
+  - **Rainer Feistel (Leibniz Institute for Baltic Sea Research) and Trevor J. McDougall (University of New South Wales):** Architected the unified TEOS-10 Gibbs-function thermodynamics and the GSW Oceanographic Toolbox [@ch02_feistel2008; @ch02_mcdougall2011].
+  - **Walter H. Munk (Scripps Institution of Oceanography):** Formulated the canonical exponential sound-channel profile [@munk1974], co-developed the Garrett-Munk internal-wave spectrum [@ch02_garrett1975], and pioneered ocean acoustic tomography.
+- **Leading Instrumentation Companies:**
+  - **Sea-Bird Scientific:** Builder of the flagship SBE 911plus CTD, SBE 21 TSG, and Argo float CTD modules that anchor global oceanographic thermohaline metrology.
+  - **Teledyne Valeport:** UK specialist in direct digital time-of-flight SVPs (miniSVP, SWiFT SVP) and hull-mounted surface sound-velocity sensors (miniSVS) ubiquitous on hydrographic vessels and autonomous underwater vehicles (AUVs).
+  - **AML Oceanographic:** Canadian manufacturer of modular time-of-flight sound-velocity and multiparameter profilers (Base.X, Micro.X, and field-swappable X2change sensor heads) used extensively in hydrographic surveying.
+  - **Lockheed Martin (Sippican):** Primary manufacturer of ship- and air-launched expendable profilers (XBT, XCTD, and XSV) deployed across naval, merchant-ship-of-opportunity, and climate-monitoring networks.
+  - **Kongsberg Maritime (ODIM Brooke Ocean):** Developer of the Moving Vessel Profiler (MVP) underway free-fall profiling winch systems integrated directly into modern deep-water multibeam survey ships.
+
+**NASA GCMD Keywords:** [WHOI](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/1fb3e61a-c0b3-4118-ad19-97fc26b0243c) · [SCRIPPS/IOD](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/68e5726e-2521-42e2-9857-518770682d2c) · [DOC/NOAA/NESDIS/NCEI](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/e59896e0-3b4d-43ea-9348-f1f456305d05) · [CTD](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/01cc0beb-7c9a-40ed-ad86-0661b41aee53) · [Argo-Float](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/platforms/664e984c-b02d-4516-95b5-2afe0b56d7f7)
+
+## Further Reading, Wikipedia, and Video Resources
+
+**Primary Scholarly References**
+
+- **Seawater sound-speed equations and TEOS-10 thermodynamics:** Del Grosso [-@ch02_delgrosso1974], Chen and Millero [-@ch02_chen1977], Mackenzie [-@ch02_mackenzie1981], and Leroy, Robinson, and Goldsmith [-@ch02_leroy2008] define the core empirical sound-speed formulations; Dushaw et al. [-@ch02_dushaw1993] resolve the classic deep-ocean discrepancy between UNESCO (1983) and Del Grosso (1974); and Feistel [-@ch02_feistel2008], Millero et al. [-@ch02_millero2008], and McDougall and Barker [-@ch02_mcdougall2011] establish the modern TEOS-10 Gibbs-function standard.
+- **Ocean stratification, bubbly liquids, and in situ observing systems:** Munk [-@munk1974] and Garrett and Munk [-@ch02_garrett1975] anchor sound-channel and internal-wave physics; Wood [-@ch02_wood1941] and Commander and Prosperetti [-@ch02_commander1989] treat acoustic propagation in bubbly liquids; Lueck and Picklo [-@ch02_lueck1990], Gouretski and Reseghetti [-@ch02_gouretski2010], Cheng et al. [-@ch02_cheng2014], and Wong et al. [-@ch02_wong2020] document CTD thermal inertia, XBT bias corrections, and the global Argo array; and Jensen et al. [-@jensen2011], Lurton [-@lurton2010], and Ainslie [-@ainslie2010] provide comprehensive textbook treatments of ocean acoustic refraction.
+
+**Verified Wikipedia Companions**
+
+- *Thermodynamic Origin of Sound Speed in Seawater:* [Speed of sound](https://en.wikipedia.org/wiki/Speed_of_sound).
+- *Empirical and Thermodynamic Sound-Speed Equations:* [TEOS-10](https://en.wikipedia.org/wiki/TEOS-10).
+- *Ocean Acoustic Stratification and Variability:* [Thermocline](https://en.wikipedia.org/wiki/Thermocline), [Halocline](https://en.wikipedia.org/wiki/Halocline), [SOFAR channel](https://en.wikipedia.org/wiki/SOFAR_channel), and [Internal wave](https://en.wikipedia.org/wiki/Internal_wave).
+- *Measuring Sound Speed at Sea and Global Ocean Archives:* [CTD (instrument)](https://en.wikipedia.org/wiki/CTD_(instrument)), [Bathythermograph](https://en.wikipedia.org/wiki/Bathythermograph), and [Argo (oceanography)](https://en.wikipedia.org/wiki/Argo_(oceanography)).
+- *Snell's Law, Vertical Gradient Curvature, and Acoustic Refraction:* [Snell's law](https://en.wikipedia.org/wiki/Snell%27s_law) and [Ocean acoustic tomography](https://en.wikipedia.org/wiki/Ocean_acoustic_tomography).
+
+**Verified Video Resources**
+
+- [360$^{\circ}$ Video: Deploying a CTD Rosette](https://www.youtube.com/watch?v=UzUjtliAYYM) — *Woods Hole Oceanographic Institution* (2019). Shipboard deployment of a CTD rosette and Niskin bottle array aboard R/V *Thomas G. Thompson* (*Measuring Sound Speed at Sea and Global Ocean Archives* section).
+- [Deep Argo](https://www.youtube.com/watch?v=wt0A-myQxnQ) — *usoceangov* (2016). Overview of Deep Argo profiling floats extending global temperature, salinity, and pressure observations below $4{,}000\,\mathrm{m}$ (*Autonomous Arrays, Climatologies, and Operational Ocean Models* section).
+- [Ocean Temperature and Salinity from SPURS-2 Central Mooring Measurements](https://www.youtube.com/watch?v=Qt1BjO94kUs) — *NASAJPLPODAAC* (2020). Time-series animation of upper-ocean temperature and salinity stratification recorded by moored CTD sensors (*Ocean Acoustic Stratification and Variability* section).

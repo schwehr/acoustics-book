@@ -13,6 +13,11 @@ book:
     - part: "Part 0: Introduction"
       chapters:
         - chapters/00-introduction-the-acoustic-ocean.qmd
+    - part: "Part I: Physics of Underwater Sound"
+      chapters:
+        - chapters/01-wave-equation-and-acoustic-fundamentals.qmd
+        - chapters/02-seawater-sound-speed-and-oceanography.qmd
+        - chapters/03-acoustic-propagation-attenuation-scattering-and-noise.qmd
     - references.qmd
 
 bibliography: references.bib

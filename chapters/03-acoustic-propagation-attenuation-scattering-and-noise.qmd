@@ -1,0 +1,472 @@
+# Acoustic Propagation, Attenuation, Scattering, and Ambient Noise
+
+Knowing how fast sound travels through a single parcel of seawater (Chapter 2) tells only half the story of underwater acoustics. Once an acoustic pulse leaves a ship hull, a marine mammal, a hydrophone projector, or a submarine earthquake, the ocean reshapes it continuously across meters to megameters. Sound-speed gradients bend wavefronts into horizontal waveguides or steer them away into silent shadow zones; dissolved salts and viscous friction convert acoustic vibrations into heat at rates that depend dramatically on frequency and ocean acidity; wind-roughened waves, gas-filled fish swimbladders, and layered sediments scatter energy back toward active sonars; and a perpetual chorus of waves, rain, ships, earthquakes, and molecular motion sets the background noise floor against which every receiver must compete.
+
+This chapter develops the complete physics and modeling toolkit for ocean acoustic propagation from beginner intuition to operational numerical engineering. We begin with geometric spreading, deep and shallow sound channels, and surface interference, then derive chemical and viscous sound absorption including the acoustic consequences of ocean acidification. Next, we compare the five principal families of numerical propagation models, analyze boundary and volume scattering, synthesize the canonical ambient-noise spectrum and its multi-decadal anthropogenic shift, and conclude with polar cryoacoustics, basin-scale ocean acoustic tomography, and the scientists and laboratories that built the discipline. Every technical subsection closes with verified concepts from the National Aeronautics and Space Administration (NASA) Global Change Master Directory (GCMD) Keyword Management System (KMS v25.5).
+
+## Spreading Losses, Ocean Sound Channels, and Interference
+
+### Geometric Spreading and Practical Transmission Loss
+
+Imagine dropping a pebble into a calm pond versus inflating a rubber balloon underwater. As the circular ripple on the pond expands outward, its fixed ring of energy stretches over a growing circumference proportional to distance $R$, so energy per unit length drops as $1/R$. Inside a deep, unbounded ocean, an acoustic pulse expands like a spherical balloon whose surface area grows as $4\pi R^{2}$, so intensity drops much faster—as $1/R^{2}$. When the sea surface and seafloor—or refraction inside an ocean sound channel—trap sound vertically within a layer of thickness $H$, the wave cannot expand upward or downward anymore and transitions from a three-dimensional sphere to a two-dimensional expanding cylinder of area $2\pi R H$, slowing the decay back to $1/R$.
+
+Acoustic engineers express this dilution as **transmission loss** ($TL$), the decibel reduction in acoustic intensity relative to a standard reference distance $R_{\mathrm{ref}} = 1\,\mathrm{m}$ from an idealized point source [@urick1983; @ainslie2010]. Combining geometric spreading with intrinsic seawater absorption $\alpha(f)$ gives the canonical propagation budget:
+
+$$
+TL(R, f) = N_{\mathrm{sp}}\log_{10}\!\left(\frac{R}{R_{\mathrm{ref}}}\right) + \alpha(f)\, R_{\mathrm{km}}
+$$
+
+where $TL(R, f)$ is one-way transmission loss in $\mathrm{dB\ re\ } 1\,\mathrm{m}$ (following International Organization for Standardization [ISO] 18405:2017 terminology for propagation loss), $N_{\mathrm{sp}}$ is the dimensionless geometric spreading factor, $R$ is horizontal or slant range in $\mathrm{m}$, $R_{\mathrm{ref}} = 1\,\mathrm{m}$ is the reference range in $\mathrm{m}$, $\alpha(f)$ is the frequency-dependent acoustic absorption coefficient in $\mathrm{dB\,km^{-1}}$ at frequency $f$ in $\mathrm{Hz}$, and $R_{\mathrm{km}} = R / 1000$ is range in $\mathrm{km}$.
+
+Three idealized spreading laws bound real ocean behavior:
+
+1. **Spherical spreading ($N_{\mathrm{sp}} = 20$):** In a homogeneous, unbounded medium—or at short ranges $R \lesssim H$ before rays encounter the sea surface or seafloor—intensity falls as $I(R) \propto R^{-2}$, yielding $TL_{\mathrm{sph}} = 20\log_{10}(R / 1\,\mathrm{m})$, or $6.02\,\mathrm{dB}$ of loss for every doubling of range.
+2. **Cylindrical spreading ($N_{\mathrm{sp}} = 10$):** Beyond a duct-transition range $R_{0}$ (typically on the order of the waveguide thickness $H$, or a few times $H$ in a refracting channel), vertical trapping restricts expansion to horizontal rings. Matching spherical spreading inside $R_{0}$ to cylindrical spreading outside $R_{0}$ yields:
+
+$$
+TL_{\mathrm{cyl}}(R) = 20\log_{10}\!\left(\frac{R_{0}}{R_{\mathrm{ref}}}\right) + 10\log_{10}\!\left(\frac{R}{R_{0}}\right) = 10\log_{10}\!\left(\frac{R_{0} R}{R_{\mathrm{ref}}^{2}}\right), \qquad R \ge R_{0}
+$$
+
+where $TL_{\mathrm{cyl}}(R)$ is waveguide geometric spreading loss in $\mathrm{dB\ re\ } 1\,\mathrm{m}$, $R_{0}$ is the spherical-to-cylindrical transition range in $\mathrm{m}$, $R$ is propagation range in $\mathrm{m}$, and $R_{\mathrm{ref}} = 1\,\mathrm{m}$ is the reference range in $\mathrm{m}$. Each doubling of range beyond $R_{0}$ costs only $3.01\,\mathrm{dB}$ rather than $6.02\,\mathrm{dB}$—a $30\,\mathrm{dB}$ advantage (a factor of $1{,}000$ in acoustic intensity) at $R = 1{,}000\,R_{0}$.
+3. **Practical spreading ($N_{\mathrm{sp}} = 15$):** In shallow coastal waters with leaky, sediment-absorbing seafloors, energy neither expands freely in three dimensions nor stays perfectly trapped in two. Engineers frequently use the empirical compromise $TL_{\mathrm{prac}} = 15\log_{10}(R / 1\,\mathrm{m})$ ($4.52\,\mathrm{dB}$ per range doubling) as a first-order estimate before invoking full wave-propagation models [@urick1983; @ainslie2010].
+
+**NASA GCMD Keywords:** [OCEAN ACOUSTICS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/0517ae1f-7617-4f3b-80cb-649178032825) · [ACOUSTIC ATTENUATION/TRANSMISSION](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/025c1e31-1a97-4a30-a887-0b9a5127fd4d) · [ACOUSTIC VELOCITY](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/e4aae1a4-b4d5-4b13-9cc0-c0df6234ce3b) · [OCEAN PRESSURE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/bfa56100-6fb5-4e49-9633-298fa3b45508)
+
+### Ocean Waveguides: Surface Ducts, the SOFAR Channel, and Convergence Zones
+
+Because seawater sound speed $c(z)$ varies with depth $z$, underwater sound rarely travels in straight lines. By **Snell's law**, an acoustic ray always bends toward regions of *lower* sound speed—just as a marching band turns toward the flank that slows down in mud, or as starlight bends through Earth's atmosphere. Wherever a layer of minimum sound speed sits sandwiched between faster water above and below, sound waves curve back toward the slow core again and again, forming a natural acoustic fiber-optic cable.
+
+Five canonical propagation pathways govern deep and coastal oceans [@urick1983; @ch03_brekhovskikh1991; @jensen2011]:
+
+- **Surface duct (mixed-layer channel):** Wind and wave mixing often create a nearly isothermal upper layer of thickness $H_{\mathrm{sd}}$ ($20\text{--}150\,\mathrm{m}$). Because temperature is constant inside the mixed layer while hydrostatic pressure rises with depth, sound speed increases downward at the adiabatic pressure gradient $g_{c} = dc/dz \approx +0.016\,\mathrm{s^{-1}}$ ($+1.6\,\mathrm{m\,s^{-1}}$ per $100\,\mathrm{m}$). Shallow-angle rays bend upward, reflect off the sea surface, and skip repeatedly along the surface duct. However, waves whose wavelength $\lambda$ is too large cannot fit inside the thin duct; trapped propagation requires frequencies exceeding the **surface-duct cutoff frequency** $f_{\mathrm{cut}}$ [@urick1983]:
+
+$$
+f_{\mathrm{cut}} \approx \frac{9\, c_{0}}{16\, H_{\mathrm{sd}} \sqrt{2\, g_{c}\, H_{\mathrm{sd}} / c_{0}}}
+$$
+
+where $f_{\mathrm{cut}}$ is the approximate lowest trapped-mode frequency in a linear-gradient surface duct in $\mathrm{Hz}$ (the Wentzel–Kramers–Brillouin [WKB] phase-integral result $9/16 = 0.5625$, within $1.1\%$ of the exact Airy-function coefficient $|a_{1}|^{3/2}/(2\pi) \approx 0.569$ for first Airy zero $|a_{1}| \approx 2.338$), $c_{0}$ is surface sound speed in $\mathrm{m\,s^{-1}}$, $H_{\mathrm{sd}}$ is mixed-layer thickness in $\mathrm{m}$, and $g_{c} = dc/dz$ is the vertical sound-speed gradient in $\mathrm{s^{-1}}$. For $H_{\mathrm{sd}} = 50\,\mathrm{m}$, $c_{0} = 1500\,\mathrm{m\,s^{-1}}$, and $g_{c} = 0.016\,\mathrm{s^{-1}}$, $f_{\mathrm{cut}} \approx 520\,\mathrm{Hz}$; a $100\,\mathrm{m}$ winter mixed layer lowers $f_{\mathrm{cut}}$ to $\sim 185\,\mathrm{Hz}$. Below $f_{\mathrm{cut}}$, sound leaks rapidly downward into the thermocline.
+
+- **SOFAR channel / Deep Sound Channel (DSC):** Below the mixed layer, falling temperature through the main thermocline reduces sound speed until increasing hydrostatic pressure in the cold abyss reverses the trend. The resulting sound-speed minimum—typically near $800\text{--}1{,}300\,\mathrm{m}$ depth at mid-latitudes—defines the **Sound Fixing and Ranging (SOFAR)** channel, also called the **deep sound channel (DSC)**, discovered independently by Maurice Ewing and J. Lamar Worzel [-@ewing1948] in the Atlantic and by Leonid Brekhovskikh and colleagues in the Pacific. Walter Munk [-@munk1974] parameterized this canonical deep-ocean sound-speed profile (SSP) in closed analytical form:
+
+$$
+c(z) = c_{1}\!\left[1 + \varepsilon\left(\eta + e^{-\eta} - 1\right)\right], \qquad \eta = \frac{2(z - z_{1})}{B}
+$$
+
+where $c(z)$ is sound speed at depth $z$ in $\mathrm{m\,s^{-1}}$, $z$ is depth positive downward in $\mathrm{m}$, $z_{1} = 1300\,\mathrm{m}$ is the SOFAR channel axis depth in $\mathrm{m}$, $c_{1} = 1500\,\mathrm{m\,s^{-1}}$ is the minimum sound speed on the axis in $\mathrm{m\,s^{-1}}$, $B = 1300\,\mathrm{m}$ is the thermocline scale depth in $\mathrm{m}$, $\varepsilon = 0.00737$ is the dimensionless stratification perturbation constant, and $\eta$ is dimensionless stretched depth. Rays launched within a critical angle $\theta_{\mathrm{crit}} = \arccos(c(z_{s}) / c_{\max})$ cycle endlessly between upper and lower turning points as purely **refracted–refracted (RR)** paths without ever suffering sea-surface or seafloor reflection loss (@fig-ch03-sofar). Interestingly, steep RR rays that loop far above and below the axis travel *faster* in horizontal average speed than axial rays because they spend most of their cycle in higher-sound-speed water; consequently, an impulsive SOFAR explosion arrives as a long crescendo ending in a sharp axial finale [@ewing1948; @munk1974].
+
+- **Convergence zones (CZ):** When deep abyssal water is sufficiently deep that bottom sound speed exceeds surface sound speed ($c(z_{\mathrm{bot}}) > c(0)$), the depth where $c(z_{\mathrm{conj}}) = c(0)$ is called the **conjugate depth**, and the water column below $z_{\mathrm{conj}}$ provides **depth excess**. Steep rays from a near-surface source refract back upward in the depth-excess layer without touching the seafloor and refocus near the surface in annular rings of intense acoustic energy called **convergence zones (CZ)** spaced roughly $50\text{--}65\,\mathrm{km}$ apart (about $63.3\,\mathrm{km}$ per full steep RR loop in @fig-ch03-sofar). Each CZ ring is only a few kilometers wide and can boost received signal levels by $10\text{--}20\,\mathrm{dB}$ above spherical spreading.
+
+- **Reliable Acoustic Path (RAP) and bottom bounce:** Between the direct path and the first CZ lies a deep refractive **shadow zone** where near-surface sources illuminate the upper ocean only weakly via diffraction or bottom-reflected rays. A receiver moored deep below the conjugate depth (near the abyssal seafloor), however, sits in direct, steeply angled, low-refraction line of sight to surface vessels out to ranges of $20\text{--}35\,\mathrm{km}$. This clean, predictable slant path is the **reliable acoustic path (RAP)**, prized for deep-ocean passive surveillance and acoustic navigation. At steeper grazing angles ($|\theta_{0}| > 14.9^{\circ}$ in @fig-ch03-sofar), rays strike both boundaries as **surface-reflected bottom-reflected (SRBR)** or **bottom-bounce** paths, incurring heavy reflection losses at every seafloor interaction, while rays between $14.4^{\circ}$ and $14.9^{\circ}$ form **refracted surface-reflected (RSR)** paths that kiss the sea surface yet still clear the abyssal floor.
+
+- **Shadow zones and caustics:** Whenever a downward-refracting thermocline sits immediately beneath a shallow source, rays curve away from a silent **shadow zone** into which geometric ray theory predicts zero intensity (though diffracted waves and scattered energy still leak weakly across the boundary). Conversely, where neighboring rays cross and form an envelope tangent to a ray family, ray tube area collapses to zero and geometric theory predicts an infinite intensity spike—an acoustic **caustic** (the underwater cousin of bright shimmering light bands on the bottom of a swimming pool). Real finite-frequency wavefields remain finite at caustics, exhibiting Airy-function diffraction fringes and a $-\pi/2$ phase shift each time a ray touches a caustic [@ch03_brekhovskikh1991; @jensen2011].
+
+![Canonical Munk (1974) mid-latitude sound-speed profile (a) showing the SOFAR axis at $1300\,\mathrm{m}$, conjugate depth near $4800\,\mathrm{m}$, and abyssal depth excess, paired with fourth-order Runge–Kutta (RK4) ray tracing (b) for a source on the axis out to $150\,\mathrm{km}$, illustrating ducted RR rays, steep convergence-zone loops ($\Delta R \approx 63.3\,\mathrm{km}$), surface-reflected RSR paths, and SRBR bottom-bounce paths. Generated offline by `code/ch03_propagation_absorption_wenz.py`.](../figures/fig03_sofar_ray_tracing.png){#fig-ch03-sofar}
+
+::: {.callout-note collapse="true" title="Mathematical Deep Dive: Canonical Ray Equations, Snell's Invariant, and Caustics"}
+
+Starting from the high-frequency eikonal approximation to the Helmholtz equation, $|\nabla\tau(\mathbf{x})|^{2} = c(\mathbf{x})^{-2}$, where $\tau(\mathbf{x})$ is acoustic travel time in $\mathrm{s}$ and $c(\mathbf{x})$ is local sound speed in $\mathrm{m\,s^{-1}}$, rays are curves orthogonal to constant-phase wavefronts parameterized by arc length $s$ (in $\mathrm{m}$). Defining the slowness vector $\mathbf{p} = \nabla\tau = (\xi, \zeta)$ in a range-independent ocean $c = c(z)$ with horizontal slowness $\xi = \cos\theta / c(z)$ and vertical slowness $\zeta = \sin\theta / c(z)$ (both in $\mathrm{s\,m^{-1}}$, with $\theta$ the grazing angle positive downward in $\mathrm{rad}$), the ray equations form a singularity-free first-order Hamiltonian system [@jensen2011]:
+
+$$
+\frac{dr}{ds} = c(z)\,\xi, \qquad \frac{dz}{ds} = c(z)\,\zeta, \qquad \frac{d\xi}{ds} = 0, \qquad \frac{d\zeta}{ds} = -\frac{1}{c(z)^{2}}\frac{dc}{dz}
+$$
+
+where $r$ is horizontal range in $\mathrm{m}$, $z$ is depth positive downward in $\mathrm{m}$, $s$ is arc length along the ray in $\mathrm{m}$, $c(z)$ is sound speed in $\mathrm{m\,s^{-1}}$, and $dc/dz$ is the vertical sound-speed gradient in $\mathrm{s^{-1}}$. Because $d\xi/ds = 0$, the horizontal slowness $\xi = \cos\theta(z)/c(z) = \cos\theta_{0}/c(z_{s})$ is conserved identically along the entire ray—this is **Snell's law**. Differentiating $\xi^{2} + \zeta^{2}$ with respect to $s$ confirms exact conservation of the eikonal identity $\xi^{2} + \zeta^{2} = c(z)^{-2}$.
+
+At any **turning point** where $\theta = 0$ and $\zeta = 0$, the local sound speed equals the turning speed $c_{\mathrm{turn}} = 1/\xi = c(z_{s})/\cos\theta_{0}$. Because $dr/ds$ and $dz/ds$ remain smooth and bounded at $\zeta = 0$, fourth-order Runge–Kutta (RK4) integration in arc length $s$ passes cleanly through turning points without the $1/\sin\theta$ singularity that plagues range-stepped formulations (as implemented in `trace_sofar_rays()` in `code/ch03_propagation_absorption_wenz.py`). Along a ray fan parameterized by launch angle $\theta_{0}$, the geometric intensity scales inversely with the Jacobian $|\partial z/\partial\theta_{0}|$; where $\partial z/\partial\theta_{0} = 0$, adjacent rays coalesce into a **caustic** whose finite wavefield amplitude scales as $k^{1/6}$ (Airy function scaling, where $k = 2\pi f/c$ is acoustic wavenumber in $\mathrm{rad\,m^{-1}}$) rather than diverging to infinity [@ch03_brekhovskikh1991].
+:::
+
+**NASA GCMD Keywords:** [OCEAN ACOUSTICS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/0517ae1f-7617-4f3b-80cb-649178032825) · [ACOUSTIC VELOCITY](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/e4aae1a4-b4d5-4b13-9cc0-c0df6234ce3b) · [THERMOCLINE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/68772b70-e493-48d5-b063-00b9d2dd4078) · [OCEAN MIXED LAYER](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/64074461-95d0-4538-869a-0114e39216aa) · [OCEAN TEMPERATURE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/251c87cd-03b3-464f-8390-8ede2fec28fc)
+
+### Lloyd's Mirror Interference at the Sea Surface
+
+Even in a completely uniform ocean with zero refraction, the sea surface profoundly alters underwater sound fields. Because air has an acoustic impedance ($\rho_{\mathrm{air}} c_{\mathrm{air}} \approx 415\,\mathrm{Pa\,s\,m^{-1}}$) roughly $3{,}700$ times smaller than seawater ($\rho_{\mathrm{w}} c_{\mathrm{w}} \approx 1.54 \times 10^{6}\,\mathrm{Pa\,s\,m^{-1}}$), the calm sea surface acts as a near-perfect **pressure-release boundary**: total acoustic pressure must vanish at $z = 0$, so any upward-going wave reflects back downward with a $180^{\circ}$ phase inversion (reflection coefficient $\mathcal{R}_{s} \approx -1$).
+
+A receiver at depth $z_{r}$ and horizontal range $r$ therefore hears two overlapping arrivals from a source at depth $z_{s}$: the direct wave (slant path $R_{1} = \sqrt{r^{2} + (z_{r} - z_{s})^{2}}$) and the inverted surface-reflected wave from an opposite-polarity virtual image at depth $-z_{s}$ (slant path $R_{2} = \sqrt{r^{2} + (z_{r} + z_{s})^{2}}$). Where the path-length difference $R_{2} - R_{1}$ equals an odd multiple of $\lambda/2$, the inverted reflection adds constructively to the direct wave, doubling pressure ($+6\,\mathrm{dB}$); where $R_{2} - R_{1}$ equals an integer multiple of $\lambda$, the two waves cancel destructively. In the far field ($r \gg z_{s}, z_{r}$), where $R_{1} \approx R_{2} \approx R$ and $R_{2} - R_{1} \approx 2 z_{s} z_{r} / R$, the complex pressure amplitude magnitude follows the **Lloyd's mirror** dipole interference law [@jensen2011; @ainslie2010]:
+
+$$
+\left|p(R, z_{s}, z_{r})\right| \approx \frac{2\, p_{0}\, R_{\mathrm{ref}}}{R} \left|\sin\!\left(\frac{k\, z_{s}\, z_{r}}{R}\right)\right|
+$$
+
+where $|p(R, z_{s}, z_{r})|$ is root-mean-square acoustic pressure amplitude in $\mathrm{Pa}$, $p_{0}$ is the free-field reference pressure at $R_{\mathrm{ref}} = 1\,\mathrm{m}$ in $\mathrm{Pa}$, $R$ is slant range in $\mathrm{m}$, $k = 2\pi f / c$ is acoustic wavenumber in $\mathrm{rad\,m^{-1}}$, $z_{s}$ is source depth in $\mathrm{m}$, and $z_{r}$ is receiver depth in $\mathrm{m}$.
+
+This simple formula has two dramatic operational consequences. First, in spectrograms of passing ships or vocalizing whales, Lloyd's mirror carves distinctive curved U-shaped interference fringes ("bathtub" striations) whose spacing encodes source depth and range. Second, whenever a source is shallow relative to wavelength ($k z_{s} z_{r} / R \ll 1$, as for a ship propeller at $z_{s} = 5\,\mathrm{m}$ radiating $30\,\mathrm{Hz}$ sound with $\lambda = 50\,\mathrm{m}$), $\sin(k z_{s} z_{r} / R) \approx k z_{s} z_{r} / R$, so $|p| \propto R^{-2}$ and acoustic intensity falls as $R^{-4}$—producing **$40\log_{10} R$ dipole spreading** instead of $20\log_{10} R$! Standards for measuring vessel radiated noise (ISO 17208-1/2, Chapter 17) must explicitly account for Lloyd's mirror so that shallow-hydrophone measurements are not miscalibrated by $10\text{--}20\,\mathrm{dB}$ at low frequency.
+
+**NASA GCMD Keywords:** [OCEAN ACOUSTICS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/0517ae1f-7617-4f3b-80cb-649178032825) · [ACOUSTIC REFLECTIVITY](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/6a583047-6023-4b6a-ab25-b72529721a8c) · [ACOUSTIC FREQUENCY](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/7bb3c4cd-cbb4-4c82-997b-d11ecc1cdb9f) · [SEA SURFACE TOPOGRAPHY](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/68f93a0c-1525-4f5a-9545-5d94191a3dbf)
+
+## Sound Absorption and Ocean Acidification
+
+### Molecular and Ionic Relaxation Physics
+
+Geometric spreading merely redistributes acoustic energy across a larger area; **absorption** irreversibly destroys acoustic energy by turning it into heat. If seawater were pure distilled water, sound would attenuate solely through ordinary shear and bulk viscosity (friction between sliding and compressing water-molecule clusters), losing only $\sim 0.03\,\mathrm{dB\,km^{-1}}$ at $10\,\mathrm{kHz}$. Actual seawater, however, absorbs sound up to $30$ times more strongly at mid-frequencies and more than $100$ times more strongly at $1\,\mathrm{kHz}$!
+
+The culprit is **chemical ionic relaxation**—a subtle race between a passing pressure wave and chemical equilibrium. Dissolved salts exist in pressure-dependent equilibria between associated ion pairs and dissociated ions. When an acoustic compression raises local pressure, the equilibrium shifts slightly toward the denser chemical state; when the rarefaction arrives half a cycle later, the equilibrium tries to shift back. Because these chemical rearrangements take a finite characteristic **relaxation time** $\tau_{r}$ (defining a relaxation frequency $f_{r} = (2\pi \tau_{r})^{-1}$), the chemical volume change lags behind the acoustic pressure wave, creating a pressure–volume hysteresis loop that dissipates mechanical work as heat. At frequencies far below $f_{r}$, chemistry keeps pace effortlessly with minimal lag; far above $f_{r}$, chemistry freezes and cannot respond; dissipation per wavelength peaks right around $f = f_{r}$, while absorption per kilometer rises as $f^{2}$ below $f_{r}$ and plateaus at a constant ceiling above $f_{r}$.
+
+In natural seawater, two trace ionic equilibria plus pure-water viscosity span the entire acoustic spectrum [@francois1982a; @francois1982b]:
+
+1. **Boric acid relaxation ($\mathrm{B(OH)_{3}} \rightleftharpoons \mathrm{B(OH)_{4}^{-}}$, $f_{1} \approx 0.7\text{--}2\,\mathrm{kHz}$):** Despite boron occurring at only $\sim 4.5\,\mathrm{mg\,kg^{-1}}$ in seawater, the multi-step acid–base reaction between neutral boric acid and the borate ion (coupled to seawater's carbonate buffer) dominates acoustic absorption below $\sim 1\text{--}2\,\mathrm{kHz}$. Because the equilibrium concentration of borate depends exponentially on hydrogen-ion activity, this term is exquisitely sensitive to ocean **pH**.
+2. **Magnesium sulfate relaxation ($\mathrm{MgSO_{4}}$, $f_{2} \approx 40\text{--}150\,\mathrm{kHz}$):** Multi-step hydration–dehydration of $\mathrm{Mg^{2+}}$–$\mathrm{SO_{4}^{2-}}$ ion pairs accounts for roughly $80\text{--}90\%$ of mid-frequency sonar attenuation across $2\text{--}200\,\mathrm{kHz}$. High hydrostatic pressure in the deep ocean shifts the equilibrium and reduces $\mathrm{MgSO_{4}}$ absorption substantially with depth.
+3. **Pure-water shear and bulk viscosity ($> 200\text{--}300\,\mathrm{kHz}$):** Above a few hundred kilohertz, both chemical relaxations saturate at their high-frequency ceilings, and structural/shear viscosity of liquid $\mathrm{H_{2}O}$ takes over with $\alpha_{\mathrm{H_{2}O}} \propto f^{2}$, making megahertz imaging sonars strictly short-range instruments.
+
+The universal engineering standard is the three-term empirical formulation of **Francois and Garrison** [-@francois1982a; -@francois1982b], calibrated against decades of laboratory resonator and open-ocean propagation measurements:
+
+$$
+\alpha(f) = \underbrace{\frac{A_{1} P_{1} f_{1} f^{2}}{f_{1}^{2} + f^{2}}}_{\mathrm{B(OH)_{3}}} + \underbrace{\frac{A_{2} P_{2} f_{2} f^{2}}{f_{2}^{2} + f^{2}}}_{\mathrm{MgSO_{4}}} + \underbrace{A_{3} P_{3} f^{2}}_{\mathrm{Pure\ H_{2}O}}
+$$
+
+where $\alpha(f)$ is total acoustic absorption in $\mathrm{dB\,km^{-1}}$, $f$ is frequency in $\mathrm{kHz}$, $A_{1}$ and $A_{2}$ are chemical relaxation amplitude coefficients in $\mathrm{dB\,km^{-1}\,kHz^{-1}}$, $A_{3}$ is the pure-water viscous coefficient in $\mathrm{dB\,km^{-1}\,kHz^{-2}}$, $P_{1}, P_{2}, P_{3}$ are dimensionless depth (hydrostatic pressure) correction factors, and $f_{1}, f_{2}$ are the boric acid and magnesium sulfate relaxation frequencies in $\mathrm{kHz}$.
+
+For rapid sonar engineering calculations, **Ainslie and McColm** [-@ch03_ainslie1998] distilled the Francois–Garrison system into a compact analytical formula that matches the full model within $\sim 10\%$ across typical ocean conditions (@fig-ch03-abs-wenz, Panel a):
+
+$$
+\alpha_{\mathrm{AM}}(f) = 0.106\,\frac{f_{1} f^{2}}{f_{1}^{2} + f^{2}}\,e^{(\mathrm{pH}-8)/0.56} + 0.52\!\left(1 + \frac{T}{43}\right)\!\left(\frac{S}{35}\right)\frac{f_{2} f^{2}}{f_{2}^{2} + f^{2}}\,e^{-D/6} + 0.00049\,f^{2}\,e^{-(T/27 + D/17)}
+$$
+
+where $\alpha_{\mathrm{AM}}(f)$ is simplified total absorption in $\mathrm{dB\,km^{-1}}$, $f$ is frequency in $\mathrm{kHz}$, $T$ is temperature in $^{\circ}\mathrm{C}$, $S$ is salinity in Practical Salinity Units ($\mathrm{PSU}$), $D$ is depth in $\mathrm{km}$, $\mathrm{pH}$ is dimensionless seawater acidity (National Bureau of Standards [NBS] scale), $f_{1} = 0.78\sqrt{S/35}\,e^{T/26}$ is the boric acid relaxation frequency in $\mathrm{kHz}$, and $f_{2} = 42\,e^{T/17}$ is the magnesium sulfate relaxation frequency in $\mathrm{kHz}$.
+
+::: {.callout-note collapse="true" title="Mathematical Deep Dive: Complete Francois and Garrison (1982a, 1982b) Coefficients"}
+
+With frequency $f$ in $\mathrm{kHz}$, temperature $T$ in $^{\circ}\mathrm{C}$, salinity $S$ in $\mathrm{PSU}$, depth $z$ in $\mathrm{m}$, and $\mathrm{pH}$ on the NBS scale, Francois and Garrison [-@francois1982a; -@francois1982b] first evaluate an internal sound-speed approximation $c = 1412 + 3.21\,T + 1.19\,S + 0.0167\,z$ (in $\mathrm{m\,s^{-1}}$) and absolute temperature offset $T_{K} = T + 273$ (in $\mathrm{K}$).
+
+**1. Boric acid ($\mathrm{B(OH)_{3}}$) term:**
+$$
+A_{1} = \frac{8.86}{c}\,10^{0.78\,\mathrm{pH} - 5}, \qquad P_{1} = 1, \qquad f_{1} = 2.8\left(\frac{S}{35}\right)^{1/2} 10^{4 - 1245/T_{K}}
+$$
+where $A_{1}$ is in $\mathrm{dB\,km^{-1}\,kHz^{-1}}$, $P_{1}$ is dimensionless, and $f_{1}$ is in $\mathrm{kHz}$.
+
+**2. Magnesium sulfate ($\mathrm{MgSO_{4}}$) term:**
+$$
+A_{2} = 21.44\,\frac{S}{c}\,(1 + 0.025\,T), \qquad P_{2} = 1 - 1.37 \times 10^{-4}\,z + 6.2 \times 10^{-9}\,z^{2}, \qquad f_{2} = \frac{8.17 \times 10^{8 - 1990/T_{K}}}{1 + 0.0018\,(S - 35)}
+$$
+where $A_{2}$ is in $\mathrm{dB\,km^{-1}\,kHz^{-1}}$, $P_{2}$ is dimensionless, and $f_{2}$ is in $\mathrm{kHz}$.
+
+**3. Pure-water viscous term:**
+$$
+A_{3} = \begin{cases}
+4.937 \times 10^{-4} - 2.59 \times 10^{-5}\,T + 9.11 \times 10^{-7}\,T^{2} - 1.50 \times 10^{-8}\,T^{3}, & T \le 20\,^{\circ}\mathrm{C} \\
+3.964 \times 10^{-4} - 1.146 \times 10^{-5}\,T + 1.45 \times 10^{-7}\,T^{2} - 6.5 \times 10^{-10}\,T^{3}, & T > 20\,^{\circ}\mathrm{C}
+\end{cases}
+$$
+$$
+P_{3} = 1 - 3.83 \times 10^{-5}\,z + 4.9 \times 10^{-10}\,z^{2}
+$$
+where $A_{3}$ is in $\mathrm{dB\,km^{-1}\,kHz^{-2}}$ and $P_{3}$ is dimensionless. At standard mid-latitude surface water ($T = 10\,^{\circ}\mathrm{C}$, $S = 35\,\mathrm{PSU}$, $z = 0\,\mathrm{m}$, $\mathrm{pH} = 8.1$), the model gives $f_{1} = 1.12\,\mathrm{kHz}$, $f_{2} = 75.9\,\mathrm{kHz}$, and total absorption $\alpha = 0.00119\,\mathrm{dB\,km^{-1}}$ at $100\,\mathrm{Hz}$, $0.0703\,\mathrm{dB\,km^{-1}}$ at $1\,\mathrm{kHz}$, $0.985\,\mathrm{dB\,km^{-1}}$ at $10\,\mathrm{kHz}$, and $33.7\,\mathrm{dB\,km^{-1}}$ at $100\,\mathrm{kHz}$ (reproduced by `alpha_francois_garrison()` in `code/ch03_propagation_absorption_wenz.py`).
+:::
+
+![Seawater acoustic absorption and ocean ambient noise spectra. (a) Comparison of Francois and Garrison [-@francois1982a; -@francois1982b] and Ainslie and McColm [-@ch03_ainslie1998] absorption at $T = 10\,^{\circ}\mathrm{C}$, $S = 35\,\mathrm{PSU}$, $D = 0\,\mathrm{km}$, showing the three constituent mechanisms ($\mathrm{B(OH)_{3}}$, $\mathrm{MgSO_{4}}$, pure $\mathrm{H_{2}O}$) and the low-frequency attenuation reduction under ocean acidification ($\Delta\mathrm{pH} = -0.3$ and $-0.4$, inset). (b) Composite Wenz [-@wenz1962] ambient noise power spectral density from $1\,\mathrm{Hz}$ to $100\,\mathrm{kHz}$ across shipping and sea-state regimes, bounded by low-frequency turbulence/microseisms and the Mellen [-@ch03_mellen1952] thermal noise floor. Generated offline by `code/ch03_propagation_absorption_wenz.py`.](../figures/fig03_absorption_and_wenz_curves.png){#fig-ch03-abs-wenz}
+
+**NASA GCMD Keywords:** [ACOUSTIC ATTENUATION/TRANSMISSION](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/025c1e31-1a97-4a30-a887-0b9a5127fd4d) · [OCEAN CHEMISTRY](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/6eb3919b-85ce-4988-8b78-9d0018fd8089) · [PH](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/4433600b-f323-458a-b295-352f939aab6b) · [OCEAN SALINITY](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/1a4e5774-7d4a-4ce7-9a4c-e2c72c8c377f)
+
+### Ocean Acidification and Low-Frequency Acoustic Transparency
+
+Because the boric acid relaxation coefficient scales as $A_{1} \propto 10^{0.78\,\mathrm{pH}}$ (equivalently $e^{\mathrm{pH}/0.56}$ in Ainslie and McColm [-@ch03_ainslie1998]), anthropogenic carbon dioxide ($\mathrm{CO_{2}}$) uptake directly modifies the acoustic transparency of the global ocean. Since the industrial revolution, surface ocean $\mathrm{pH}$ has declined by roughly $0.1$ unit (from $\sim 8.2$ to $\sim 8.1$), and high-emissions climate projections anticipate a further decline of $\Delta\mathrm{pH} = -0.3$ to $-0.4$ units over the twenty-first century [@ch03_hester2008; @ch03_brewer2009].
+
+As Hester et al. [-@ch03_hester2008] and Brewer and Hester [-@ch03_brewer2009] first highlighted, lowering seawater $\mathrm{pH}$ reduces the equilibrium abundance of borate ions $\mathrm{B(OH)_{4}^{-}}$ available to participate in the acoustic relaxation reaction. Plugging $\Delta\mathrm{pH} = -0.3$ into the Francois–Garrison scaling yields $10^{0.78 \times (-0.3)} = 0.583$—a **$\sim 42\%$ drop** in boric acid absorption (and a $\sim 37\text{--}39\%$ drop in *total* seawater absorption across $100\,\mathrm{Hz}\text{--}1\,\mathrm{kHz}$, as shown in the inset of @fig-ch03-abs-wenz Panel a). Under a $-0.4$ $\mathrm{pH}$ shift ($\mathrm{pH}\ 8.1 \to 7.7$), boric acid absorption falls by $\sim 51\%$, reducing total attenuation near $100\text{--}500\,\mathrm{Hz}$ by nearly half!
+
+Does this chemical shift automatically make the deep ocean dramatically louder for baleen whales and passive sonars? Here, careful propagation physics prevents sensationalism. In an idealized, unbounded, boundary-free ocean, halving $\alpha$ doubles the range over which distant shipping sums incoherently, raising ambient noise by $\sim 3\,\mathrm{dB}$. However, full basin-scale acoustic modeling by Udovydchenkov et al. [-@ch03_udovydchenkov2010] demonstrated that in realistic oceans with finite basin widths, continental shelves, seamounts, and lossy seafloor reflections, **geometric spreading and boundary losses already dominate over volume absorption below $\sim 300\text{--}500\,\mathrm{Hz}$**. Consequently, a $0.3$-unit $\mathrm{pH}$ drop increases realistic basin-average shipping noise by only $\lesssim 0.2\text{--}1\,\mathrm{dB}$ below $1\,\mathrm{kHz}$, while producing its largest fractional increase in acoustic transparency between roughly $500\,\mathrm{Hz}$ and $3\,\mathrm{kHz}$—precisely where boric acid absorption is strong enough to limit unobstructed deep-water propagation over hundreds of kilometers, affecting mid-frequency naval sonar, long-range acoustic telemetry, and odontocete and humpback whale communication ranges.
+
+**NASA GCMD Keywords:** [OCEAN ACIDIFICATION](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/a219dbe6-c095-4002-9fbe-012b31da839c) · [PH](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/4433600b-f323-458a-b295-352f939aab6b) · [CARBONATE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/68f7ba1b-a2f9-41b6-9bc1-fd187942fbed) · [ALKALINITY](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/4eab7956-e59e-4615-8d5c-39a16faa1f27) · [ACOUSTIC ATTENUATION/TRANSMISSION](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/025c1e31-1a97-4a30-a887-0b9a5127fd4d)
+
+## Numerical Propagation Modeling
+
+### Model Families and Applicability Matrix
+
+Analytical spreading laws fail as soon as sound encounters a sloping continental shelf, a warm-core ocean eddy, a layered elastic seabed, or rough bathymetry. Yet solving the full three-dimensional acoustic wave equation directly over a $100\,\mathrm{km}$ ocean basin at $10\,\mathrm{kHz}$ ($\lambda = 0.15\,\mathrm{m}$) would require roughly $10^{16}$ grid points—far beyond modern supercomputers. Computational ocean acoustics therefore relies on five complementary mathematical approximations to the time-harmonic Helmholtz equation $\nabla^{2} p + k^{2}(\mathbf{x}) p = -\delta(\mathbf{x} - \mathbf{x}_{s})$, each optimized for a distinct regime of frequency, range, bathymetric variability, and seafloor elasticity [@jensen2011]. @tbl-ch03-prop-models summarizes their applicability and canonical community codes.
+
+| Model Family | Typical Frequency Regime | Range-Dependent Ocean / Bathymetry | Elastic Shear Bottom Support | Core Mathematical Approximation | Canonical Open / Community Codes |
+|:---|:---|:---|:---|:---|:---|
+| Ray & Gaussian Beam Tracing | High ($f \gtrsim 200\,\mathrm{Hz}$, $H/\lambda \gg 10$) | Native 2D / 3D ($N\times 2\mathrm{D}$ or full 3D) | Reflection coefficient at interface | High-frequency eikonal + transport; Gaussian beams cure caustics | **Bellhop**, **Bellhop3D**, `arlpy.uwapm` [@ch03_porter1987] |
+| Normal Modes | Low to mid ($10\,\mathrm{Hz}\text{--}1\,\mathrm{kHz}$, shallow/deep) | Adiabatic (gradual) or coupled modes (steep) | Yes (fluid-elastic extensions, e.g., KRAKENC) | Separation of variables into discrete Sturm–Liouville vertical eigenfunctions | **KRAKEN**, **KRAKENC**, **ORCA** [@ch03_pekeris1948; @jensen2011] |
+| Parabolic Equation (PE) | Low to mid ($10\,\mathrm{Hz}\text{--}2\,\mathrm{kHz}$) | Excellent (native arbitrary 2D/3D range marching) | Fluid-equivalent standard; elastic PE specialized | One-way outgoing wavefield factored via wide-angle split-step Padé operator (rational fraction approximation) | Range-dependent Acoustic Model (**RAM**), **RAMGeo**, **PyRAM**, **FOR3D** [@ch03_tappert1977; @ch03_collins1993] |
+| Wavenumber Integration / Fast Field Program (FFP) | Low to mid ($1\,\mathrm{Hz}\text{--}2\,\mathrm{kHz}$, benchmark exact) | Range-independent horizontally stratified (1D) | Exact full-elastic fluid/solid strata & interface waves | Exact Hankel transform (cylindrical Fourier integral) over horizontal wavenumber $k_{r}$ | **SCOOTER**, Ocean Acoustics and Seismic Exploration Synthesis (**OASES**), **SAFARI** [@ch03_schmidt1985] |
+| Full-Wave Solvers (Finite Element Method [FEM], Spectral Element Method [SEM], Finite-Difference Time-Domain [FDTD]) | Low to mid over compact domains (tens to hundreds of $\lambda$) | Arbitrary complex 2D/3D geometry & rough scattering | Native full elastodynamics & poroelasticity | Direct discretization of Helmholtz or time-domain wave equations (two-way) | **SPECFEM2D/3D**, **Devito**, **COMSOL**, **FENiCS** |
+
+: Applicability matrix of the five principal underwater acoustic propagation modeling families, contrasting frequency regime, range-dependence, elastic seabed fidelity, and canonical codes [@jensen2011]. *(Sturm–Liouville refers to a classical differential eigenvalue problem producing orthogonal depth shapes; SAFARI = Seismo-Acoustic Fast Field Algorithm for Range-Independent Environments.)* {#tbl-ch03-prop-models tbl-colwidths="[18,14,16,15,19,18]"}
+
+**NASA GCMD Keywords:** [OCEAN ACOUSTICS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/0517ae1f-7617-4f3b-80cb-649178032825) · [ACOUSTIC ATTENUATION/TRANSMISSION](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/025c1e31-1a97-4a30-a887-0b9a5127fd4d) · [BATHYMETRY](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/80d79c7e-6c64-4ada-bfcc-4093969758a5) · [MARINE SEDIMENTS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/ce4b2c6e-3d69-4cf1-8416-c36e5f9b1b2c)
+
+### Ray and Gaussian Beam Tracing (Bellhop)
+
+Ray theory treats sound as narrow pencils of energy guided by the **eikonal equation** ($|\nabla\tau|^{2} = c^{-2}$, setting ray geometry) and the **transport equation** ($2\nabla\tau\cdot\nabla A + A\nabla^{2}\tau = 0$, conserving energy flux inside each ray tube). Because computational cost is independent of frequency, ray tracing is unbeatable at mid-to-high frequencies ($1\text{--}500\,\mathrm{kHz}$) for multibeam sonar ray-refraction correction, subsea acoustic communications, and rapid three-dimensional tactical sonar prediction.
+
+Classical geometric ray tracing suffers two notorious flaws: infinite amplitude spikes at caustics and zero intensity inside shadow zones. Michael Porter and Homer Bucker [-@ch03_porter1987] overcame both artifacts in **Bellhop** by replacing infinitely thin rays with **Gaussian beams**—smooth transverse bell-shaped pressure profiles centered on each central ray whose beamwidth and wavefront curvature evolve dynamically via auxiliary differential equations. Summing overlapping Gaussian beams smooths caustics into accurate diffraction-like maxima and lets finite energy leak naturally into shadow zones.
+
+In modern Python workflows, the Underwater Acoustic Propagation Modeling (`arlpy.uwapm`) wrapper interfaces directly with the compiled Acoustics Toolbox `bellhop` executable (install externally via `pip install arlpy` plus the Ocean Acoustics Library Acoustics Toolbox; non-executed reference snippet):
+
+```python
+# Requires external install: pip install arlpy (plus `bellhop.exe` on PATH)
+import numpy as np
+import arlpy.uwapm as pm
+
+# Define a 2D continental-slope environment with depth-dependent SSP
+ssp = [[0.0, 1540.0], [100.0, 1520.0], [500.0, 1490.0], [1300.0, 1482.0], [3000.0, 1510.0]]
+bathy = [[0.0, 3000.0], [15000.0, 2600.0], [30000.0, 1200.0]]
+
+env = pm.create_env2d(
+    name="Continental Slope Bellhop Example",
+    frequency=1500.0,                     # Acoustic frequency (Hz)
+    depth=bathy,                          # Range-dependent bathymetry [range_m, depth_m]
+    soundspeed=ssp,                       # Depth-dependent SSP [depth_m, speed_m_s]
+    tx_depth=100.0,                       # Source depth (m)
+    rx_depth=np.linspace(0, 3000, 151),   # Receiver depth grid (m)
+    rx_range=np.linspace(100, 30000, 300) # Receiver range grid (m)
+)
+
+# Compute complex pressure field via Bellhop Gaussian beams, then convert to TL (dB re 1 m)
+tloss = pm.compute_transmission_loss(env, mode=pm.coherent)
+tloss_db = -20.0 * np.log10(np.abs(tloss))
+
+# Compute exact eigenrays connecting source to a single target depth/range
+env_eigen = pm.create_env2d(
+    frequency=1500.0, depth=bathy, soundspeed=ssp,
+    tx_depth=100.0, rx_depth=800.0, rx_range=20000.0
+)
+eigenrays = pm.compute_eigenrays(env_eigen)
+```
+
+**NASA GCMD Keywords:** [OCEAN ACOUSTICS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/0517ae1f-7617-4f3b-80cb-649178032825) · [ACOUSTIC VELOCITY](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/e4aae1a4-b4d5-4b13-9cc0-c0df6234ce3b) · [ACOUSTIC REFLECTIVITY](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/6a583047-6023-4b6a-ab25-b72529721a8c) · [BATHYMETRY](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/80d79c7e-6c64-4ada-bfcc-4093969758a5)
+
+### Normal Modes, Parabolic Equations, Wavenumber Integration, and Full-Wave Solvers
+
+When water depth spans only a few wavelengths—such as $50\,\mathrm{Hz}$ ship noise on a $100\,\mathrm{m}$ continental shelf ($H/\lambda \approx 3.3$)—rays lose physical meaning because diffraction and waveguide resonance govern the field. Four wave-theoretic model classes fill this gap:
+
+- **Normal Modes (KRAKEN):** Just as a plucked guitar string vibrates only in discrete standing-wave harmonics, a horizontally stratified ocean traps low-frequency sound in a finite set of vertical standing-wave patterns called **normal modes**, first formulated for shallow water by Chaim Pekeris [-@ch03_pekeris1948]. Each mode $m$ propagates horizontally with its own wavenumber $k_{rm}$, phase speed $c_{pm} = \omega / k_{rm}$, and slower **group speed** $c_{gm} = d\omega / dk_{rm}$, creating strong waveguide **dispersion** (different modes and frequencies arrive at different times, stretching a brief explosion into a musical downward-chirping Airy phase). Every mode also exhibits a **cutoff frequency** below which it leaks into the seabed. For gradually sloping bathymetry, **adiabatic mode theory** lets each mode adapt smoothly to local depth without exchanging energy; over steep shelf breaks, **coupled modes** track inter-mode energy transfer [@jensen2011]. Porter's **KRAKEN** (and its complex-eigenvalue sibling **KRAKENC**) is the universal benchmark normal-mode solver.
+
+- **Parabolic Equation (PE — RAM and PyRAM):** Introduced to ocean acoustics by Fred Tappert [-@ch03_tappert1977] and revolutionized by Michael Collins's [-@ch03_collins1993] **split-step Padé** algorithm in the **Range-dependent Acoustic Model (RAM)**, the parabolic equation (PE) factors the elliptic Helmholtz equation into an outgoing (forward-propagating) one-way wave equation. Starting from a source field at $r = 0$, the solver marches range step by range step across arbitrarily varying sound-speed fronts, eddies, seamounts, and sloping shelves, capturing full diffraction and mode coupling automatically while ignoring only weak backscattered reflections. Collins's rational Padé expansion extends accuracy to steep propagation angles ($\pm 70^{\circ}\text{--}85^{\circ}$), making RAM and its pure-Python Numba-accelerated port **PyRAM** the workhorses for low-to-mid-frequency range-dependent ocean acoustics (install externally from `https://github.com/marcuskd/pyram`; non-executed reference snippet):
+
+```python
+# Requires external install: PyRAM (https://github.com/marcuskd/pyram) + numba
+import numpy as np
+from pyram.PyRAM import PyRAM
+
+# Range-dependent 2D shelf-to-slope environment at 100 Hz
+z_ss = np.array([0.0, 50.0, 200.0, 1000.0])         # SSP depths (m)
+rp_ss = np.array([0.0, 20000.0])                    # SSP update ranges (m)
+cw = np.array([                                     # Water sound speed (m/s), shape (z_ss, rp_ss)
+    [1520.0, 1515.0],
+    [1505.0, 1500.0],
+    [1490.0, 1488.0],
+    [1498.0, 1498.0],
+])
+z_sb = np.array([0.0])                              # Seabed layer depth below seafloor (m)
+rp_sb = np.array([0.0])                             # Seabed update ranges (m)
+cb = np.array([[1700.0]])                           # Compressional speed in seabed (m/s)
+rhob = np.array([[1.8]])                            # Seabed bulk density (g/cm^3)
+attn = np.array([[0.5]])                            # Seabed attenuation (dB/wavelength)
+rbzb = np.array([[0.0, 200.0], [10000.0, 200.0], [20000.0, 600.0]])  # [range_m, depth_m]
+
+model = PyRAM(
+    freq=100.0, zs=30.0, zr=80.0,
+    z_ss=z_ss, rp_ss=rp_ss, cw=cw,
+    z_sb=z_sb, rp_sb=rp_sb, cb=cb, rhob=rhob, attn=attn, rbzb=rbzb,
+    np=8, rmax=20000.0                              # 8-term wide-angle Pade expansion
+)
+model.run()
+# Results are populated on instance attributes:
+# model.vr (ranges, m), model.vz (depths, m), model.tll (TL at zr, dB), model.tlg (2D TL grid, dB)
+```
+
+- **Wavenumber Integration / Fast Field Program (FFP — SCOOTER and OASES):** When exact wave physics in a horizontally stratified fluid–elastic medium is required—including continuous-spectrum near-field arrivals, head waves, shear-wave conversion in bedrock, and slow **Stoneley–Scholte** seismic interface waves along the seafloor—wavenumber integration solves the depth-separated ordinary differential equation at thousands of discrete horizontal wavenumbers $k_{r}$ and evaluates the inverse Hankel transform numerically. Henrik Schmidt and Finn Jensen [-@ch03_schmidt1985] introduced the numerically stable **Direct Global Matrix (DGM)** method powering **OASES** (Ocean Acoustics and Seismic Exploration Synthesis) and **SCOOTER**, which remain the gold-standard reference benchmarks against which all other models are verified.
+
+- **Finite Element Method (FEM), Spectral Element Method (SEM), and Finite-Difference Time-Domain (FDTD):** When a problem involves jagged three-dimensional seamounts, buried archaeological or unexploded ordnance targets, rough Arctic sea-ice keels, or strong two-way backscatter where one-way PE fails, analysts deploy direct full-wave numerical solvers—**FEM**, high-order **SEM**, or **FDTD**. Though computationally expensive ($O((L/\lambda)^{d+1})$ in $d$ spatial dimensions), modern graphical processing unit (GPU) clusters make full-wave solvers practical for local scattering, seafloor geoacoustics, and seismic exploration (Chapters 11–13).
+
+::: {.callout-note collapse="true" title="Mathematical Deep Dive: Normal Modes, Split-Step Padé PE, and Wavenumber Integration"}
+
+For a point source of angular frequency $\omega = 2\pi f$ (in $\mathrm{rad\,s^{-1}}$) at $(r=0, z=z_{s})$ in a cylindrically symmetric, horizontally stratified ocean with density $\rho(z)$ (in $\mathrm{kg\,m^{-3}}$) and wavenumber $k(z) = \omega / c(z)$ (in $\mathrm{rad\,m^{-1}}$), the pressure field $p(r, z)$ (in $\mathrm{Pa}$) satisfies the depth-separated Helmholtz equation.
+
+**1. Normal Modes (Sturm–Liouville Problem):** Expanding $p(r, z) = \sum_{m} \Phi_{m}(r)\,\Psi_{m}(z)$ yields the vertical eigenvalue equation for mode shape $\Psi_{m}(z)$ and horizontal modal wavenumber $k_{rm}$ (in $\mathrm{rad\,m^{-1}}$):
+$$
+\rho(z)\frac{d}{dz}\!\left[\frac{1}{\rho(z)}\frac{d\Psi_{m}}{dz}\right] + \left[k^{2}(z) - k_{rm}^{2}\right]\Psi_{m}(z) = 0
+$$
+Subject to $\Psi_{m}(0) = 0$ at the pressure-release surface and a radiation condition at depth, the asymptotic far-field ($k_{rm} r \gg 1$) modal sum is:
+$$
+p(r, z) \approx \frac{i}{\rho(z_{s})\sqrt{8\pi r}}\,e^{-i\pi/4} \sum_{m=1}^{M} \Psi_{m}(z_{s})\,\Psi_{m}(z)\,\frac{e^{i k_{rm} r}}{\sqrt{k_{rm}}}
+$$
+where $M$ is the number of trapped discrete modes, $\Psi_{m}(z)$ is normalized such that $\int_{0}^{\infty} \rho(z)^{-1}\Psi_{m}^{2}(z)\,dz = 1$, and $i = \sqrt{-1}$. The $r^{-1/2}$ factor in pressure corresponds directly to $10\log_{10} r$ cylindrical spreading!
+
+**2. Wide-Angle Split-Step Padé Parabolic Equation:** Factoring out the cylindrical carrier $p(r, z) = \psi(r, z)\, H_{0}^{(1)}(k_{0} r)$ with reference wavenumber $k_{0} = \omega / c_{0}$ (in $\mathrm{rad\,m^{-1}}$) and defining the transverse depth operator $X = k_{0}^{-2}\left[\rho\frac{\partial}{\partial z}\!\left(\rho^{-1}\frac{\partial}{\partial z}\right) + k^{2}(r, z) - k_{0}^{2}\right]$, the exact outgoing wave equation is $\frac{\partial \psi}{\partial r} = i k_{0}(\sqrt{1 + X} - 1)\psi$. Over a range step $\Delta r$ (in $\mathrm{m}$), Collins [-@ch03_collins1993] approximates the formal exponential propagator $\exp[i k_{0}\Delta r(\sqrt{1+X}-1)]$ directly with an $n_{p}$-term Padé rational sum:
+$$
+\psi(r + \Delta r, z) = \left[1 + \sum_{j=1}^{n_{p}} \frac{a_{j,n_{p}}\, X}{1 + b_{j,n_{p}}\, X}\right] \psi(r, z)
+$$
+where $a_{j,n_{p}}$ and $b_{j,n_{p}}$ are real Padé coefficients chosen to enforce wide-angle phase fidelity and evanescent stability, turning each range step into $n_{p}$ fast tridiagonal matrix solves.
+
+**3. Wavenumber Integration:** Applying the zero-order Hankel transform yields the exact depth-dependent Green's function $g(k_{r}; z, z_{s})$ and the inverse integral:
+$$
+p(r, z) = \int_{0}^{\infty} g(k_{r}; z, z_{s})\, J_{0}(k_{r} r)\, k_{r}\, dk_{r}
+$$
+where $J_{0}$ is the Bessel function of the first kind of order zero and $k_{r}$ is horizontal wavenumber in $\mathrm{rad\,m^{-1}}$. Evaluating this integral along a slightly complex contour avoids poles on the real axis and captures both discrete normal modes and the continuous near-field/head-wave spectrum [@ch03_schmidt1985; @jensen2011].
+:::
+
+**NASA GCMD Keywords:** [OCEAN ACOUSTICS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/0517ae1f-7617-4f3b-80cb-649178032825) · [ACOUSTIC ATTENUATION/TRANSMISSION](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/025c1e31-1a97-4a30-a887-0b9a5127fd4d) · [ACOUSTIC FREQUENCY](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/7bb3c4cd-cbb4-4c82-997b-d11ecc1cdb9f) · [MARINE GEOPHYSICS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/bb04ee83-bf49-4f96-898d-20bb6e92bc93)
+
+## Boundary Scattering and Volume Reverberation
+
+In active sonar (Chapters 5–8), the ocean does not merely absorb sound—it echoes back. Unwanted acoustic energy scattered from the rough sea surface, the seabed, and suspended organisms fills the receiver with **reverberation**, which often masks weak target echoes far more severely than ambient noise.
+
+### Sea-Surface Roughness and Near-Surface Bubble Layers
+
+A flat glass mirror reflects a flashlight beam along a single specular angle; a frosted or wind-rippled surface sprays light in all directions. Whether the sea surface looks "mirror-like" or "frosted" to an acoustic wave depends on the ratio of wave height to acoustic wavelength, captured by the dimensionless **Rayleigh roughness parameter** $Ra$ [@urick1983; @ch03_brekhovskikh1991]:
+
+$$
+Ra = 2\, k\, \sigma_{h}\, \sin\theta_{g} = \frac{4\pi\, \sigma_{h}\, \sin\theta_{g}}{\lambda}
+$$
+
+where $Ra$ is the dimensionless Rayleigh roughness parameter, $k = 2\pi/\lambda$ is acoustic wavenumber in $\mathrm{rad\,m^{-1}}$, $\lambda$ is acoustic wavelength in $\mathrm{m}$, $\sigma_{h}$ is the root-mean-square (RMS) sea-surface elevation in $\mathrm{m}$ (related to significant wave height $H_{s}$ by $\sigma_{h} \approx H_{s}/4$), and $\theta_{g}$ is the grazing angle measured from the horizontal in $\mathrm{rad}$.
+
+When $Ra \ll 1$ (long wavelengths, calm seas, or shallow grazing angles), the surface behaves nearly specularly and the coherent reflection amplitude decays smoothly as $\mathcal{R}_{\mathrm{coh}} = -\exp(-Ra^{2}/2)$. When $Ra \gtrsim 1$, energy leaves the coherent specular direction and scatters diffusely over a broad angular cone. In a fully developed wind sea, the **Pierson–Moskowitz wave spectrum** [@ch03_pierson1964] relates $\sigma_{h}$ to the wind speed measured at $19.5\,\mathrm{m}$ height ($U_{19.5}$, or equivalently the standard $10\,\mathrm{m}$ wind speed $U_{10}$ via $U_{19.5} \approx 1.026\, U_{10}$, both in $\mathrm{m\,s^{-1}}$) as $\sigma_{h} \approx 0.0053\, U_{19.5}^{2} \approx 0.0056\, U_{10}^{2}$ (so $U_{10} = 10\,\mathrm{m\,s^{-1}}$ produces $\sigma_{h} \approx 0.56\,\mathrm{m}$ and $H_{s} \approx 2.2\,\mathrm{m}$).
+
+Above wind speeds of $\sim 6\text{--}8\,\mathrm{m\,s^{-1}}$, breaking waves (**whitecaps**) inject dense plumes of microscopic air bubbles ($10\text{--}500\,\mu\mathrm{m}$ radius) meters beneath the surface. Because an air bubble in water is a high-contrast compliant oscillator, it rings strongly at its **Minnaert monopole resonance frequency** (Chapter 2: $f_0 \approx 3.26 / a_{\mathrm{mm}}\,\mathrm{kHz}$, or roughly $32.4\,\mathrm{kHz}$ for a $100\,\mu\mathrm{m}$ radius air bubble near the sea surface in seawater of density $\rho \approx 1025\,\mathrm{kg\,m^{-3}}$). High-frequency sea-surface scattering models developed at the Applied Physics Laboratory, University of Washington (APL-UW) therefore combine rough-surface **Bragg scattering** (resonant constructive reflection from periodic surface ripples spaced at $\lambda/2$) and **Kirchhoff approximation** (tangent-plane scattering, detailed below) with bubble-cloud backscatter and intense resonant attenuation—the same physical mechanism that blinds surface-ship echo sounders during storm-driven hull bubble sweepdown (Chapter 16).
+
+**NASA GCMD Keywords:** [ACOUSTIC SCATTERING](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/b4a924bb-0d42-4169-bad7-3856f69f0c4a) · [OCEAN WAVES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/a04804d5-1064-48fd-a7a7-8da8e10399e1) · [WIND WAVES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/0c9adb35-b203-42d7-8ccf-b7f2079db7ce) · [WAVE SPECTRA](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/e79ff727-c598-4a1c-8b4f-b6019fcf386b)
+
+### Seafloor Backscattering and the Composite Roughness Model
+
+Unlike the impenetrable air–water interface, the seafloor is a permeable, stratified geological medium spanning soft abyssal muds, rippled continental-shelf sands, shell hash, gravel, and bare basalt. As an acoustic wave strikes the seabed, part of the energy scatters immediately off centimeter-to-meter interface roughness, while the remainder refracts *into* the sediment, where buried density fluctuations, worm burrows, gas microbubbles, and gravel lenses scatter energy back out into the water column.
+
+Historically, sonar engineers modeled seabed backscattering strength $S_{b}(\theta_{g})$ (in $\mathrm{dB\ re\ } 1\,\mathrm{m^{2}\,m^{-2}}$) with **Lambert's law**, an empirical optics analogy assuming uniform diffuse scattering proportional to $\sin^{2}\theta_{g}$ [@urick1983]:
+
+$$
+S_{b}(\theta_{g}) = 10\log_{10}\mu_{\mathrm{L}} + 20\log_{10}(\sin\theta_{g})
+$$
+
+where $S_{b}(\theta_{g})$ is seafloor backscattering strength per unit area in $\mathrm{dB}$, $\mu_{\mathrm{L}}$ is the dimensionless Lambert scattering constant (typically $10\log_{10}\mu_{\mathrm{L}} \approx -27\,\mathrm{dB}$ for sand/gravel and $-35$ to $-42\,\mathrm{dB}$ for soft mud), and $\theta_{g}$ is the grazing angle in $\mathrm{rad}$.
+
+While Lambert's law provides a useful rule of thumb at intermediate angles ($20^{\circ}\text{--}60^{\circ}$), it misses both the sharp specular spike near vertical incidence ($\theta_{g} \to 90^{\circ}$) and the frequency- and sediment-dependent physics required by modern multibeam seafloor classification (Chapter 6). Darrell Jackson, Dale Winebrenner, and Akira Ishimaru [-@ch03_jackson1986]—synthesized comprehensively in Jackson and Richardson [-@jackson2007]—established the canonical **APL-UW composite roughness and sediment-volume scattering model** across $10\text{--}100\,\mathrm{kHz}$:
+
+1. **Near-vertical incidence ($\theta_{g} \gtrsim 70^{\circ}$):** Interface scattering is computed via the **Kirchhoff approximation** (treating each surface facet as a locally flat tangent reflector), reproducing the strong specular backscatter peak observed on flat muddy and sandy bottoms.
+2. **Moderate-to-low grazing angles ($\theta_{g} \lesssim 70^{\circ}$):** Interface scattering uses a **two-scale (composite roughness)** model in which small-scale Bragg roughness ($k\sigma_{\mathrm{small}} \ll 1$, governed by the sediment power-law roughness spectrum) is tilted and shadowed by larger-scale seafloor slopes.
+3. **Sediment volume scattering:** Acoustic energy transmitted across the rough water–sediment interface scatters incoherently off sub-bottom heterogeneities and re-emerges into the water. Jackson et al. [-@ch03_jackson1986] demonstrated a foundational physical split: **interface roughness dominates** backscattering on coarse, reflective sand and gravel bottoms, whereas **sediment volume scattering dominates** across most grazing angles on fine, low-impedance silty and muddy bottoms where sound penetrates easily beneath the seafloor.
+
+**NASA GCMD Keywords:** [ACOUSTIC SCATTERING](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/b4a924bb-0d42-4169-bad7-3856f69f0c4a) · [MARINE SEDIMENTS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/ce4b2c6e-3d69-4cf1-8416-c36e5f9b1b2c) · [SEAFLOOR TOPOGRAPHY](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/b6b51058-1111-4498-a9ac-e1515270fb27) · [ACOUSTIC REFLECTIVITY](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/6a583047-6023-4b6a-ab25-b72529721a8c)
+
+### Volume Scattering and the Deep Scattering Layer
+
+During World War II, navy echo-sounder operators over $4{,}000\,\mathrm{m}$-deep open ocean were stunned to observe a crisp "false seafloor" hovering near $300\text{--}500\,\mathrm{m}$ depth that mysteriously rose toward the surface every sunset and sank back into darkness every sunrise. Rather than a geological shoal, this **deep scattering layer (DSL)** proved to be Earth's largest daily biomass migration—**diel vertical migration (DVM)** by dense communities of mesopelagic lanternfish (myctophids), siphonophores, squid, and euphausiid krill ascending at dusk to graze in sunlit surface waters under cover of night and retreating to the twilight zone at dawn to evade visual predators.
+
+Why do tiny $3\text{--}8\,\mathrm{cm}$ lanternfish produce echoes strong enough to rival the seabed on $12\text{--}38\,\mathrm{kHz}$ echo sounders? Again, gas compressibility is the secret. Flesh and crustacean shells have acoustic impedances within a few percent of seawater, scattering weakly (Rayleigh scattering $\propto f^{4}$ when small compared to wavelength). Many mesopelagic fish and colonial siphonophores, however, carry millimeter-scale **gas-filled swimbladders** or pneumatophores for buoyancy. Just like free air bubbles, an encapsulated swimbladder resonates strongly at a damped Minnaert frequency (typically $1\text{--}15\,\mathrm{kHz}$ at $300\text{--}500\,\mathrm{m}$ depth, shifting upward with hydrostatic pressure as $f_{\mathrm{res}} \propto \sqrt{P_{\mathrm{amb}}} / a_{b}$, where $P_{\mathrm{amb}}$ is ambient hydrostatic pressure in $\mathrm{Pa}$ and $a_{b}$ is equivalent spherical bladder radius in $\mathrm{m}$). Near resonance, a single gas-bearing fish exhibits an acoustic scattering cross-section $100\text{--}10{,}000$ times larger than its geometric cross-section, elevating **volume backscattering strength** $S_{v}$ (in $\mathrm{dB\ re\ } 1\,\mathrm{m^{-1}}$) by $20\text{--}40\,\mathrm{dB}$ above surrounding water and forming the physical basis of quantitative fisheries oceanography (Chapter 8).
+
+**NASA GCMD Keywords:** [ACOUSTIC SCATTERING](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/b4a924bb-0d42-4169-bad7-3856f69f0c4a) · [ZOOPLANKTON](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/0399b52c-e3de-4dcc-9eb6-b1e3acf2cf1b) · [FISH](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/ea855d4c-f132-44f9-b31c-447e1101684d) · [RAY-FINNED FISHES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/c69cde73-7bd9-489b-a20b-bd23cfb82d92)
+
+## Ambient Ocean Noise: Knudsen Curves, Wenz Spectra, and Modern Trends
+
+### Physical and Anthropogenic Noise Regimes (1 Hz to 100 kHz)
+
+Even thousands of kilometers from the nearest shoreline on a glassy calm afternoon, the ocean is never quiet. Lowering a calibrated hydrophone reveals a rich, structured background **ambient noise** field whose power spectral density (PSD, expressed in $\mathrm{dB\ re\ } 1\,\mu\mathrm{Pa}^{2}\,\mathrm{Hz}^{-1}$ under ISO 18405:2017) spans nearly $100\,\mathrm{dB}$ across five decades of frequency.
+
+During World War II, Vern Knudsen, Robert Alford, and J. W. Emling [-@ch03_knudsen1948] compiled the first systematic ocean noise charts, establishing the famous **Knudsen curves**: between $500\,\mathrm{Hz}$ and $25\,\mathrm{kHz}$, wind-driven ambient noise scales monotonically with **sea state** (wave height / wind force) and rolls off smoothly at $-5$ to $-6\,\mathrm{dB/octave}$ ($-17$ to $-20\,\mathrm{dB/decade}$). Fourteen years later, **Gordon Wenz** [-@wenz1962] synthesized twenty years of deep- and shallow-water measurements into the iconic **Wenz curves** spanning $1\,\mathrm{Hz}$ to $100\,\mathrm{kHz}$ (@fig-ch03-abs-wenz Panel b and @tbl-ch03-wenz-regimes), demonstrating that distinct physical engines govern successive bands:
+
+1. **Infrasonic turbulence and microseisms ($1\text{--}20\,\mathrm{Hz}$):** Below $\sim 10\,\mathrm{Hz}$, ambient pressure fluctuations are dominated by non-linear interactions of opposing ocean surface gravity waves (the double-frequency **microseism** peak near $0.1\text{--}0.5\,\mathrm{Hz}$ and its high-frequency tail), earthquakes, and local hydrostatic pressure fluctuations from turbulent currents sweeping past the hydrophone. Spectral levels fall steeply at $-20$ to $-30\,\mathrm{dB/decade}$ from $\sim 105\text{--}120\,\mathrm{dB\ re\ } 1\,\mu\mathrm{Pa}^{2}\,\mathrm{Hz}^{-1}$ at $1\,\mathrm{Hz}$.
+2. **Distant commercial shipping ($10\text{--}500\,\mathrm{Hz}$):** Because low-frequency sound suffers almost zero chemical absorption and couples efficiently into the SOFAR channel, propeller **cavitation** (the violent collapse of vapor bubbles on spinning blades) and diesel machinery tonals from thousands of distant merchant ships merge into a continuous broadband hump peaking near $20\text{--}80\,\mathrm{Hz}$. Depending on basin traffic density, this shipping plateau ranges from $\sim 60\,\mathrm{dB}$ (remote Southern Ocean) to $\sim 85\,\mathrm{dB\ re\ } 1\,\mu\mathrm{Pa}^{2}\,\mathrm{Hz}^{-1}$ (major North Atlantic and North Pacific trade corridors).
+3. **Wind and breaking waves ($200\,\mathrm{Hz}\text{--}30\,\mathrm{kHz}$):** Across the classic Knudsen band, individual newly entrained microbubbles oscillating inside breaking wave crests act as miniature acoustic dipoles beneath the pressure-release surface, creating a broad peak around $300\text{--}600\,\mathrm{Hz}$ followed by the classic $-17$ to $-20\,\mathrm{dB/decade}$ roll-off. Raising wind speed from calm ($1\,\mathrm{m\,s^{-1}}$, Sea State 0–1) to gale force ($18\,\mathrm{m\,s^{-1}}$, Sea State 6–7) lifts noise levels in this band by $\sim 25\,\mathrm{dB}$.
+4. **Rainfall noise ($1\text{--}30\,\mathrm{kHz}$):** Rain adds an unmistakable acoustic signature distinct from wind. Jeffrey Nystuen [-@ch03_nystuen1986] and Hugh Pumphrey and Lawrence Crum [-@ch03_pumphrey1990] proved that small raindrops ($0.8\text{--}1.1\,\mathrm{mm}$ diameter) strike the sea surface in a narrow velocity window that reliably traps a single microscopic air bubble, producing a sharp **spectral peak near $14\text{--}15\,\mathrm{kHz}$**—a physical fingerprint so reliable that moored Passive Acoustic Listeners (PALs) measure open-ocean rainfall rates quantitatively from the seafloor. Heavy convective rain with larger drops broadens the rainfall spectrum downward to $1\text{--}10\,\mathrm{kHz}$.
+5. **Thermal molecular agitation noise ($> 30\text{--}50\,\mathrm{kHz}$):** Even in a dead-calm, ship-free, rain-free ocean, random Brownian thermal motion of water molecules imposes an insurmountable thermodynamic floor derived via the **Johnson–Nyquist (fluctuation–dissipation) theorem** (distinct from the Nyquist sampling theorem) by **Robert Mellen** [-@ch03_mellen1952]:
+
+$$
+NL_{\mathrm{th}}(f) = 10\log_{10}\!\left(\frac{4\pi\, k_{B}\, T_{K}\, \rho\, f^{2}}{c\, p_{\mathrm{ref}}^{2}}\right) \approx -15 + 20\log_{10}(f_{\mathrm{kHz}})
+$$
+
+where $NL_{\mathrm{th}}(f)$ is thermal ambient noise power spectral density in $\mathrm{dB\ re\ } 1\,\mu\mathrm{Pa}^{2}\,\mathrm{Hz}^{-1}$, $k_{B} = 1.380649 \times 10^{-23}\,\mathrm{J\,K^{-1}}$ is the Boltzmann constant, $T_{K}$ is absolute seawater temperature in $\mathrm{K}$ (evaluated near $293\,\mathrm{K}$ for the $-15\,\mathrm{dB}$ approximation), $\rho$ is seawater density in $\mathrm{kg\,m^{-3}}$, $f$ is frequency in $\mathrm{Hz}$, $c$ is sound speed in $\mathrm{m\,s^{-1}}$, $p_{\mathrm{ref}} = 1\,\mu\mathrm{Pa} = 10^{-6}\,\mathrm{Pa}$ is the ISO 18405 underwater reference pressure, and $f_{\mathrm{kHz}} = f / 1000$ is frequency in $\mathrm{kHz}$. Rising at $+20\,\mathrm{dB/decade}$ ($+6\,\mathrm{dB/octave}$), thermal noise overtakes calm-sea wind noise around $30\text{--}50\,\mathrm{kHz}$ and limits ultimate receiver sensitivity for high-frequency imaging sonars and dolphin echolocation.
+
+| Frequency Band | Dominant Mechanism | Spectral Slope | Level (dB PSD) | Key Controls & Signatures |
+|:---|:---|:---|:---|:---|
+| $1\text{--}20\,\mathrm{Hz}$ | Ocean microseisms, earthquakes, turbulent flow pressure | $-20$ to $-30\,\mathrm{dB/dec}$ | $75\text{--}115$ | Opposing swell fields, tectonic activity, hydrophone flow-shielding |
+| $10\text{--}500\,\mathrm{Hz}$ | Distant commercial shipping (cavitation + machinery) | Broad peak ($20\text{--}80\,\mathrm{Hz}$), then $-30\,\mathrm{dB/dec}$ | $55\text{--}85$ | Shipping-lane density, SOFAR coupling, blade-rate narrowband tonals |
+| $200\,\mathrm{Hz}\text{--}30\,\mathrm{kHz}$ | Wind and breaking waves (Knudsen sea-state band) | $-17$ to $-20\,\mathrm{dB/dec}$ above $500\,\mathrm{Hz}$ | $30\text{--}78$ | Local $10\,\mathrm{m}$ wind speed $U_{10}$, sea state, whitecap bubble entrainment |
+| $1\text{--}30\,\mathrm{kHz}$ (intermittent) | Rainfall drop impact & microbubble oscillation | Sharp peak at $14\text{--}15\,\mathrm{kHz}$ (drizzle) | $+10\text{ to }+30\,\mathrm{dB}$ above dry wind | Rain rate and drop-size distribution [@ch03_nystuen1986; @ch03_pumphrey1990] |
+| $> 30\text{--}50\,\mathrm{kHz}$ | Thermal molecular agitation (Brownian motion) | $+20\,\mathrm{dB/dec}$ ($+6\,\mathrm{dB/oct}$) | $+15$ at $32\,\mathrm{kHz}$; $+25$ at $100\,\mathrm{kHz}$ | Thermodynamic lower limit of seawater [@ch03_mellen1952] |
+
+: Summary of the canonical Wenz [-@wenz1962] ocean ambient noise regimes across five decades of frequency, noting spectral slopes, representative power spectral density (PSD) levels in $\mathrm{dB\ re\ } 1\,\mu\mathrm{Pa}^{2}\,\mathrm{Hz}^{-1}$, and primary environmental controls. *(Biological choruses—baleen whales at $15\text{--}200\,\mathrm{Hz}$, fish at $100\,\mathrm{Hz}\text{--}2\,\mathrm{kHz}$, and coastal snapping shrimp at $2\text{--}20\,\mathrm{kHz}$—superimpose locally over these baselines and are treated in Chapter 14.)* {#tbl-ch03-wenz-regimes tbl-colwidths="[16,22,19,17,26]"}
+
+**NASA GCMD Keywords:** [AMBIENT NOISE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/a74abbc1-dd75-4f22-bbec-7d45091a4593) · [PHYSICAL AMBIENT NOISE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/b016722f-5441-41c1-97c4-6612c87c4311) · [TOTAL AMBIENT NOISE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/f1f90445-4272-4390-92b1-2efc626a9ed1) · [SURFACE WINDS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/fbc53539-ce4e-4e3e-bbd2-8270386616b4) · [RAIN](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/5953d403-41e8-48f7-a4a8-06aaa633e12a)
+
+### Multi-Decadal Anthropogenic Baseline Shifts
+
+When Wenz published his composite curves in 1962, global seaborne trade was a fraction of its twenty-first-century scale. Repeating measurements at the exact same deep-water Navy hydrophone arrays three to four decades later revealed a striking upward drift in low-frequency background noise—one of the clearest acoustic footprints of globalization:
+
+- **Point Sur, California (1963–1965 vs. 1994–2001):** Rex Andrew et al. [-@ch03_andrew2002] re-analyzed the same bottom-mounted deep receiver off central California and documented an increase of roughly **$10\,\mathrm{dB}$** across $20\text{--}80\,\mathrm{Hz}$ (and again near $200\text{--}300\,\mathrm{Hz}$), equivalent to $\sim 3\,\mathrm{dB}$ per decade—a tenfold increase in low-frequency acoustic noise power over three decades!
+- **San Nicolas Island, California (1964–1966 vs. 2003–2004):** Mark McDonald, John Hildebrand, and Sean Wiggins [-@ch03_mcdonald2006] repeated Wenz's own historic deep-ocean site west of San Nicolas Island and found an identical **$10\text{--}12\,\mathrm{dB}$** rise at $30\text{--}50\,\mathrm{Hz}$ ($\approx 2.5\text{--}3\,\mathrm{dB}$ per decade), closely mirroring the growth in commercial fleet size, gross tonnage, and installed propulsion power, while wind-dominated bands above $300\,\mathrm{Hz}$ showed little long-term trend.
+
+These increases are strongly regional and time-varying: shipping-band noise rose fastest along major Northern Hemisphere container and tanker lanes during the late twentieth century, whereas remote Southern Ocean basins remained closer to Wenz's lower shipping curves, and twenty-first-century observations reveal localized plateaus or brief dips linked to economic downturns, container-ship slow-steaming fuel rules, and emerging quiet-propeller designs (Chapters 15 and 17). For blue and fin whales whose $15\text{--}40\,\mathrm{Hz}$ calls overlap directly with the shipping peak, a $10\,\mathrm{dB}$ rise in background noise reduces cylindrical-spreading communication range by roughly an order of magnitude—making long-term ambient-noise monitoring an essential marine conservation metric.
+
+**NASA GCMD Keywords:** [AMBIENT NOISE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/a74abbc1-dd75-4f22-bbec-7d45091a4593) · [PHYSICAL AMBIENT NOISE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/b016722f-5441-41c1-97c4-6612c87c4311) · [TOTAL AMBIENT NOISE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/f1f90445-4272-4390-92b1-2efc626a9ed1) · [OCEAN ACOUSTICS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/0517ae1f-7617-4f3b-80cb-649178032825)
+
+## Arctic Cryoacoustics and Ocean Acoustic Tomography
+
+### Upward-Refracting Polar Waveguides, Ice-Keel Scattering, and the Beaufort Duct
+
+Travel north into the ice-covered Arctic Ocean, and the mid-latitude SOFAR waveguide turns completely upside down. Because polar surface water sits at the freezing point ($-1.8\,^{\circ}\mathrm{C}$) while slightly warmer, saltier Atlantic-origin water lies beneath the strong polar **halocline** (salinity gradient), both temperature and hydrostatic pressure *increase* with depth from the surface downward. Sound speed therefore rises monotonically with depth, creating a permanently **upward-refracting waveguide** whose channel axis sits right at the ice–water interface!
+
+Every long-range acoustic ray in the traditional Arctic basin curves upward and collides repeatedly with the underside of the sea-ice canopy. Historically, thick multi-year pack ice featured massive deformed **pressure-ridge keels** jutting $5\text{--}30\,\mathrm{m}$ down into the water column. These rough ice keels scatter acoustic waves fiercely, acting as an aggressive **low-pass filter**: frequencies below $\sim 20\text{--}30\,\mathrm{Hz}$ ($\lambda \gtrsim 50\,\mathrm{m}$) glide past the keels and cross the entire Arctic basin, whereas frequencies above $\sim 50\text{--}100\,\mathrm{Hz}$ suffer rapid scattering attenuation over tens to hundreds of kilometers [@ch03_mikhalevsky2015; @ch03_worcester2020].
+
+Rapid twenty-first-century Arctic warming is rewriting polar ocean acoustics in two profound ways [@ch03_worcester2020]:
+
+1. **Thinning seasonal sea ice and open-water wind noise:** As rough multi-year pack ice gives way to thinner, smoother first-year ice and expansive ice-free summer seas, ice-keel scattering loss decreases—extending acoustic transmission ranges—while wind-driven wave noise, ship transit noise, and ice-fracture ridging events reshape the Arctic soundscape.
+2. **Emergence of the Beaufort Duct (Canada Basin double duct):** In the Canada Basin of the western Arctic, warming inflows of **Pacific Summer Water** near $50\text{--}80\,\mathrm{m}$ depth create a local subsurface sound-speed *maximum* sitting directly above cold **Pacific Winter Water** near $150\text{--}200\,\mathrm{m}$ depth. The resulting subsurface sound-speed minimum forms a trapped polar mini-SOFAR channel—the **Beaufort Duct**—that shields $100\text{--}1{,}000\,\mathrm{Hz}$ rays completely from the overlying sea-ice keels! Field campaigns such as the Canada Basin Acoustic Propagation Experiment (CANAPE) confirmed that acoustic signals trapped inside the Beaufort Duct propagate hundreds of kilometers with minimal attenuation, transforming both polar ocean monitoring and under-ice autonomous underwater vehicle (AUV) navigation [@ch03_worcester2020].
+
+**NASA GCMD Keywords:** [SEA ICE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/d73e969a-4b66-4713-8d63-fa3cbb1e25e3) · [ICE ROUGHNESS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/a6c3e78f-f408-4b72-941a-f40e3d83dd60) · [ICE DRAFT](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/ae4869cc-65f4-4f24-a77b-b77637f8818c) · [HALOCLINE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/04305c55-14f0-42a3-a099-79eb326946d7) · [OCEAN ACOUSTICS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/0517ae1f-7617-4f3b-80cb-649178032825)
+
+### Ocean Acoustic Tomography and Basin-Scale Thermometry
+
+Just as medical computed tomography (CT) reconstructs a three-dimensional image of internal organs by measuring X-ray attenuation along hundreds of crossing paths, **ocean acoustic tomography**—invented by **Walter Munk and Carl Wunsch** [-@ch03_munk1979] and codified in Munk, Worcester, and Wunsch [-@munk1995]—reconstructs the temperature and current structure of the ocean interior from precise measurements of acoustic travel time along crossing ray or modal paths.
+
+Because seawater sound speed increases by roughly $+4.0\text{--}4.5\,\mathrm{m\,s^{-1}}$ for every $+1\,^{\circ}\mathrm{C}$ of warming, a warmer ocean transmits sound measurably faster. To first order in small sound-speed perturbation $\delta c(\mathbf{x})$ and fluid current vector $\mathbf{u}(\mathbf{x})$ along an unperturbed eigenray path $\Gamma_{i}$, the travel-time perturbation $\delta\tau_{i}$ is a linear line integral [@munk1995]:
+
+$$
+\delta\tau_{i} = -\int_{\Gamma_{i}} \frac{\delta c(\mathbf{x}) + \mathbf{u}(\mathbf{x})\cdot\hat{\mathbf{t}}(\mathbf{x})}{c_{0}^{2}(\mathbf{x})}\, ds
+$$
+
+where $\delta\tau_{i}$ is the arrival-time perturbation along eigenray $\Gamma_{i}$ in $\mathrm{s}$, $\delta c(\mathbf{x})$ is the sound-speed anomaly in $\mathrm{m\,s^{-1}}$, $\mathbf{u}(\mathbf{x})$ is the ocean current velocity vector in $\mathrm{m\,s^{-1}}$, $\hat{\mathbf{t}}(\mathbf{x})$ is the dimensionless unit vector tangent to the ray pointing from source to receiver, $c_{0}(\mathbf{x})$ is the background reference sound speed in $\mathrm{m\,s^{-1}}$, and $ds$ is differential arc length along $\Gamma_{i}$ in $\mathrm{m}$. By transmitting **reciprocally** in both directions between two transceivers (A to B and B to A), summing the two perturbations ($\delta\tau_{i}^{+} + \delta\tau_{i}^{-}$) cancels current advection and isolates basin-integrated **temperature**, whereas subtracting them ($\delta\tau_{i}^{+} - \delta\tau_{i}^{-}$) cancels temperature and measures path-averaged **ocean current** (and around closed mooring loops, **relative vorticity**)!
+
+Over a $5{,}000\,\mathrm{km}$ basin path, a mere $+0.01\,^{\circ}\mathrm{C}$ warming speeds up sound by $\sim 0.045\,\mathrm{m\,s^{-1}}$ and advances acoustic arrival time by roughly $100\,\mathrm{ms}$—easily resolved to millisecond precision with broadband phase-coded transmissions. Three historic programs proved this global-scale reach:
+
+- **Heard Island Feasibility Test (HIFT, 1991):** Led by Walter Munk, Robert Spindel, Arthur Baggeroer, and Theodore Birdsall [-@ch03_munk1994], low-frequency $57\,\mathrm{Hz}$ coded signals broadcast from near Heard Island in the southern Indian Ocean were recorded cleanly at $16$ listening stations around the globe—including off both the U.S. West Coast and Bermuda at ranges up to **$18{,}000\,\mathrm{km}$**—proving that man-made coherent acoustic signals can span half the planet through the SOFAR channel.
+- **Acoustic Thermometry of Ocean Climate (ATOC, 1996–2006) and North Pacific Acoustic Laboratory (NPAL):** Using moored $75\,\mathrm{Hz}$ sources off central California (Pioneer Seamount) and Kauai, Hawaii, recorded across North Pacific bottom receivers over $3{,}000\text{--}5{,}000\,\mathrm{km}$ paths, ATOC and NPAL demonstrated decade-long precision acoustic thermometry of basin-scale ocean heat content [@munk1995; @ch03_worcester2020]. Unlike point measurements from drifting Argo profiling floats—which must average thousands of profiles to suppress noisy mesoscale eddies—an acoustic ray naturally integrates over mesoscale variability along its entire megameter path, offering an inherently drift-free, ice-penetrating thermometer for the deep and polar oceans [@ch03_mikhalevsky2015].
+
+**NASA GCMD Keywords:** [ACOUSTIC TOMOGRAPHY](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/1295cf9a-c345-40eb-9b79-82bddc6acf50) · [OCEAN HEAT BUDGET](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/63bc0693-52eb-4ebd-a39e-e77e96409072) · [OCEAN TEMPERATURE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/251c87cd-03b3-464f-8390-8ede2fec28fc) · [ACOUSTIC VELOCITY](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/e4aae1a4-b4d5-4b13-9cc0-c0df6234ce3b)
+
+## Key People and Research Institutions
+
+Modern underwater propagation physics grew from an unusual alliance of wartime naval urgency, academic geophysics, applied mathematics, and long-term ocean observatories. Four flagship research institutions anchored much of this heritage: the **Applied Physics Laboratory, University of Washington (APL-UW)** (seawater absorption, seafloor scattering, Arctic acoustics), the **Scripps Institution of Oceanography (SIO)** and its **Marine Physical Laboratory (MPL)** and **Institute of Geophysics and Planetary Physics (IGPP)** (tomography, ambient noise, deep-ocean propagation), the **Woods Hole Oceanographic Institution (WHOI)** (SOFAR discovery, shelf/slope acoustics, undersea vehicles), and the **North Atlantic Treaty Organization (NATO) Centre for Maritime Research and Experimentation (CMRE)** in La Spezia, Italy (formerly the **Supreme Allied Commander Atlantic [SACLANT] Undersea Research Centre / SACLANTCEN**, birthplace of modern computational ocean acoustics benchmarks and textbooks), alongside the **U.S. Naval Research Laboratory (NRL)** and the **Massachusetts Institute of Technology (MIT)**. @tbl-ch03-people highlights the foundational investigators cited throughout this chapter.
+
+| Pioneer | Primary Institution(s) | Foundational Contributions to Propagation, Attenuation, Scattering & Noise |
+|:---|:---|:---|
+| **Maurice Ewing** & **J. Lamar Worzel** | WHOI; Columbia Univ. / Lamont Geological Observatory | Experimental discovery and demonstration of the Atlantic SOFAR deep sound channel [@ewing1948] |
+| **Chaim L. Pekeris** | MIT; Columbia Univ.; Weizmann Institute | Exact normal-mode wave theory for shallow-water acoustic waveguides (*Pekeris waveguide*, @ch03_pekeris1948) |
+| **Leonid M. Brekhovskikh** | Lebedev / Andreev Acoustics Institute, Moscow | Independent SOFAR discovery in the Pacific; authoritative layered-media wave theory [@ch03_brekhovskikh1991] |
+| **Gordon M. Wenz** | U.S. Navy Electronics Laboratory (San Diego) | Unified composite ocean ambient noise spectra from $1\,\mathrm{Hz}$ to $100\,\mathrm{kHz}$ (*Wenz curves*, @wenz1962) |
+| **Robert E. Francois** & **Gerald R. Garrison** | APL-UW | Standard three-term empirical ocean sound-absorption equations ($\mathrm{B(OH)_{3}}$, $\mathrm{MgSO_{4}}$, $\mathrm{H_{2}O}$, @francois1982a; @francois1982b) |
+| **Darrell R. Jackson** | APL-UW | Composite roughness and sediment-volume seafloor backscattering theory (*APL-UW model*, @ch03_jackson1986; @jackson2007) |
+| **Finn B. Jensen** & **William A. Kuperman** | NATO SACLANTCEN/CMRE; NRL; SIO/MPL | Co-architects of computational ocean acoustics, benchmark propagation workshops, and time-reversal acoustics [@jensen2011] |
+| **Michael B. Porter** | NRL; SACLANTCEN; Heat, Light, and Sound Research | Gaussian beam tracing (**Bellhop**), normal-mode solver (**KRAKEN**), and the Acoustics Toolbox [@ch03_porter1987] |
+| **Michael D. Collins** | NRL | Wide-angle split-step Padé parabolic equation method and the **RAM** propagation model [@ch03_collins1993] |
+| **Henrik Schmidt** | NATO SACLANTCEN; MIT | Direct Global Matrix wavenumber integration (**SAFARI** / **OASES**) for full elastic seismo-acoustics [@ch03_schmidt1985] |
+| **Walter H. Munk** & **Peter F. Worcester** | SIO / IGPP & MPL | Canonical SOFAR profile, ocean acoustic tomography, Heard Island Feasibility Test, ATOC/NPAL, and Arctic acoustic thermometry [@munk1974; @munk1995; @ch03_worcester2020] |
+
+: Key scientists and institutions that shaped underwater acoustic propagation, absorption, scattering, ambient noise, and tomography. {#tbl-ch03-people tbl-colwidths="[22,24,54]"}
+
+Alongside academic and defense laboratories, specialized commercial firms operationalize these propagation, scattering, and noise models for environmental permitting, naval test ranges, and offshore engineering—including **Heat, Light, and Sound Research (HLS Research)** (maintainers of the Ocean Acoustics Library and Bellhop/KRAKEN engineering tools), **JASCO Applied Sciences** (global ambient-noise modeling and marine acoustic monitoring), **BMT** and **TNO** (defense/maritime acoustic consultancies), and **COMSOL** (commercial finite-element multiphysics solvers for complex 3D acoustic domains).
+
+**NASA GCMD Keywords:** [WHOI](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/1fb3e61a-c0b3-4118-ad19-97fc26b0243c) · [WHOI/AOPE/OAL](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/2ce7b9c3-440a-4e96-a548-d783bbc3f05a) · [SCRIPPS/MARINE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/84fddbe2-7376-4264-85af-3545f45869e0) · [UWA/APL](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/cd9fed35-fc69-4d0c-bbc1-cfb8dd874917) · [UWA/APL/PSC](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/c8065475-d80f-4708-b4fb-73c9fb4fa7ba)
+
+## Further Reading, Wikipedia, and Video Resources
+
+**Primary Scholarly References**
+
+- **Propagation physics and computational modeling:** Jensen, Kuperman, Porter, and Schmidt [-@jensen2011] is the definitive graduate reference covering rays, Gaussian beams [@ch03_porter1987], normal modes [@ch03_pekeris1948], parabolic equations [@ch03_tappert1977; @ch03_collins1993], and wavenumber integration [@ch03_schmidt1985]; Brekhovskikh and Lysanov [-@ch03_brekhovskikh1991] provide rigorous analytical wave and caustic theory; and Urick [-@urick1983] and Ainslie [-@ainslie2010] connect propagation physics directly to sonar performance engineering.
+- **Absorption, ocean acidification, and scattering:** Francois and Garrison [-@francois1982a; -@francois1982b] and Ainslie and McColm [-@ch03_ainslie1998] define seawater absorption; Hester et al. [-@ch03_hester2008], Brewer and Hester [-@ch03_brewer2009], and Udovydchenkov et al. [-@ch03_udovydchenkov2010] quantify ocean acidification's acoustic impact; and Jackson et al. [-@ch03_jackson1986] and Jackson and Richardson [-@jackson2007] establish modern seafloor backscattering theory.
+- **Ambient noise, tomography, and Arctic acoustics:** Knudsen et al. [-@ch03_knudsen1948], Mellen [-@ch03_mellen1952], Wenz [-@wenz1962], Nystuen [-@ch03_nystuen1986], and Pumphrey and Crum [-@ch03_pumphrey1990] anchor ambient noise physics, updated by Andrew et al. [-@ch03_andrew2002] and McDonald et al. [-@ch03_mcdonald2006]; Ewing and Worzel [-@ewing1948], Munk [-@munk1974; -@ch03_munk1994], Munk and Wunsch [-@ch03_munk1979], and Munk, Worcester, and Wunsch [-@munk1995] anchor SOFAR propagation and tomography; and Mikhalevsky et al. [-@ch03_mikhalevsky2015] and Worcester, Dzieciuch, and Sagen [-@ch03_worcester2020] review rapidly changing Arctic acoustics.
+
+**Verified Wikipedia Companions**
+
+- *Spreading Losses, Ocean Sound Channels, and Interference:* [SOFAR channel](https://en.wikipedia.org/wiki/SOFAR_channel), [Underwater acoustics](https://en.wikipedia.org/wiki/Underwater_acoustics), and [Lloyd's mirror](https://en.wikipedia.org/wiki/Lloyd%27s_mirror).
+- *Sound Absorption and Ocean Acidification:* [Acoustic attenuation](https://en.wikipedia.org/wiki/Acoustic_attenuation) and [Ocean acidification](https://en.wikipedia.org/wiki/Ocean_acidification).
+- *Numerical Propagation Modeling:* [Ray tracing (physics)](https://en.wikipedia.org/wiki/Ray_tracing_(physics)) and [Normal mode](https://en.wikipedia.org/wiki/Normal_mode).
+- *Boundary Scattering and Volume Reverberation:* [Lambert's cosine law](https://en.wikipedia.org/wiki/Lambert%27s_cosine_law) and [Deep scattering layer](https://en.wikipedia.org/wiki/Deep_scattering_layer).
+- *Ambient Ocean Noise: Knudsen Curves, Wenz Spectra, and Modern Trends:* [Ambient noise level](https://en.wikipedia.org/wiki/Ambient_noise_level).
+- *Arctic Cryoacoustics and Ocean Acoustic Tomography:* [Ocean acoustic tomography](https://en.wikipedia.org/wiki/Ocean_acoustic_tomography) and [Acoustic Thermometry of Ocean Climate](https://en.wikipedia.org/wiki/Acoustic_Thermometry_of_Ocean_Climate).
+- *Key People and Research Institutions:* [Walter Munk](https://en.wikipedia.org/wiki/Walter_Munk), [Maurice Ewing](https://en.wikipedia.org/wiki/Maurice_Ewing), and [Chaim L. Pekeris](https://en.wikipedia.org/wiki/Chaim_L._Pekeris).
+
+**Verified Video Resources**
+
+- [Acoustical oceanography with single hydrophone: propagation, physics-based processing, applications](https://www.youtube.com/watch?v=P6u2E6zhwfo) — *MIT Iot Seminar Series* (2021). Academic research seminar by Julien Bonnel (WHOI) examining shallow-water acoustic waveguides, normal-mode dispersion, and propagation modeling (*Numerical Propagation Modeling*).
+- [LIVE Ocean Sounds From MBARI's Deep-Sea Hydrophone](https://www.youtube.com/watch?v=82TbVFHPzn8) — *MBARI (Monterey Bay Aquarium Research Institute)* (2020). Real-time deep-ocean hydrophone stream and spectrogram illustrating shipping, wind/wave, and biological ambient noise regimes (*Ambient Ocean Noise: Knudsen Curves, Wenz Spectra, and Modern Trends*).
+- [Munk Centennial Symposium, August 30, 2017: John Orcutt](https://www.youtube.com/watch?v=dBSiW_Z7ApA) — *Scripps Oceanography* (2017). Institutional symposium lecture honoring Walter Munk's legacy in ocean acoustics, wave physics, and Arctic climate monitoring (*Arctic Cryoacoustics and Ocean Acoustic Tomography* and *Key People and Research Institutions*).

@@ -1,0 +1,520 @@
+# The Wave Equation and Acoustic Fundamentals
+
+Sound in the ocean is a propagating mechanical disturbance: small, rapid oscillations of fluid pressure, density, and parcel velocity traveling through seawater at roughly $1{,}500\,\mathrm{m\,s^{-1}}$. Whether the signal originates from a $15\,\mathrm{Hz}$ blue whale call crossing an ocean basin, a $300\,\mathrm{kHz}$ multibeam echo sounder (MBES) mapping a continental shelf, or a $100\,\mathrm{kHz}$ parametric sub-bottom profiler (SBP) imaging buried paleochannels, the same continuum mechanics governs its propagation, energy transport, and reflection at ocean boundaries [@kinsler2000; @jensen2011; @ch01_pierce2019].
+
+This chapter builds the mathematical and physical foundation for the rest of the book from first principles. We begin by deriving the linear three-dimensional (3D) acoustic wave equation and its time-harmonic Helmholtz form, then examine canonical wave geometries, specific acoustic impedance, and energy flux. Next, we establish rigorous decibel (dB) reference discipline under International Organization for Standardization (ISO) standard ISO 18405:2017—including the complete derivation of the $\sim 61.7\,\mathrm{dB}$ equal-intensity offset between underwater and airborne sound pressure levels—before analyzing boundary reflections across pressure-release sea surfaces, fluid and elastic seabeds, and Biot–Stoll poroelastic marine sediments. We conclude with finite-amplitude nonlinear acoustics, the parametric acoustic array, and the pioneers and research institutions whose work shaped these fundamentals. Throughout this chapter, physical quantities follow the International System of Units (SI), and each leaf technical section closes with verified keywords from the National Aeronautics and Space Administration (NASA) Global Change Master Directory (GCMD).
+
+## Linear Acoustics and the Three-Dimensional Wave Equation
+
+Imagine pushing a thin layer of water forward inside a long pipe. Because water resists compression, squeezing that layer raises its local pressure; the excess pressure pushes the neighboring layer forward, which compresses the next layer in turn, while the original layer springs back as its momentum carries it slightly past equilibrium. Two physical properties of the fluid sustain this traveling push-pull chain reaction: **inertia** (density $\rho_0$, which resists acceleration) and **elasticity** (bulk modulus $K_s$, which provides the restoring spring force). The stiffer the fluid (larger $K_s$) or the lighter the fluid (smaller $\rho_0$), the faster the disturbance propagates.
+
+### Governing Conservation Laws and Linearization
+
+To turn this physical picture into predictive equations, we treat seawater as an ideal (inviscid, thermally non-conducting) continuous fluid characterized by total pressure $P(\mathbf{x}, t)$, density $\rho(\mathbf{x}, t)$, and Eulerian fluid parcel velocity $\mathbf{u}(\mathbf{x}, t)$ at position $\mathbf{x} = (x, y, z)$ and time $t$. Three fundamental conservation laws govern the fluid [@ch01_lamb1932; @ch01_pierce2019]:
+
+1. **Conservation of mass (continuity equation):**
+   $$
+   \frac{\partial \rho}{\partial t} + \nabla \cdot (\rho \mathbf{u}) = 0
+   $$
+   where $\rho$ is total fluid density in $\mathrm{kg\,m^{-3}}$, $t$ is time in $\mathrm{s}$, $\nabla \cdot$ is the three-dimensional divergence operator in $\mathrm{m^{-1}}$, and $\mathbf{u}$ is fluid particle velocity in $\mathrm{m\,s^{-1}}$.
+
+2. **Conservation of linear momentum (inviscid Euler equation):**
+   $$
+   \rho \left[ \frac{\partial \mathbf{u}}{\partial t} + (\mathbf{u} \cdot \nabla)\mathbf{u} \right] = -\nabla P
+   $$
+   where $P$ is total fluid pressure in $\mathrm{Pa}$, $\nabla$ is the spatial gradient operator in $\mathrm{m^{-1}}$, and the gravitational body force $\rho \mathbf{g}$ is omitted because acoustic frequencies ($\omega \gg 10^{-2}\,\mathrm{rad\,s^{-1}}$) greatly exceed ocean buoyancy frequencies ($N \sim 10^{-3}\text{--}10^{-2}\,\mathrm{rad\,s^{-1}}$).
+
+3. **Adiabatic (isentropic) equation of state:** Because acoustic oscillations occur too rapidly for appreciable heat conduction between adjacent compressions and rarefactions, each fluid parcel compresses and expands at constant specific entropy $s$. Expanding $P(\rho, s)$ to first order about the static equilibrium state $(P_0, \rho_0)$ yields:
+   $$
+   p = \left(\frac{\partial P}{\partial \rho}\right)_{s} \rho' = c^{2} \rho', \qquad c = \sqrt{\frac{K_{s}}{\rho_{0}}} = \frac{1}{\sqrt{\rho_{0} \kappa_{s}}}
+   $$
+   where $p = P - P_0$ is the acoustic (excess) pressure in $\mathrm{Pa}$, $\rho' = \rho - \rho_0$ is the acoustic density perturbation in $\mathrm{kg\,m^{-3}}$, $c$ is the small-amplitude adiabatic sound speed in $\mathrm{m\,s^{-1}}$, $K_s = \rho_0 (\partial P / \partial \rho)_s$ is the adiabatic bulk modulus in $\mathrm{Pa}$, and $\kappa_s = 1/K_s$ is the adiabatic compressibility in $\mathrm{Pa^{-1}}$.
+
+In nominal surface seawater ($\rho_0 \approx 1{,}025\,\mathrm{kg\,m^{-3}}$, $K_s \approx 2.31 \times 10^{9}\,\mathrm{Pa}$), this relation gives $c \approx 1{,}500\,\mathrm{m\,s^{-1}}$—nearly $4.4$ times faster than in dry air ($c \approx 343\,\mathrm{m\,s^{-1}}$) despite seawater being $\sim 850$ times denser, because seawater is roughly $16{,}000$ times stiffer (less compressible) than air.
+
+Assuming small perturbations about a quiescent, homogeneous medium ($P = P_0 + p$, $\rho = \rho_0 + \rho'$, $\mathbf{u} = \mathbf{u}'$ with $|\rho'| \ll \rho_0$) and discarding quadratic products of perturbations reduces continuity and momentum to:
+
+$$
+\frac{\partial \rho'}{\partial t} + \rho_{0} \nabla \cdot \mathbf{u} = 0, \qquad \rho_{0} \frac{\partial \mathbf{u}}{\partial t} = -\nabla p
+$$
+
+where $\rho_0$ is ambient equilibrium density in $\mathrm{kg\,m^{-3}}$, $\rho'$ is acoustic density perturbation in $\mathrm{kg\,m^{-3}}$, $\mathbf{u}$ is acoustic particle velocity in $\mathrm{m\,s^{-1}}$, and $p$ is acoustic pressure in $\mathrm{Pa}$. Eliminating $\mathbf{u}$ and $\rho'$ produces the **linear 3D acoustic wave equation** for a homogeneous fluid [@kinsler2000; @jensen2011]:
+
+$$
+\nabla^{2} p - \frac{1}{c^{2}} \frac{\partial^{2} p}{\partial t^{2}} = 0
+$$
+
+where $\nabla^2 = \partial^2/\partial x^2 + \partial^2/\partial y^2 + \partial^2/\partial z^2$ is the Laplacian operator in $\mathrm{m^{-2}}$, $p(\mathbf{x}, t)$ is acoustic pressure in $\mathrm{Pa}$, $c$ is sound speed in $\mathrm{m\,s^{-1}}$, and $t$ is time in $\mathrm{s}$.
+
+The linearization holds whenever the **acoustic Mach number** $\mathrm{Ma}$ (equivalently the condensation $|\rho'|/\rho_0$) is much smaller than unity:
+
+$$
+\mathrm{Ma} = \frac{|\mathbf{u}|}{c} \approx \frac{|p|}{\rho_{0} c^{2}} \ll 1
+$$
+
+where $\mathrm{Ma}$ is the dimensionless acoustic Mach number, $|\mathbf{u}|$ is particle speed magnitude in $\mathrm{m\,s^{-1}}$, $c$ is sound speed in $\mathrm{m\,s^{-1}}$, $|p|$ is acoustic pressure magnitude in $\mathrm{Pa}$, and $\rho_0 c^2 = K_s$ is the adiabatic bulk modulus in $\mathrm{Pa}$. Even for a very loud underwater sound with root-mean-square (RMS) pressure $p_{\mathrm{rms}} = 10^{4}\,\mathrm{Pa}$ ($200\,\mathrm{dB\ re\ }1\,\mu\mathrm{Pa}$), $\mathrm{Ma} \approx 10^{4} / (2.31 \times 10^{9}) \approx 4.3 \times 10^{-6} \ll 1$. Linear acoustics is therefore extraordinarily accurate locally—yet as we will see in the nonlinear acoustics section, tiny finite-amplitude distortions can still accumulate over hundreds of wavelengths to steepen high-power sonar pulses into weak shocks.
+
+::: {.callout-note collapse="true"}
+#### Mathematical Deep Dive: Deriving the Linearized Wave Equation and Stratification Corrections
+
+Taking the time derivative of the linearized continuity equation and substituting $\rho' = p / c^{2}$ gives:
+$$
+\frac{1}{c^{2}} \frac{\partial^{2} p}{\partial t^{2}} + \rho_{0} \nabla \cdot \frac{\partial \mathbf{u}}{\partial t} = 0
+$$
+where $p$ is acoustic pressure ($\mathrm{Pa}$), $c$ is sound speed ($\mathrm{m\,s^{-1}}$), $\rho_0$ is equilibrium density ($\mathrm{kg\,m^{-3}}$), and $\mathbf{u}$ is particle velocity ($\mathrm{m\,s^{-1}}$). From linearized Euler's equation, $\partial \mathbf{u}/\partial t = -\rho_{0}^{-1} \nabla p$. Substituting into the divergence yields the variable-density wave equation [@ch01_brekhovskikh1990; @jensen2011]:
+$$
+\rho_{0}(\mathbf{x}) \nabla \cdot \left[ \frac{1}{\rho_{0}(\mathbf{x})} \nabla p \right] - \frac{1}{c^{2}(\mathbf{x})} \frac{\partial^{2} p}{\partial t^{2}} = 0
+$$
+where $\rho_0(\mathbf{x})$ and $c(\mathbf{x})$ vary with position $\mathbf{x}$. Expanding the first term produces $\nabla^{2} p - (\nabla \ln \rho_{0}) \cdot \nabla p - c^{-2} \partial^{2} p/\partial t^{2} = 0$. In the ocean interior, vertical density gradients are small ($|\nabla \ln \rho_0| \sim 10^{-5}\,\mathrm{m^{-1}}$), so the $(\nabla \ln \rho_0) \cdot \nabla p$ term is negligible at sonar wavelengths ($k \gg |\nabla \ln \rho_0|$); however, across sharp interfaces such as the sea surface or seafloor sediment layers, retaining $\rho_0^{-1} \nabla p$ inside the divergence is essential to enforce continuity of normal particle velocity automatically.
+:::
+
+**NASA GCMD Keywords:** [OCEAN ACOUSTICS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/0517ae1f-7617-4f3b-80cb-649178032825) · [ACOUSTIC VELOCITY](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/e4aae1a4-b4d5-4b13-9cc0-c0df6234ce3b) · [OCEAN PRESSURE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/bfa56100-6fb5-4e49-9633-298fa3b45508) · [DENSITY](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/007ab607-2ee1-484d-85fb-0bfb89f18c9b)
+
+### Time-Harmonic Fields and the Helmholtz Equation
+
+Because the linear wave equation is time-invariant, arbitrary broadband waveforms (pulses, chirps, whale vocalizations, or ambient noise) can be decomposed via **Fourier synthesis**—summing pure single-frequency sine waves—into sinusoidal components. Writing each wave as a **complex pressure phasor** using Euler's identity ($e^{-i\omega t} = \cos\omega t - i\sin\omega t$, where the real part gives the measurable physical pressure) encodes both amplitude and phase compactly. Throughout this book, we adopt the **physics and ocean-acoustics time-harmonic convention** [@jensen2011; @ch01_pierce2019]:
+
+$$
+p(\mathbf{x}, t) = \operatorname{Re}\left\{ \hat{p}(\mathbf{x})\, e^{-i\omega t} \right\}
+$$
+
+where $p(\mathbf{x}, t)$ is the real physical acoustic pressure in $\mathrm{Pa}$, $\hat{p}(\mathbf{x})$ is the complex pressure phasor (spatial amplitude and phase) in $\mathrm{Pa}$, $i = \sqrt{-1}$ is the imaginary unit, $\omega = 2\pi f$ is angular frequency in $\mathrm{rad\,s^{-1}}$, and $f$ is cyclic frequency in $\mathrm{Hz}$. Under this convention, every time derivative maps to multiplication by $-i\omega$ ($\partial/\partial t \to -i\omega$). Substituting $p = \hat{p}(\mathbf{x}) e^{-i\omega t}$ into the wave equation eliminates time and produces the **Helmholtz equation**:
+
+$$
+\nabla^{2} \hat{p} + k^{2} \hat{p} = 0, \qquad k = \frac{\omega}{c} = \frac{2\pi f}{c} = \frac{2\pi}{\lambda}
+$$
+
+where $\hat{p}(\mathbf{x})$ is complex acoustic pressure in $\mathrm{Pa}$, $k$ is the acoustic wavenumber in $\mathrm{rad\,m^{-1}}$, $\omega$ is angular frequency in $\mathrm{rad\,s^{-1}}$, $c$ is sound speed in $\mathrm{m\,s^{-1}}$, $f$ is frequency in $\mathrm{Hz}$, and $\lambda$ is acoustic wavelength in $\mathrm{m}$.
+
+Stating the sign convention explicitly prevents subtle bugs when bridging textbooks and software. Under $e^{-i\omega t}$ (used by Jensen et al. [-@jensen2011], Brekhovskikh and Godin [-@ch01_brekhovskikh1990], and Pierce [-@ch01_pierce2019]), an outgoing wave traveling in the $+x$ or $+r$ direction carries the spatial phase factor $e^{+ikx}$ or $e^{+ikr}/r$, and spatial attenuation requires a positive imaginary wavenumber ($k = k_r + i\alpha_N$ with $\alpha_N > 0$, yielding $e^{-\alpha_N x}$). Electrical-engineering acoustics texts such as Kinsler et al. [-@kinsler2000] instead adopt $e^{+j\omega t}$, which reverses the sign of all imaginary parts (complex conjugation: $i \leftrightarrow -j$). Both conventions predict identical real physical fields once applied consistently.
+
+**NASA GCMD Keywords:** [OCEAN ACOUSTICS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/0517ae1f-7617-4f3b-80cb-649178032825) · [ACOUSTIC FREQUENCY](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/7bb3c4cd-cbb4-4c82-997b-d11ecc1cdb9f) · [ACOUSTIC VELOCITY](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/e4aae1a4-b4d5-4b13-9cc0-c0df6234ce3b) · [ACOUSTIC ATTENUATION/TRANSMISSION](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/025c1e31-1a97-4a30-a887-0b9a5127fd4d)
+
+## Canonical Wave Solutions, Acoustic Impedance, and Energy
+
+Before modeling complex ocean waveguides, it helps to build intuition around three idealized wavefront shapes: flat sheets (**plane waves**), expanding bubbles (**spherical waves**), and expanding ripples trapped between two parallel plates (**cylindrical waves**). Each geometry controls how rapidly sound weakens with range and how tightly fluid pressure locks in step with particle motion.
+
+### Plane, Spherical, and Cylindrical Waves
+
+A **plane wave** propagates along a fixed wavevector $\mathbf{k} = k\hat{\mathbf{n}}$ with uniform amplitude across infinite flat wavefronts:
+
+$$
+\hat{p}(\mathbf{x}) = P_{0}\, e^{i\mathbf{k}\cdot\mathbf{x}}, \qquad \hat{\mathbf{u}}(\mathbf{x}) = \frac{\hat{\mathbf{n}}}{\rho_{0} c}\,\hat{p}(\mathbf{x})
+$$
+
+where $P_0$ is complex pressure amplitude in $\mathrm{Pa}$, $\mathbf{k}$ is the wavevector in $\mathrm{rad\,m^{-1}}$, $\hat{\mathbf{n}}$ is the unit propagation direction vector (dimensionless), $\hat{\mathbf{u}}$ is complex particle velocity in $\mathrm{m\,s^{-1}}$, $\rho_0$ is ambient density in $\mathrm{kg\,m^{-3}}$, and $c$ is sound speed in $\mathrm{m\,s^{-1}}$. Pressure and particle velocity oscillate perfectly in phase, and their ratio defines the **characteristic specific acoustic impedance** $Z_0$ of the medium [@kinsler2000]:
+
+$$
+Z_{0} = \frac{\hat{p}}{\hat{u}_{n}} = \rho_{0} c
+$$
+
+where $Z_0$ is characteristic specific acoustic impedance in $\mathrm{Pa\,s\,m^{-1}}$ (equivalently $\mathrm{kg\,m^{-2}\,s^{-1}}$, often called **rayls**, with $1\,\mathrm{MRayl} = 10^{6}\,\mathrm{Pa\,s\,m^{-1}}$), $\hat{u}_n = \hat{\mathbf{u}}\cdot\hat{\mathbf{n}}$ is particle velocity along propagation in $\mathrm{m\,s^{-1}}$, $\rho_0$ is density in $\mathrm{kg\,m^{-3}}$, and $c$ is sound speed in $\mathrm{m\,s^{-1}}$. For nominal seawater ($\rho_w = 1{,}025\,\mathrm{kg\,m^{-3}}$, $c_w = 1{,}500\,\mathrm{m\,s^{-1}}$), $Z_w = 1.5375 \times 10^{6}\,\mathrm{Pa\,s\,m^{-1}}$ ($1.54\,\mathrm{MRayl}$). For dry air at $20\,^{\circ}\mathrm{C}$ ($\rho_a = 1.21\,\mathrm{kg\,m^{-3}}$, $c_a = 343\,\mathrm{m\,s^{-1}}$ [@kinsler2000]), $Z_a = 415.0\,\mathrm{Pa\,s\,m^{-1}}$. Seawater therefore exhibits an acoustic impedance roughly **$3{,}705$ times larger** than air: generating the same particle velocity in water demands $3{,}705$ times more pressure, while carrying the same acoustic power requires far smaller particle displacements.
+
+An outgoing **spherical wave** radiated by a small pulsating source in unbounded 3D space satisfies the spherically symmetric Helmholtz equation:
+
+$$
+\hat{p}(r) = \frac{A}{r}\, e^{ikr}, \qquad \hat{u}_{r}(r) = \frac{\hat{p}(r)}{\rho_{0} c}\left( 1 + \frac{i}{kr} \right)
+$$
+
+where $r$ is radial distance from the source in $\mathrm{m}$, $A$ is source amplitude factor in $\mathrm{Pa\,m}$, $k = \omega/c$ is wavenumber in $\mathrm{rad\,m^{-1}}$, and $\hat{u}_r$ is radial particle velocity in $\mathrm{m\,s^{-1}}$. Pressure amplitude decays as $1/r$ (intensity as $1/r^2$, or $20\log_{10} r$ spherical spreading loss). Forming the ratio $\hat{p}/\hat{u}_r$ reveals that the **specific acoustic impedance of a spherical wave** is complex and range-dependent:
+
+$$
+Z_{\mathrm{sph}}(r) = \frac{\hat{p}(r)}{\hat{u}_{r}(r)} = \rho_{0} c \left[ \frac{(kr)^{2}}{1 + (kr)^{2}} - i\,\frac{kr}{1 + (kr)^{2}} \right]
+$$
+
+where $Z_{\mathrm{sph}}(r)$ is complex spherical specific acoustic impedance in $\mathrm{Pa\,s\,m^{-1}}$ (under $e^{-i\omega t}$) and $kr = 2\pi r/\lambda$ is the dimensionless Helmholtz number. In the **far field** ($kr \gg 1$, many wavelengths from the source), $Z_{\mathrm{sph}} \to \rho_0 c$ and the spherical wave behaves locally like a plane wave. In the **hydrodynamic near field** ($kr \ll 1$, well within one wavelength), $|Z_{\mathrm{sph}}| \approx \rho_0 c (kr) \ll \rho_0 c$ and the negative imaginary reactance dominates: particle velocity lags pressure by nearly $90^{\circ}$, sloshing water back and forth inertially without radiating net energy. This near-field particle-velocity boost is why fish otoliths and lateral-line organs—and vector hydrophones positioned close to sources—experience disproportionately strong particle motion relative to pressure at low frequencies.
+
+When sound is trapped vertically between the sea surface and seabed in shallow water (water depth $H \ll r$) or guided horizontally within the deep Sound Fixing and Ranging (SOFAR) channel, energy spreads in two dimensions as a **cylindrical wave** governed by the zeroth-order Hankel function of the first kind $H_{0}^{(1)}(kr)$ (under $e^{-i\omega t}$) [@jensen2011]:
+
+$$
+\hat{p}(r) = B\, H_{0}^{(1)}(kr) \underset{kr \gg 1}{\sim} B \sqrt{\frac{2}{\pi kr}}\, e^{i(kr - \pi/4)}
+$$
+
+where $B$ is modal amplitude in $\mathrm{Pa}$, $r$ is horizontal range in $\mathrm{m}$, and $k$ is horizontal wavenumber in $\mathrm{rad\,m^{-1}}$. In the far field, pressure decays as $r^{-1/2}$ and intensity as $r^{-1}$ ($10\log_{10} r$ cylindrical spreading loss), explaining why low-frequency ship and earthquake sounds carry far farther in ocean waveguides than spherical spreading alone would predict (@tbl-ch01-canonical-waves).
+
+| Wave Geometry | Far-Field Pressure $|\hat{p}(r)|$ | Intensity Decay | Geometric Spreading Loss | Specific Acoustic Impedance $Z = \hat{p}/\hat{u}$ | Typical Ocean Setting |
+|:---|:---|:---|:---|:---|:---|
+| Plane wave (one-dimensional, 1D) | Constant ($|P_0|$) | Constant | $0\,\mathrm{dB}$ | Purely real: $Z_0 = \rho_0 c$ | Local far-field patch, normal-incidence lab tank |
+| Spherical wave (3D) | $\propto r^{-1}$ | $\propto r^{-2}$ | $20\log_{10}(r/r_0)$ | Complex near field ($kr \ll 1$); $\to \rho_0 c$ for $kr \gg 1$ | Unbounded water, short-range active sonar, near-source radiation |
+| Cylindrical wave (two-dimensional, 2D) | $\propto r^{-1/2}$ | $\propto r^{-1}$ | $10\log_{10}(r/r_0)$ | $\to \rho_0 c$ for $kr \gg 1$ (per guided mode) | Shallow-water shelf waveguides, long-range SOFAR duct |
+
+: Comparison of canonical acoustic wave solutions, geometric spreading laws, and specific acoustic impedance behavior [@kinsler2000; @jensen2011]. {#tbl-ch01-canonical-waves tbl-colwidths="[18,17,13,16,18,18]"}
+
+::: {.callout-note collapse="true"}
+#### Mathematical Deep Dive: Near-Field Reactance and Time-Averaged Power of a Spherical Wave
+
+Under the $e^{-i\omega t}$ convention, Euler's equation gives $\hat{u}_r = (i\omega\rho_0)^{-1} \partial \hat{p}/\partial r$. Differentiating $\hat{p}(r) = (A/r)e^{ikr}$ yields:
+$$
+\hat{u}_{r}(r) = \frac{1}{i\omega\rho_{0}} \left( ik - \frac{1}{r} \right) \frac{A}{r} e^{ikr} = \frac{\hat{p}(r)}{\rho_{0} c} \left( 1 + \frac{i}{kr} \right)
+$$
+where $\hat{u}_r$ is radial particle velocity ($\mathrm{m\,s^{-1}}$), $\hat{p}$ is pressure ($\mathrm{Pa}$), and $k = \omega/c$ ($\mathrm{rad\,m^{-1}}$). Taking the time-averaged radial acoustic intensity $I_r = \frac{1}{2}\operatorname{Re}\{\hat{p}\hat{u}_r^*\}$:
+$$
+I_{r}(r) = \frac{1}{2} \operatorname{Re}\left\{ \frac{|\hat{p}(r)|^{2}}{\rho_{0} c} \left( 1 - \frac{i}{kr} \right) \right\} = \frac{|\hat{p}(r)|^{2}}{2\rho_{0} c} = \frac{|A|^{2}}{2\rho_{0} c r^{2}}
+$$
+Remarkably, the reactive $i/(kr)$ term contributes zero net time-averaged power at *every* range $r > 0$. Integrating $I_r$ (in $\mathrm{W\,m^{-2}}$) over a concentric sphere of area $4\pi r^2$ confirms constant total radiated acoustic power $\Pi = 2\pi |A|^2 / (\rho_0 c)$ (in $\mathrm{W}$) independent of $r$, while the quadrature velocity stores reversible kinetic energy in the surrounding fluid mass ("added mass" loading of a compact projector).
+:::
+
+**NASA GCMD Keywords:** [OCEAN ACOUSTICS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/0517ae1f-7617-4f3b-80cb-649178032825) · [ACOUSTIC VELOCITY](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/e4aae1a4-b4d5-4b13-9cc0-c0df6234ce3b) · [WATER PRESSURE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/dd025312-0d27-44e0-ae05-7cfcc1aa17f0) · [ACOUSTIC ATTENUATION/TRANSMISSION](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/025c1e31-1a97-4a30-a887-0b9a5127fd4d)
+
+### Acoustic Energy Density, Intensity, and Phase versus Group Velocity
+
+Every passing acoustic wave stores energy in two forms: kinetic energy of moving fluid parcels and elastic potential energy of compressed fluid. The **instantaneous acoustic energy density** $e(\mathbf{x}, t)$ and **instantaneous acoustic intensity vector** $\mathbf{I}(\mathbf{x}, t)$ are [@ch01_pierce2019]:
+
+$$
+e = \frac{1}{2}\rho_{0} |\mathbf{u}|^{2} + \frac{p^{2}}{2\rho_{0} c^{2}}, \qquad \mathbf{I} = p\,\mathbf{u}, \qquad \frac{\partial e}{\partial t} + \nabla \cdot \mathbf{I} = 0
+$$
+
+where $e$ is acoustic energy density in $\mathrm{J\,m^{-3}}$, $\rho_0$ is equilibrium density in $\mathrm{kg\,m^{-3}}$, $\mathbf{u}$ is particle velocity in $\mathrm{m\,s^{-1}}$, $p$ is acoustic pressure in $\mathrm{Pa}$, $c$ is sound speed in $\mathrm{m\,s^{-1}}$, and $\mathbf{I}$ is instantaneous acoustic intensity (energy flux per unit area) in $\mathrm{W\,m^{-2}}$. The third equation expresses local energy conservation in a lossless fluid: the rate of energy decrease inside a control volume equals the net acoustic intensity flowing out through its surface.
+
+For time-harmonic fields, the **time-averaged (active) acoustic intensity** $\langle \mathbf{I} \rangle$ is:
+
+$$
+\langle \mathbf{I} \rangle = \frac{1}{2} \operatorname{Re}\left\{ \hat{p}\,\hat{\mathbf{u}}^{*} \right\}
+$$
+
+where $\langle \mathbf{I} \rangle$ is time-averaged intensity in $\mathrm{W\,m^{-2}}$, $\hat{p}$ is complex pressure in $\mathrm{Pa}$, and $\hat{\mathbf{u}}^*$ is the complex conjugate of particle velocity in $\mathrm{m\,s^{-1}}$. For a single traveling plane wave (or spherical far field), $p_{\mathrm{rms}} = |\hat{p}|/\sqrt{2}$ and the magnitude of time-averaged intensity simplifies to the workhorse relation:
+
+$$
+I = \frac{p_{\mathrm{rms}}^{2}}{\rho_{0} c} = \frac{|\hat{p}|^{2}}{2\rho_{0} c}
+$$
+
+where $I$ is plane-wave time-averaged intensity in $\mathrm{W\,m^{-2}}$, $p_{\mathrm{rms}}$ is RMS acoustic pressure in $\mathrm{Pa}$, and $\rho_0 c$ is characteristic specific acoustic impedance in $\mathrm{Pa\,s\,m^{-1}}$.
+
+Finally, broadband pulses require distinguishing two wave speeds whenever the medium or waveguide is **dispersive** (that is, whenever angular frequency $\omega(k)$ is not strictly proportional to wavenumber $k$):
+
+$$
+c_{p} = \frac{\omega}{k}, \qquad c_{g} = \frac{\mathrm{d}\omega}{\mathrm{d}k}
+$$
+
+where $c_p$ is the **phase velocity** (speed of individual sinusoidal crests) in $\mathrm{m\,s^{-1}}$, $c_g$ is the **group velocity** (speed of the pulse envelope and net acoustic energy transport) in $\mathrm{m\,s^{-1}}$, $\omega$ is angular frequency in $\mathrm{rad\,s^{-1}}$, and $k$ is wavenumber in $\mathrm{rad\,m^{-1}}$. In unbounded homogeneous seawater, $\omega = c k$ so $c_p = c_g = c$ and pulses propagate without changing shape. In shallow-water normal-mode waveguides (Chapter 3), Biot–Stoll porous sediments (below), and flexural hull plates (Chapter 16), $c_p \neq c_g$, causing broadband pings to stretch in time as different frequencies arrive at different speeds.
+
+**NASA GCMD Keywords:** [OCEAN ACOUSTICS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/0517ae1f-7617-4f3b-80cb-649178032825) · [ACOUSTIC VELOCITY](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/e4aae1a4-b4d5-4b13-9cc0-c0df6234ce3b) · [ACOUSTIC FREQUENCY](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/7bb3c4cd-cbb4-4c82-997b-d11ecc1cdb9f) · [OCEAN PRESSURE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/bfa56100-6fb5-4e49-9633-298fa3b45508)
+
+## Decibels and ISO 18405:2017 Reference Discipline
+
+Underwater acoustic signals span an astonishing dynamic range: quiet deep-ocean ambient noise produces pressures near tens of micropascals ($10^{-5}\,\mathrm{Pa}$), whereas a seismic airgun array or high-power multibeam sonar exceeds $10^{5}\,\mathrm{Pa}$ near its face—ten orders of magnitude in pressure and twenty orders of magnitude in intensity. Rather than writing strings of zeros, acousticians express ratios on a logarithmic **decibel (dB)** scale, where every $+10\,\mathrm{dB}$ multiplies acoustic energy or intensity by $10$ and every $+20\,\mathrm{dB}$ multiplies pressure amplitude by $10$.
+
+Because a decibel is strictly a dimensionless **ratio**, a bare number such as `"180 dB"` is physically meaningless unless accompanied by its reference value and the exact physical quantity being measured. Decades of inconsistent legacy notation across naval sonar, bioacoustics, and marine geophysics led to **ISO 18405:2017** (*Underwater Acoustics — Terminology*) [@iso18405; @ainslie2010], whose conventions this book follows rigorously.
+
+### Core Underwater Acoustic Quantities
+
+ISO 18405:2017 standardizes four foundational level quantities anchored to the underwater reference sound pressure $p_{0} = 1\,\mu\mathrm{Pa} = 10^{-6}\,\mathrm{Pa}$ (squared reference $p_{0}^{2} = 1\,\mu\mathrm{Pa}^{2}$), reference time $t_{0} = 1\,\mathrm{s}$, reference frequency $f_{0} = 1\,\mathrm{Hz}$, and reference distance $r_{0} = 1\,\mathrm{m}$:
+
+1. **Sound Pressure Level (SPL), $L_{p}$ (RMS):**
+   $$
+   L_{p} = 10\log_{10}\!\left(\frac{\overline{p^{2}}}{p_{0}^{2}}\right) = 20\log_{10}\!\left(\frac{p_{\mathrm{rms}}}{p_{0}}\right) \quad \left[\mathrm{dB\ re\ } 1\,\mu\mathrm{Pa}\ \left(\text{equivalently }\mathrm{dB\ re\ } 1\,\mu\mathrm{Pa}^{2}\right)\right]
+   $$
+   where $\overline{p^2} = T^{-1}\int_{t_1}^{t_2} p^{2}(t)\,\mathrm{d}t$ is mean-square sound pressure over window $T = t_2 - t_1$ in $\mathrm{Pa^2}$, $p_{\mathrm{rms}} = \sqrt{\overline{p^2}}$ is RMS sound pressure in $\mathrm{Pa}$, and $p_0 = 1\,\mu\mathrm{Pa}$ is the underwater reference pressure. For impulsive sounds (airguns, pile driving, odontocete clicks), ISO 18405:2017 also defines **zero-to-peak SPL** $L_{p,\mathrm{pk}} = 20\log_{10}(p_{\mathrm{pk}}/p_0)$ and **peak-to-peak SPL** $L_{p,\mathrm{pk\text{-}pk}} = 20\log_{10}(p_{\mathrm{pk\text{-}pk}}/p_0)$; for a pure sinusoid, $L_{p,\mathrm{pk}} = L_p + 3.01\,\mathrm{dB}$ and $L_{p,\mathrm{pk\text{-}pk}} = L_p + 9.03\,\mathrm{dB}$.
+
+2. **Source Level (SL), $L_{S}$:**
+   $$
+   L_{S} = 10\log_{10}\!\left(\frac{\overline{(p_{\mathrm{ff}}\, r)^{2}}}{S_{0}^{2}}\right) = 20\log_{10}\!\left(\frac{p_{\mathrm{ff,rms}}\, r}{1\,\mu\mathrm{Pa\,m}}\right) \quad \left[\mathrm{dB\ re\ } 1\,\mu\mathrm{Pa\,m}\right]
+   $$
+   where $p_{\mathrm{ff}}$ is the far-field acoustic pressure radiated in an unbounded lossless medium at range $r$ in $\mathrm{m}$ (so the product $p_{\mathrm{ff}}\, r$ is range-independent), and $S_0 = p_0 r_0 = 1\,\mu\mathrm{Pa\,m}$ is the reference source factor (equivalently $S_0^2 = 1\,\mu\mathrm{Pa}^2\,\mathrm{m}^2$). Legacy literature wrote `dB re 1 uPa @ 1 m`, which frequently misled novices into thinking an entire ship or $10\,\mathrm{m}$ airgun array actually generates that pressure $1\,\mathrm{m}$ from its center; in reality, $L_S$ is a *far-field* quantity extrapolated back to $1\,\mathrm{m}$ under spherical spreading [@iso18405].
+
+3. **Sound Exposure Level (SEL), $L_{E}$:**
+   $$
+   L_{E} = 10\log_{10}\!\left(\frac{E}{E_{0}}\right), \qquad E = \int_{t_{1}}^{t_{2}} p^{2}(t)\,\mathrm{d}t \quad \left[\mathrm{dB\ re\ } 1\,\mu\mathrm{Pa}^{2}\,\mathrm{s}\right]
+   $$
+   where $E$ is time-integrated squared sound pressure (sound exposure) in $\mathrm{Pa^2\,s}$ and $E_0 = p_0^2 t_0 = 1\,\mu\mathrm{Pa}^2\,\mathrm{s}$ is the reference exposure. For a stationary signal of duration $T$ in seconds, $L_E = L_p + 10\log_{10}(T / 1\,\mathrm{s})$. Because SEL accumulates total acoustic energy dose over single pulses or 24-hour windows, it underpins modern marine wildlife hearing-threshold regulations (Chapter 15).
+
+4. **Mean-Square Sound Pressure Spectral Density (Power Spectral Density, PSD) Level, $L_{p,f}$:**
+   $$
+   L_{p,f} = 10\log_{10}\!\left(\frac{S_{p}(f)}{p_{0}^{2} / f_{0}}\right) \quad \left[\mathrm{dB\ re\ } 1\,\mu\mathrm{Pa}^{2}\,\mathrm{Hz}^{-1}\right]
+   $$
+   where $S_p(f)$ is the one-sided mean-square pressure spectral density in $\mathrm{Pa^2\,Hz^{-1}}$ at frequency $f$, and $p_0^2 / f_0 = 1\,\mu\mathrm{Pa}^2\,\mathrm{Hz}^{-1}$ is the reference spectral density. For flat white noise over bandwidth $\Delta f$ in $\mathrm{Hz}$, band-integrated SPL relates to PSD by $L_p = L_{p,f} + 10\log_{10}(\Delta f / 1\,\mathrm{Hz})$.
+
+@tbl-ch01-iso18405 summarizes these canonical ISO 18405:2017 quantities alongside legacy synonyms encountered in older sonar manuals.
+
+| Quantity | ISO Symbol | SI Physical Quantity (Units) | ISO 18405:2017 Reference Unit | Legacy / Non-Standard Notation to Avoid |
+|:---|:---|:---|:---|:---|
+| Sound pressure level (RMS) | $L_p$ | Mean-square pressure ($\mathrm{Pa^2}$) | $\mathrm{dB\ re\ } 1\,\mu\mathrm{Pa}^{2}$ (or $1\,\mu\mathrm{Pa}$) | Bare `"dB"` without reference |
+| Zero-to-peak SPL | $L_{p,\mathrm{pk}}$ | Peak pressure ($\mathrm{Pa}$) | $\mathrm{dB\ re\ } 1\,\mu\mathrm{Pa}$ (state `0-pk`) | Unlabeled `"peak dB"` (ambiguous vs. `pk-pk`) |
+| Source level | $L_S$ | Mean-square source factor ($\mathrm{Pa^2\,m^2}$) | $\mathrm{dB\ re\ } 1\,\mu\mathrm{Pa}^{2}\,\mathrm{m}^{2}$ (or $1\,\mu\mathrm{Pa\,m}$) | `dB re 1 uPa @ 1 m` |
+| Sound exposure level | $L_E$ | Sound exposure ($\mathrm{Pa^2\,s}$) | $\mathrm{dB\ re\ } 1\,\mu\mathrm{Pa}^{2}\,\mathrm{s}$ | Mixing energy SEL with RMS SPL |
+| Power spectral density level | $L_{p,f}$ | Spectral density ($\mathrm{Pa^2\,Hz^{-1}}$) | $\mathrm{dB\ re\ } 1\,\mu\mathrm{Pa}^{2}\,\mathrm{Hz}^{-1}$ | `dB re 1 uPa / sqrt(Hz)` (ambiguous power factor) |
+
+: Summary of primary underwater acoustic level quantities and reference units standardized by ISO 18405:2017 [@iso18405; @ainslie2010]. {#tbl-ch01-iso18405 tbl-colwidths="[21,11,22,25,21]"}
+
+**NASA GCMD Keywords:** [OCEAN ACOUSTICS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/0517ae1f-7617-4f3b-80cb-649178032825) · [ACOUSTIC VELOCITY](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/e4aae1a4-b4d5-4b13-9cc0-c0df6234ce3b) · [OCEAN PRESSURE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/bfa56100-6fb5-4e49-9633-298fa3b45508) · [HYDROPHONES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/8adf0af6-f62f-4559-a17b-d9d7cb1bba14)
+
+### The In-Water versus In-Air Offset and Decibel Arithmetic Pitfalls
+
+Popular science articles routinely claim that a blue whale vocalizing at $188\,\mathrm{dB\ re\ }1\,\mu\mathrm{Pa\,m}$ is "louder than a jet engine at $140\,\mathrm{dB\ re\ }20\,\mu\mathrm{Pa}$." Comparing those two decibel numbers directly is a classic physical blunder, because airborne and underwater decibels differ in **two** independent ways: reference pressure and characteristic acoustic impedance [@kinsler2000; @lurton2010].
+
+1. **Reference pressure offset ($26.02\,\mathrm{dB}$):** Airborne acoustics uses $p_{0,\mathrm{air}} = 20\,\mu\mathrm{Pa}$ (near the human hearing threshold at $1\,\mathrm{kHz}$), whereas underwater acoustics uses $p_{0,\mathrm{water}} = 1\,\mu\mathrm{Pa}$. For the **exact same RMS pressure** $p_{\mathrm{rms}}$ in both media, the underwater SPL number is automatically larger by:
+   $$
+   \Delta L_{\mathrm{ref}} = 20\log_{10}\!\left(\frac{p_{0,\mathrm{air}}}{p_{0,\mathrm{water}}}\right) = 20\log_{10}(20) = 26.02\,\mathrm{dB}
+   $$
+   where $\Delta L_{\mathrm{ref}}$ is the reference-pressure offset in $\mathrm{dB}$, $p_{0,\mathrm{air}} = 20\,\mu\mathrm{Pa}$, and $p_{0,\mathrm{water}} = 1\,\mu\mathrm{Pa}$.
+
+2. **Acoustic impedance offset ($\sim 35.69\,\mathrm{dB}$):** Comparing equal **acoustic intensity** ($I_w = I_a$, i.e., equal power per unit area in $\mathrm{W\,m^{-2}}$) requires $p_{\mathrm{rms},w}^{2} / Z_{w} = p_{\mathrm{rms},a}^{2} / Z_{a}$, so the RMS pressure in water must be $\sqrt{Z_w / Z_a}$ times larger than in air. Taking nominal seawater ($\rho_w = 1{,}025\,\mathrm{kg\,m^{-3}}$, $c_w = 1{,}500\,\mathrm{m\,s^{-1}}$, $Z_w = 1.5375 \times 10^{6}\,\mathrm{Pa\,s\,m^{-1}}$) and dry air at $20\,^{\circ}\mathrm{C}$ ($\rho_a = 1.21\,\mathrm{kg\,m^{-3}}$, $c_a = 343\,\mathrm{m\,s^{-1}}$, $Z_a = 415.03\,\mathrm{Pa\,s\,m^{-1}}$ [@kinsler2000]):
+   $$
+   \Delta L_{Z} = 10\log_{10}\!\left(\frac{Z_{w}}{Z_{a}}\right) = 10\log_{10}\!\left(\frac{1{,}537{,}500}{415.03}\right) = 10\log_{10}(3{,}704.6) = 35.69\,\mathrm{dB}
+   $$
+   where $\Delta L_Z$ is the impedance offset in $\mathrm{dB}$, $Z_w$ is seawater characteristic impedance in $\mathrm{Pa\,s\,m^{-1}}$, and $Z_a$ is air characteristic impedance in $\mathrm{Pa\,s\,m^{-1}}$.
+
+Combining both terms gives the **total equal-intensity offset** between underwater and airborne plane-wave SPL:
+
+$$
+L_{p,\mathrm{water}} - L_{p,\mathrm{air}}\Big|_{I_{w} = I_{a}} = \Delta L_{\mathrm{ref}} + \Delta L_{Z} = 26.02 + 35.69 = 61.71\,\mathrm{dB} \approx 61.7\,\mathrm{dB}
+$$
+
+where $L_{p,\mathrm{water}}$ is underwater SPL in $\mathrm{dB\ re\ }1\,\mu\mathrm{Pa}$ and $L_{p,\mathrm{air}}$ is airborne SPL in $\mathrm{dB\ re\ }20\,\mu\mathrm{Pa}$. Depending on exact air temperature ($15\text{--}20\,^{\circ}\mathrm{C}$) and seawater density/sound speed, this total offset spans $61.5\text{--}61.8\,\mathrm{dB}$ (often quoted as $\sim 62\,\mathrm{dB}$). Thus, an underwater wave of $188\,\mathrm{dB\ re\ }1\,\mu\mathrm{Pa}$ carries the same plane-wave intensity ($I \approx 4.1\,\mathrm{W\,m^{-2}}$) as an airborne wave of only $188 - 61.7 = 126.3\,\mathrm{dB\ re\ }20\,\mu\mathrm{Pa}$—comparable to a rock concert rather than a $140\,\mathrm{dB}$ jet engine ($I \approx 100\,\mathrm{W\,m^{-2}}$, equivalent to $\sim 202\,\mathrm{dB\ re\ }1\,\mu\mathrm{Pa}$ underwater).
+
+Four recurring decibel arithmetic pitfalls merit constant vigilance in engineering practice:
+
+- **Incoherent versus coherent summation:** Adding two uncorrelated (random-phase) sources of equal level $L$ doubles the mean-square pressure, raising total level by $10\log_{10}(2) = +3.01\,\mathrm{dB}$ ($100\,\mathrm{dB} \oplus 100\,\mathrm{dB} = 103.01\,\mathrm{dB}$, never $200\,\mathrm{dB}$). Adding two *phase-coherent* in-phase equal sources (such as two elements on the acoustic axis of a sonar array) doubles the pressure amplitude and quadruples intensity, raising the level by $20\log_{10}(2) = +6.02\,\mathrm{dB}$.
+- **Never average decibels directly when estimating mean energy:** Computing $\frac{1}{N}\sum_{n=1}^{N} L_n$ evaluates the *geometric* mean of squared pressure, which is strictly less than or equal to the arithmetic mean of squared pressure ($10\log_{10}[\frac{1}{N}\sum_{n=1}^{N} 10^{L_n/10}]$). In intermittent ocean noise (shipping passages or piling bursts), naive dB averaging can underestimate true time-averaged acoustic energy by $5\text{--}15\,\mathrm{dB}$.
+- **Never compare air and water dB numbers without converting references and impedance:** Always specify both the medium and the reference unit, and apply the $\sim 61.7\,\mathrm{dB}$ equal-intensity offset (or $26.02\,\mathrm{dB}$ equal-pressure offset) explicitly.
+- **Never mix RMS, peak, SEL, and PSD levels:** Comparing a narrowband PSD ($\mathrm{dB\ re\ }1\,\mu\mathrm{Pa}^2\,\mathrm{Hz}^{-1}$) against a broadband SPL ($\mathrm{dB\ re\ }1\,\mu\mathrm{Pa}$) without integrating across bandwidth $\Delta f$, or equating pulse peak level to RMS level without stating pulse duration and crest factor, invalidates sonar-equation budgets and environmental compliance reports.
+
+**NASA GCMD Keywords:** [OCEAN ACOUSTICS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/0517ae1f-7617-4f3b-80cb-649178032825) · [ACOUSTIC VELOCITY](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/e4aae1a4-b4d5-4b13-9cc0-c0df6234ce3b) · [OCEAN PRESSURE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/bfa56100-6fb5-4e49-9633-298fa3b45508) · [PRESSURE TRANSDUCERS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/4d2ed1b9-cd43-497b-97d8-c1fcbc37dbba)
+
+## Boundary Reflections: Sea Surface, Fluid Seabeds, Elastic Solids, and Poroelastic Sediments
+
+Whenever an underwater sound wave meets an abrupt jump in density or sound speed—the air–water sea surface above, or sand, mud, and bedrock below—part of the wave reflects back into the water and part transmits into the adjoining medium. Think of acoustic impedance $Z = \rho c$ as a measure of how "unyielding" a medium feels to a pressure wave. Striking a vastly softer medium (air above the sea surface) lets the interface move freely so pressure drops to zero and the reflected pulse flips upside down; striking a stiffer medium (dense sand or basalt) bounces pressure back upright, and at shallow enough angles can trap 100\% of the energy in the water via total internal reflection. Surprisingly, certain fine deep-sea muds are *denser* than seawater yet *slower* in sound speed, creating a special angle where impedance matches perfectly and the seabed turns acoustically invisible.
+
+### Fluid–Fluid Rayleigh Reflection, Critical Angle, and Angle of Intromission
+
+Consider a plane wave in fluid medium 1 (seawater: density $\rho_1$, sound speed $c_1$, impedance $Z_1 = \rho_1 c_1$) striking a flat interface with fluid medium 2 (air or unconsolidated fluid-like sediment: $\rho_2$, $c_2$, $Z_2 = \rho_2 c_2$) at **incidence angle** $\theta_i$ measured from the surface normal—equivalently at **grazing angle** $\theta_g = 90^{\circ} - \theta_i$ measured from the horizontal boundary (ocean acoustics texts frequently plot against $\theta_g$, whereas physics texts use $\theta_i$; both are displayed in @fig-ch01-rayleigh). Matching horizontal phase along the interface yields **Snell's law** [@ch01_rayleigh1896; @ch01_brekhovskikh1990]:
+
+$$
+\frac{\sin\theta_{i}}{c_{1}} = \frac{\sin\theta_{t}}{c_{2}} \quad \Longleftrightarrow \quad \frac{\cos\theta_{g,1}}{c_{1}} = \frac{\cos\theta_{g,2}}{c_{2}}
+$$
+
+where $\theta_i$ and $\theta_t$ are the incidence and transmission angles from the normal in $\mathrm{rad}$, $\theta_{g,1}$ and $\theta_{g,2}$ are the corresponding grazing angles in $\mathrm{rad}$, and $c_1, c_2$ are sound speeds in $\mathrm{m\,s^{-1}}$. Enforcing continuity of acoustic pressure and normal particle velocity across the interface gives the **Rayleigh complex pressure reflection and transmission coefficients** [@ch01_rayleigh1896; @jensen2011]:
+
+$$
+R(\theta_{i}) = \frac{Z_{2}\cos\theta_{i} - Z_{1}\cos\theta_{t}}{Z_{2}\cos\theta_{i} + Z_{1}\cos\theta_{t}} = \frac{m\cos\theta_{i} - \sqrt{n^{2} - \sin^{2}\theta_{i}}}{m\cos\theta_{i} + \sqrt{n^{2} - \sin^{2}\theta_{i}}}, \qquad T(\theta_{i}) = 1 + R(\theta_{i}) = \frac{2 Z_{2}\cos\theta_{i}}{Z_{2}\cos\theta_{i} + Z_{1}\cos\theta_{t}}
+$$
+
+where $R(\theta_i)$ and $T(\theta_i)$ are dimensionless complex pressure reflection and transmission coefficients, $m = \rho_2/\rho_1$ is the dimensionless density ratio, and $n = c_1/c_2$ is the dimensionless acoustic index of refraction. At normal incidence ($\theta_i = 0$), $R(0) = (Z_2 - Z_1)/(Z_2 + Z_1)$. The **intensity (power) reflection and transmission coefficients** governing normal energy flux across a lossless boundary are:
+
+$$
+R_{I} = |R|^{2}, \qquad T_{I} = \frac{Z_{1}\operatorname{Re}(\cos\theta_{t})}{Z_{2}\cos\theta_{i}}\,|T|^{2}, \qquad R_{I} + T_{I} = 1
+$$
+
+where $R_I$ and $T_I$ are dimensionless power reflection and transmission fractions. Oceanographers routinely express seabed reflectivity as **bottom reflection loss** $BL = -20\log_{10}|R(\theta_i)|$ in $\mathrm{dB}$.
+
+![Fluid–fluid Rayleigh reflection behavior and nonlinear shock distance scaling computed by `code/ch01_wave_and_boundaries.py`. **(a)** Reflection magnitude $|R(\theta_i)|$ versus incidence angle $\theta_i$ (bottom axis) and grazing angle $\theta_g = 90^{\circ} - \theta_i$ (top axis) for seawater ($\rho_1 = 1{,}025\,\mathrm{kg\,m^{-3}}$, $c_1 = 1{,}500\,\mathrm{m\,s^{-1}}$) overlying medium sand (fast bottom with critical angle $\theta_c = 59.0^{\circ}$), abyssal silty clay (slow bottom with angle of intromission $\theta_{\mathrm{int}} = 73.9^{\circ}$ where $|R| = 0$), and the water–air sea surface ($|R| \approx 1$). **(b)** Corresponding reflection phase $\phi = \arg R$ under the $e^{-i\omega t}$ convention, showing $-180^{\circ}$ inversion at the sea surface, smooth phase rotation from $0^{\circ}$ to $-180^{\circ}$ past $\theta_c$ for sand, and an abrupt $180^{\circ}$ sign flip across $\theta_{\mathrm{int}}$ for silty clay. **(c)** Lossless plane-wave shock formation distance $x_s$ versus underwater RMS SPL ($\mathrm{dB\ re\ }1\,\mu\mathrm{Pa}$) and equal-intensity in-air SPL ($\mathrm{dB\ re\ }20\,\mu\mathrm{Pa}$, top axis offset by $-61.7\,\mathrm{dB}$) at four sonar frequencies with seawater nonlinearity $\beta = 3.6$.](../figures/fig01_rayleigh_reflection_and_db.png){#fig-ch01-rayleigh}
+
+Three dramatically different physical regimes emerge directly from $R(\theta_i)$, illustrated in @fig-ch01-rayleigh(a)–(b) and summarized in @tbl-ch01-boundaries:
+
+1. **Pressure-release sea surface ($Z_2 \ll Z_1$):** At the water–air boundary ($Z_a/Z_w \approx 2.7 \times 10^{-4}$), $R(\theta_i) \approx -0.9995 \approx -1$ across virtually all angles. Virtually all acoustic energy reflects back into the ocean with a **$-180^{\circ}$ ($\pi\,\mathrm{rad}$) phase inversion**. When a submerged source radiates near a calm sea surface, the direct path and the inverted surface-reflected path interfere constructively and destructively with range and angle, creating the striated **Lloyd's mirror** interference pattern explored quantitatively in Chapter 3.
+
+2. **Fast seabed ($c_2 > c_1$, $n < 1$) and the critical angle:** Sandy, gravelly, and rocky bottoms have higher sound speeds than seawater (e.g., medium sand: $\rho_2 = 1{,}950\,\mathrm{kg\,m^{-3}}$, $c_2 = 1{,}750\,\mathrm{m\,s^{-1}}$ [@ch01_hamilton1982]). Once incidence angle exceeds the **critical incidence angle**:
+   $$
+   \theta_{c} = \arcsin\!\left(\frac{c_{1}}{c_{2}}\right) \quad \Longleftrightarrow \quad \theta_{g,c} = \arccos\!\left(\frac{c_{1}}{c_{2}}\right)
+   $$
+   where $\theta_c$ and $\theta_{g,c}$ are critical incidence and grazing angles in $\mathrm{rad}$, Snell's law yields $\sin\theta_t > 1$ and $\cos\theta_t$ becomes purely imaginary. Under $e^{-i\omega t}$, the transmitted field decays exponentially into the seabed as an **evanescent wave** carrying zero normal energy flux ($T_I = 0$), yielding **total internal reflection** ($|R| = 1$, $BL = 0\,\mathrm{dB}$) for all $\theta_i \ge \theta_c$ (for medium sand, $\theta_c = 59.0^{\circ}$, $\theta_{g,c} = 31.0^{\circ}$). Simultaneously, the reflection phase rotates continuously from $0^{\circ}$ at $\theta_c$ to $-180^{\circ}$ at grazing incidence ($\theta_i \to 90^{\circ}$), enabling shallow-water sand waveguides to duct low-grazing-angle sound over tens of kilometers.
+
+3. **Slow seabed ($c_2 < c_1$, $n > 1$) and the angle of intromission:** High-porosity abyssal clays and fine silts are denser than seawater ($m = \rho_2/\rho_1 > 1$) yet exhibit slightly *lower* sound speeds than seawater ($c_2/c_1 \approx 0.96\text{--}0.99$, $n > 1$) because the added mass of suspended mineral grains lowers sound speed faster than their sparse frame stiffens the sediment [@ch01_hamilton1982; @jackson2007]. No critical angle exists. Instead, whenever $m > n > 1$ (so $Z_2 > Z_1$ despite $c_2 < c_1$), the numerator of $R(\theta_i)$ vanishes completely at the **angle of intromission** $\theta_{\mathrm{int}}$:
+   $$
+   \sin^{2}\theta_{\mathrm{int}} = \frac{m^{2} - n^{2}}{m^{2} - 1}, \qquad \tan^{2}\theta_{\mathrm{int}} = \frac{m^{2} - n^{2}}{n^{2} - 1}
+   $$
+   where $\theta_{\mathrm{int}}$ is the incidence angle of intromission in $\mathrm{rad}$, $m = \rho_2/\rho_1$, and $n = c_1/c_2$. For representative abyssal silty clay ($\rho_2 = 1{,}380\,\mathrm{kg\,m^{-3}}$, $c_2 = 1{,}455\,\mathrm{m\,s^{-1}}$), $\theta_{\mathrm{int}} = 73.9^{\circ}$ ($\theta_{g,\mathrm{int}} = 16.1^{\circ}$): at this angle, $R = 0$ ($BL \to \infty$), **100\% of the incident acoustic energy transmits into the seafloor**, and reflection phase flips instantaneously from $0^{\circ}$ to $-180^{\circ}$ (@fig-ch01-rayleigh(a)–(b)). Real marine muds exhibit nonzero attenuation that rounds the null to a finite deep trough ($20\text{--}35\,\mathrm{dB}$ bottom loss), which severely limits shallow-grazing propagation over muddy continental margins.
+
+| Boundary Medium (Below Seawater) | Density $\rho_2$ ($\mathrm{kg\,m^{-3}}$) | Sound Speed $c_2$ ($\mathrm{m\,s^{-1}}$) | Impedance $Z_2$ ($\mathrm{MRayl}$) | Normal $R(0)$ & Loss $BL(0)$ | Characteristic Oblique Feature |
+|:---|:---|:---|:---|:---|:---|
+| Air (sea surface, $20\,^{\circ}\mathrm{C}$) | $1.21$ | $343$ | $4.15 \times 10^{-4}$ | $-0.9995$ ($0.005\,\mathrm{dB}$) | $-180^{\circ}$ phase inversion at all angles (Lloyd's mirror) |
+| Abyssal silty clay (slow bottom) | $1{,}380$ | $1{,}455$ | $2.01$ | $+0.133$ ($17.5\,\mathrm{dB}$) | Intromission null at $\theta_{\mathrm{int}} = 73.9^{\circ}$ ($\theta_{g,\mathrm{int}} = 16.1^{\circ}$) |
+| Fine-to-medium sand (fast bottom) | $1{,}950$ | $1{,}750$ | $3.41$ | $+0.379$ ($8.4\,\mathrm{dB}$) | Critical angle $\theta_c = 59.0^{\circ}$ ($\theta_{g,c} = 31.0^{\circ}$); TIR beyond $\theta_c$ |
+| Consolidated limestone / sandstone | $2{,}400$ | $3{,}000$ ($c_s \approx 1{,}500$) | $7.20$ (P-wave) | $+0.648$ ($3.8\,\mathrm{dB}$) | P-wave critical angle $30.0^{\circ}$; shear conversion & Scholte wave |
+| Oceanic basalt basement | $2{,}800$ | $4{,}800$ ($c_s \approx 2{,}600$) | $13.4$ (P-wave) | $+0.795$ ($2.0\,\mathrm{dB}$) | Dual critical angles ($\theta_{c,p} = 18.2^{\circ}$, $\theta_{c,s} = 35.2^{\circ}$) |
+
+: Representative ocean boundary parameters relative to seawater ($\rho_1 = 1{,}025\,\mathrm{kg\,m^{-3}}$, $c_1 = 1{,}500\,\mathrm{m\,s^{-1}}$, $Z_1 = 1.54\,\mathrm{MRayl}$), synthesized from Hamilton and Bachman [-@ch01_hamilton1982] and Jensen et al. [-@jensen2011]. *TIR = total internal reflection.* {#tbl-ch01-boundaries tbl-colwidths="[22,12,15,12,16,23]"}
+
+::: {.callout-note collapse="true"}
+#### Mathematical Deep Dive: Boundary Conditions, Branch Cuts, and the Angle of Intromission
+
+Let the interface lie at $z = 0$ with seawater in $z < 0$ and medium 2 in $z > 0$. Writing incident, reflected, and transmitted plane waves under $e^{-i\omega t}$:
+$$
+\hat{p}_{1}(x, z) = e^{i(k_{x} x + k_{1z} z)} + R\, e^{i(k_{x} x - k_{1z} z)}, \qquad \hat{p}_{2}(x, z) = T\, e^{i(k_{x} x + k_{2z} z)}
+$$
+where $k_x = k_1\sin\theta_i = k_2\sin\theta_t$, $k_{1z} = k_1\cos\theta_i$, and $k_{2z} = \sqrt{k_2^2 - k_x^2} = k_1\sqrt{n^2 - \sin^2\theta_i}$ (all in $\mathrm{rad\,m^{-1}}$). Continuity of pressure ($\hat{p}_1 = \hat{p}_2$) and vertical particle velocity ($\rho_1^{-1}\partial\hat{p}_1/\partial z = \rho_2^{-1}\partial\hat{p}_2/\partial z$) at $z = 0$ yields $1 + R = T$ and $(k_{1z}/\rho_1)(1 - R) = (k_{2z}/\rho_2)T$, which immediately solve to:
+$$
+R(\theta_{i}) = \frac{m k_{1z} - k_{2z}}{m k_{1z} + k_{2z}} = \frac{m\cos\theta_{i} - \sqrt{n^{2} - \sin^{2}\theta_{i}}}{m\cos\theta_{i} + \sqrt{n^{2} - \sin^{2}\theta_{i}}}
+$$
+For $\sin\theta_i > n$ (supercritical incidence), physical finiteness as $z \to +\infty$ requires $\operatorname{Im}(k_{2z}) > 0$ so that $e^{ik_{2z}z} = e^{-|k_{2z}|z}$ decays exponentially. Choosing $\sqrt{n^2 - \sin^2\theta_i} = +i\sqrt{\sin^2\theta_i - n^2}$ gives $R = e^{-2i\psi}$ with $\tan\psi = \sqrt{\sin^2\theta_i - n^2}/(m\cos\theta_i)$, confirming $|R| = 1$ and $\phi = -2\psi \in [-\pi, 0]$. Conversely, setting $m\cos\theta_{\mathrm{int}} = \sqrt{n^2 - \sin^2\theta_{\mathrm{int}}}$ and squaring gives $m^2(1 - \sin^2\theta_{\mathrm{int}}) = n^2 - \sin^2\theta_{\mathrm{int}}$, yielding $\sin^2\theta_{\mathrm{int}} = (m^2 - n^2)/(m^2 - 1)$.
+:::
+
+**NASA GCMD Keywords:** [OCEAN ACOUSTICS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/0517ae1f-7617-4f3b-80cb-649178032825) · [ACOUSTIC REFLECTIVITY](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/6a583047-6023-4b6a-ab25-b72529721a8c) · [MARINE SEDIMENTS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/ce4b2c6e-3d69-4cf1-8416-c36e5f9b1b2c) · [SEA SURFACE TOPOGRAPHY](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/68f93a0c-1525-4f5a-9545-5d94191a3dbf) · [BATHYMETRY](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/80d79c7e-6c64-4ada-bfcc-4093969758a5)
+
+### Fluid–Elastic Solid Interfaces and Interface Waves
+
+Think of water as having zero resistance to side-to-side sliding: shaking a rope sideways sends a ripple down it, whereas pushing water sideways just swirls past without springing back. Solid rock, by contrast, springs back when twisted or sheared. Unlike fluids, consolidated seafloor rocks (basalt, limestone, sandstone) and stiff overconsolidated clays resist shearing deformation with a nonzero shear modulus $\mu_s$, and internal forces per unit area (**tractions**) act both perpendicular (normal) and parallel (tangential) to the seabed interface. An isotropic elastic solid therefore supports two distinct body-wave modes [@ch01_brekhovskikh1990; @jensen2011]:
+
+$$
+c_{p} = \sqrt{\frac{\lambda_{L} + 2\mu_{s}}{\rho_{2}}}, \qquad c_{s} = \sqrt{\frac{\mu_{s}}{\rho_{2}}}
+$$
+
+where $c_p$ is the **compressional (P) wave speed** in $\mathrm{m\,s^{-1}}$, $c_s$ is the **shear (S) wave speed** in $\mathrm{m\,s^{-1}}$, $\lambda_L$ and $\mu_s$ are the Lamé elastic constants of the solid in $\mathrm{Pa}$, and $\rho_2$ is solid density in $\mathrm{kg\,m^{-3}}$. Because $\lambda_L + 2\mu_s > 2\mu_s$ for positive Poisson's ratio, compressional waves always outrun shear waves ($c_p > \sqrt{2}\,c_s$).
+
+When an acoustic wave in seawater strikes a fluid–elastic solid interface at oblique incidence ($\theta_i > 0$), enforcing continuity of vertical displacement, normal traction, and zero tangential traction in the inviscid fluid couples the incident wave into *both* a transmitted P wave (angle $\theta_p$) and a transmitted **vertically polarized shear (SV) wave** (angle $\theta_s$), governed by generalized Snell's law $\sin\theta_i / c_1 = \sin\theta_p / c_p = \sin\theta_s / c_s$. Two striking consequences arise:
+
+- **Shear-wave leakage and dual critical angles:** In soft sedimentary rocks where $c_s < c_1 < c_p$ (e.g., chalk or cemented sandstone), no shear critical angle exists; even beyond the P-wave critical angle $\theta_{c,p} = \arcsin(c_1/c_p)$, incident waterborne energy continuously converts into downward-propagating SV waves, reducing $|R|$ well below unity and dramatically increasing shallow-water waveguide attenuation! Conversely, in hard oceanic basalt where $c_s > c_1$ ($c_p \approx 4{,}800\,\mathrm{m\,s^{-1}}$, $c_s \approx 2{,}600\,\mathrm{m\,s^{-1}}$), a second **shear critical angle** $\theta_{c,s} = \arcsin(c_1/c_s) \approx 35.2^{\circ}$ appears, beyond which both P and SV waves are evanescent and $|R| = 1$.
+- **Scholte, Stoneley, and Rayleigh interface waves:** At a **fluid–solid** seabed interface, a bound evanescent wave known as the **Scholte wave** exists for *all* combinations of fluid and solid parameters, traveling slightly slower than the lesser of $c_1$ and $c_s$ ($c_{\mathrm{Sch}} < \min(c_1, c_s)$) with retrograde elliptical solid particle motion decaying exponentially into both water and seabed [@jensen2011]. Terminological precision matters here: a **Rayleigh wave** propagates along a *vacuum–solid* (free) surface, a **Stoneley wave** propagates along a *solid–solid* interface (existing only for restricted impedance ratios), and a **Scholte wave** is the *fluid–solid* seabed counterpart. Because Scholte-wave phase velocity is exquisitely sensitive to near-surface shear modulus $\mu_s(z)$, ocean-bottom seismometers (Chapter 12) routinely invert low-frequency ($1\text{--}30\,\mathrm{Hz}$) Scholte-wave dispersion curves to map seabed shear stiffness for offshore wind-turbine foundations and submarine pipelines.
+
+**NASA GCMD Keywords:** [OCEAN ACOUSTICS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/0517ae1f-7617-4f3b-80cb-649178032825) · [ACOUSTIC REFLECTIVITY](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/6a583047-6023-4b6a-ab25-b72529721a8c) · [SEISMIC BODY WAVES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/f66893ce-3ea6-4c52-bc27-bc322a41b748) · [SEISMIC SURFACE WAVES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/02836842-3d46-46e0-a816-bd2f407f3fb3) · [SEISMIC PROFILE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/688191e0-c70c-4cf9-a5b6-a26a2bca7198)
+
+### Biot–Stoll Poroelastic Marine Sediments
+
+Unconsolidated marine sands and silts are neither simple fluids nor impermeable elastic rocks: they are **two-phase poroelastic media** consisting of an elastic skeleton of touching mineral grains (quartz, carbonate, or clay) saturated with viscous pore seawater occupying porosity $\phi_{\mathrm{por}}$ (typically $0.35\text{--}0.45$ in sands and $0.60\text{--}0.85$ in clays). When a sound wave passes through saturated sand, the pore fluid can slosh relative to the mineral frame, creating viscous drag and inertial coupling that single-phase fluid or elastic models cannot capture.
+
+In two landmark papers, Maurice A. Biot [-@ch01_biot1956a; -@ch01_biot1956b] formulated the coupled equations of motion for solid-frame displacement and relative fluid-frame displacement, later adapted specifically to marine sediments by Robert D. Stoll [-@ch01_stoll1977] through complex viscoelastic frame moduli accounting for intergranular friction. The **Biot–Stoll theory** makes three signature physical predictions [@jackson2007]:
+
+1. **Three distinct body-wave modes:** Beyond the usual shear wave, the coupled equations yield **two compressional waves**: a **fast compressional wave (Type I)** in which the mineral frame and pore water move approximately in phase, and a **slow compressional wave (Type II)** in which the frame and pore water move out of phase. At low frequencies, viscous pore drag makes the slow wave heavily damped and diffusive; at high ultrasonic frequencies ($f \gg f_c$), it transitions into a propagating (though still strongly attenuated) wave that carries energy into sandy seabeds even at subcritical angles—a phenomenon observed experimentally in water-saturated sand by Chotiros [-@ch01_chotiros1995] and during the landmark Sediment Acoustics Experiment 1999 (SAX99) off Fort Walton Beach, Florida [@ch01_williams2002].
+
+2. **Biot characteristic frequency and positive velocity dispersion:** Viscous drag dominates pore flow below the **Biot characteristic frequency** $f_c$, whereas inertial **tortuosity** (a geometric factor describing how winding the pore channels are) dominates above it:
+   $$
+   f_{c} = \frac{\eta\,\phi_{\mathrm{por}}}{2\pi\,\rho_{f}\,\kappa}
+   $$
+   where $f_c$ is the Biot transition frequency in $\mathrm{Hz}$, $\eta \approx 1.0 \times 10^{-3}\,\mathrm{Pa\,s}$ is pore-water dynamic viscosity, $\phi_{\mathrm{por}}$ is dimensionless porosity, $\rho_f \approx 1{,}025\,\mathrm{kg\,m^{-3}}$ is pore-fluid density in $\mathrm{kg\,m^{-3}}$, and $\kappa$ is hydraulic permeability in $\mathrm{m^2}$. In permeable medium sand ($\kappa \sim 2\text{--}5 \times 10^{-11}\,\mathrm{m^2}$, $\phi_{\mathrm{por}} \approx 0.38$), $f_c$ falls right in the mid-frequency sonar band ($1\text{--}3\,\mathrm{kHz}$). Across $0.5\text{--}50\,\mathrm{kHz}$, SAX99 measurements confirmed strong **positive dispersion**: fast-wave speed climbs from the low-frequency Gassmann bound ($\sim 1{,}670\,\mathrm{m\,s^{-1}}$) toward the high-frequency decoupled limit ($\sim 1{,}780\,\mathrm{m\,s^{-1}}$) [@ch01_williams2002].
+
+3. **Nonlinear frequency dependence of attenuation:** Whereas simple effective-fluid sediment models assume attenuation scales linearly with frequency ($\alpha \propto f^{1}$), Biot–Stoll fluid-flow losses scale as $\alpha \propto f^{2}$ well below $f_c$, peak near $f_c$, and transition to $\alpha \propto f^{1/2}$ well above $f_c$ (before grain-scale scattering takes over above $\sim 100\,\mathrm{kHz}$). Accurate sonar bottom-loss and sub-bottom reflection inversion across $1\text{--}100\,\mathrm{kHz}$ therefore depends directly on poroelastic dispersion physics [@jackson2007].
+
+**NASA GCMD Keywords:** [OCEAN ACOUSTICS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/0517ae1f-7617-4f3b-80cb-649178032825) · [MARINE SEDIMENTS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/ce4b2c6e-3d69-4cf1-8416-c36e5f9b1b2c) · [SEDIMENT COMPOSITION](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/17008d04-394d-4de8-8834-dd0a3cd88093) · [SEDIMENTARY TEXTURES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/cddc37fd-8540-4c78-b567-add74e6b789b) · [ACOUSTIC ATTENUATION/TRANSMISSION](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/025c1e31-1a97-4a30-a887-0b9a5127fd4d)
+
+## Nonlinear Acoustics and Parametric Arrays
+
+When you watch an ocean swell enter shallow water, its crest moves slightly faster than its trough; over many meters, the smooth sine wave leans forward until its front face becomes vertical and breaks. Exactly the same steepening happens to intense underwater sound waves. Although linear acoustics assumes sound speed $c_0$ is constant regardless of wave amplitude, high-pressure sonar pulses slightly stiffen and accelerate the water in their own crests—generating higher harmonics, shock fronts, and—when two intense frequencies overlap—an engineered low-frequency "virtual beam" known as a **parametric acoustic array**.
+
+### Finite-Amplitude Steepening, Shock Distance, and the Westervelt and KZK Equations
+
+Two physical mechanisms cause the compressed crest of a finite-amplitude wave to outrun its rarefied trough [@ch01_beyer1960; @ch01_hamilton2024]:
+
+1. **Convective (kinematic) nonlinearity:** Fluid in a compression crest moves forward at particle velocity $+u$, carrying the wave forward with it at speed $c_0 + u$.
+2. **Material (equation-of-state) nonlinearity:** Expanding the isentropic pressure-density relation to second order gives:
+   $$
+   P - P_{0} = A\left(\frac{\rho - \rho_{0}}{\rho_{0}}\right) + \frac{B}{2}\left(\frac{\rho - \rho_{0}}{\rho_{0}}\right)^{2} + \cdots, \qquad A = \rho_{0} c_{0}^{2}, \qquad B = \rho_{0}^{2}\left(\frac{\partial^{2} P}{\partial \rho^{2}}\right)_{s}
+   $$
+   where $P - P_0$ is excess pressure in $\mathrm{Pa}$, $\rho - \rho_0$ is density perturbation in $\mathrm{kg\,m^{-3}}$, $A$ and $B$ are first- and second-order elastic coefficients in $\mathrm{Pa}$, and the dimensionless ratio **$B/A$** is the **parameter of nonlinearity** [@ch01_beyer1960]. For pure water at $20\,^{\circ}\mathrm{C}$, $B/A \approx 5.0$; for seawater (salinity $35$ Practical Salinity Units [PSU], $20\,^{\circ}\mathrm{C}$), $B/A \approx 5.2\text{--}5.3$ (much larger than air, where $B/A = \gamma - 1 \approx 0.40$ for adiabatic index $\gamma \approx 1.40$).
+
+Combining both effects gives the local propagation speed of a simple plane wave:
+
+$$
+c_{\mathrm{loc}} = c_{0} + \beta\, u, \qquad \beta = 1 + \frac{B}{2A}
+$$
+
+where $c_{\mathrm{loc}}$ is local wave phase speed in $\mathrm{m\,s^{-1}}$, $c_0$ is small-amplitude sound speed in $\mathrm{m\,s^{-1}}$, $u$ is particle velocity in $\mathrm{m\,s^{-1}}$, and $\beta$ is the dimensionless **coefficient of nonlinearity** ($\beta \approx 3.5$ in fresh water, $\beta \approx 3.6$ in seawater, vs. $\beta \approx 1.2$ in air).
+
+Because crests travel faster than troughs by $2\beta u_0$, an initially sinusoidal lossless plane wave of peak pressure amplitude $P_0 = \sqrt{2}\,p_{\mathrm{rms}}$ and angular frequency $\omega = 2\pi f$ steepens into a vertical discontinuity (shock front) at the **shock formation distance** $x_s$ [@ch01_hamilton2024]:
+
+$$
+x_{s} = \frac{\rho_{0} c_{0}^{3}}{\beta\,\omega\,P_{0}} = \frac{1}{\beta\,k\,\mathrm{Ma}_{0}}
+$$
+
+where $x_s$ is shock formation distance in $\mathrm{m}$, $\rho_0$ is ambient density in $\mathrm{kg\,m^{-3}}$, $c_0$ is small-amplitude sound speed in $\mathrm{m\,s^{-1}}$, $\beta$ is the nonlinearity coefficient, $\omega = 2\pi f$ is angular frequency in $\mathrm{rad\,s^{-1}}$, $P_0$ is initial peak pressure amplitude in $\mathrm{Pa}$, $k = \omega/c_0$ is wavenumber in $\mathrm{rad\,m^{-1}}$, and $\mathrm{Ma}_0 = P_0 / (\rho_0 c_0^2)$ is initial acoustic Mach number. As plotted in @fig-ch01-rayleigh(c), a $100\,\mathrm{kHz}$ plane wave at $230\,\mathrm{dB\ re\ }1\,\mu\mathrm{Pa}$ RMS ($P_0 = 4.47 \times 10^{5}\,\mathrm{Pa}$) reaches shock formation in just $x_s \approx 3.4\,\mathrm{m}$! Whether a shock actually forms before seawater absorption damps the wave is governed by the dimensionless **Gol'dberg number** $\Gamma$:
+
+$$
+\Gamma = \frac{1}{\alpha_{N}\, x_{s}} = \frac{\beta\,\omega\,P_{0}}{\alpha_{N}\,\rho_{0} c_{0}^{3}}
+$$
+
+where $\alpha_N$ is the linear amplitude absorption coefficient in neper per meter ($\mathrm{Np\,m^{-1}}$, the natural-logarithm attenuation unit where $1\,\mathrm{Np} = 20\log_{10} e \approx 8.686\,\mathrm{dB}$, so $\alpha_N = \alpha_{\mathrm{dB/m}} / 8.686$). When $\Gamma \ll 1$, absorption suppresses distortion before shocks form; when $\Gamma \gtrsim 1$, nonlinear steepening dominates and transfers energy into harmonics ($2f, 3f, \dots$), causing **acoustic saturation** that caps the maximum usable source level of high-frequency sonars.
+
+Retaining quadratic cumulative nonlinearity alongside thermoviscous attenuation in three dimensions yields the **Westervelt equation** [@ch01_westervelt1963; @ch01_hamilton2024]:
+
+$$
+\nabla^{2} p - \frac{1}{c_{0}^{2}} \frac{\partial^{2} p}{\partial t^{2}} + \frac{\delta_{d}}{c_{0}^{4}} \frac{\partial^{3} p}{\partial t^{3}} = -\frac{\beta}{\rho_{0} c_{0}^{4}} \frac{\partial^{2} p^{2}}{\partial t^{2}}
+$$
+
+where $p(\mathbf{x}, t)$ is acoustic pressure in $\mathrm{Pa}$ and $\delta_d$ is the **diffusivity of sound** in $\mathrm{m^2\,s^{-1}}$ (related to classical absorption by $\alpha_N = \delta_d \omega^2 / (2 c_0^3)$). For directional sonar beams propagating predominantly along $+z$, applying the parabolic (narrow-angle) approximation in retarded time $\tau = t - z/c_0$ produces the **Khokhlov–Zabolotskaya–Kuznetsov (KZK) equation** [@ch01_hamilton2024]:
+
+$$
+\frac{\partial^{2} p}{\partial z\,\partial \tau} = \frac{c_{0}}{2} \nabla_{\perp}^{2} p + \frac{\delta_{d}}{2 c_{0}^{3}} \frac{\partial^{3} p}{\partial \tau^{3}} + \frac{\beta}{2\rho_{0} c_{0}^{3}} \frac{\partial^{2} p^{2}}{\partial \tau^{2}}
+$$
+
+where $z$ is axial range in $\mathrm{m}$, $\tau = t - z/c_0$ is retarded time in $\mathrm{s}$, and $\nabla_{\perp}^{2} = \partial^{2}/\partial x^{2} + \partial^{2}/\partial y^{2}$ is the transverse Laplacian in $\mathrm{m^{-2}}$. The three right-hand terms capture **beam diffraction**, **absorption**, and **nonlinearity** simultaneously, making the KZK equation the standard numerical engine for modeling high-power sonar projectors and parametric beams.
+
+::: {.callout-note collapse="true"}
+#### Mathematical Deep Dive: From Nonlinear Euler Equations to Westervelt and KZK
+
+Expanding continuity, Euler momentum, and the quadratic equation of state consistently to second order in acoustic Mach number $\mathrm{Ma}$ produces Kuznetsov's equation in velocity potential $\Phi$ ($\mathbf{u} = \nabla \Phi$):
+$$
+\nabla^{2}\Phi - \frac{1}{c_{0}^{2}}\frac{\partial^{2}\Phi}{\partial t^{2}} + \frac{\delta_{d}}{c_{0}^{4}}\frac{\partial^{3}\Phi}{\partial t^{3}} = \frac{1}{c_{0}^{2}}\frac{\partial}{\partial t}\left[ (\nabla\Phi)^{2} + \frac{B}{2A c_{0}^{2}}\left(\frac{\partial\Phi}{\partial t}\right)^{2} \right]
+$$
+where $\Phi$ has units $\mathrm{m^2\,s^{-1}}$ and $p \approx -\rho_0 \partial\Phi/\partial t$ to leading order. For cumulative propagation over many wavelengths ($k z \gg 1$), the local Lagrangian density $\mathcal{L} = \frac{1}{2}\rho_0 [(\nabla\Phi)^2 - c_0^{-2}(\partial\Phi/\partial t)^2]$ vanishes for a progressive plane wave; substituting $(\nabla\Phi)^2 \approx c_0^{-2}(\partial\Phi/\partial t)^2 \approx p^2/(\rho_0^2 c_0^2)$ collapses the bracket into $(1 + B/(2A)) p^2/(\rho_0^2 c_0^2) = \beta p^2/(\rho_0^2 c_0^2)$, yielding the Westervelt equation directly. Transforming to $(x, y, z, \tau = t - z/c_0)$ and assuming slow axial envelope variation ($\partial^2 p/\partial z^2 \ll c_0^{-1}\partial^2 p/\partial z\,\partial\tau$) drops $\partial^2 p/\partial z^2$ to yield the KZK equation [@ch01_hamilton2024].
+:::
+
+**NASA GCMD Keywords:** [OCEAN ACOUSTICS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/0517ae1f-7617-4f3b-80cb-649178032825) · [ACOUSTIC VELOCITY](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/e4aae1a4-b4d5-4b13-9cc0-c0df6234ce3b) · [ACOUSTIC FREQUENCY](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/7bb3c4cd-cbb4-4c82-997b-d11ecc1cdb9f) · [ACOUSTIC ATTENUATION/TRANSMISSION](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/025c1e31-1a97-4a30-a887-0b9a5127fd4d)
+
+### Parametric Acoustic Arrays and Sub-Bottom Profiling Preview
+
+In 1963, Peter J. Westervelt [-@ch01_westervelt1963] recognized that the quadratic source term $-\beta(\rho_0 c_0^4)^{-1}\partial^2 p^2/\partial t^2$ could be exploited as an ingenious sonar antenna. Suppose a compact transducer transmits two intense, closely spaced primary frequencies $f_1$ and $f_2$ simultaneously—for example, $f_1 = 100\,\mathrm{kHz}$ and $f_2 = 108\,\mathrm{kHz}$—in a narrow, collimated beam. Squaring the total primary pressure $p_1(f_1) + p_2(f_2)$ inside the water column generates intermodulation products at $2f_1$, $2f_2$, the sum frequency $f_1 + f_2$, and crucially the **difference frequency**:
+
+$$
+f_{d} = |f_{1} - f_{2}|
+$$
+
+where $f_d$ is the secondary (parametric) difference frequency in $\mathrm{Hz}$ (here $8\,\mathrm{kHz}$), and $f_1, f_2$ are the primary carrier frequencies in $\mathrm{Hz}$.
+
+While seawater absorption rapidly extinguishes the $100\,\mathrm{kHz}$ primaries and $208\,\mathrm{kHz}$ sum wave within tens to hundreds of meters, the $8\,\mathrm{kHz}$ difference wave survives with minimal absorption and radiates coherently from the entire overlapping volume of the primary beam—acting as a long **virtual end-fire array** suspended in the water itself! This yields two remarkable engineering advantages:
+
+- **Razor-narrow low-frequency beamwidth from a tiny transducer:** Achieving a $3^{\circ}$ beam at $8\,\mathrm{kHz}$ linearly requires an impractically large $\sim 3.5\,\mathrm{m}$ hull transducer; a parametric array achieves that same $\sim 3^{\circ}$ beamwidth from a compact $\sim 0.3\,\mathrm{m}$ projector sized for $100\,\mathrm{kHz}$.
+- **Virtually zero sidelobes and broad relative bandwidth:** Because the exponential absorption taper smoothly shades the virtual array, the secondary beam exhibits virtually no sidelobes, drastically reducing off-axis seafloor clutter in shallow harbors and steep canyons.
+
+The fundamental price is **low nonlinear conversion efficiency**: secondary source levels typically lie $20\text{--}40\,\mathrm{dB}$ below primary source levels (roughly scaling as $(f_d / f_0)^2$, where $f_0 = (f_1 + f_2)/2$ is the mean primary frequency), necessitating primary source levels of $230\text{--}245\,\mathrm{dB\ re\ }1\,\mu\mathrm{Pa\,m}$ (@fig-ch01-rayleigh(c)). Chapter 10 examines how operational **parametric sub-bottom profilers** (such as Innomar SES-2000 and Kongsberg Topographic Parametric Sonar [TOPAS] systems) harness Westervelt's principle to image decimeter-scale buried stratigraphy, unexploded ordnance, and subsea pipelines with unprecedented horizontal resolution.
+
+All numerical curves in @fig-ch01-rayleigh—including Rayleigh reflection magnitude and phase, critical and intromission angles, ISO 18405:2017 air–water SPL offsets, and Westervelt shock formation distances—are implemented as clean, offline-tested Python functions in `code/ch01_wave_and_boundaries.py`:
+
+```python
+import sys
+from pathlib import Path
+import numpy as np
+
+sys.path.insert(0, str(Path("code").resolve()))
+from ch01_wave_and_boundaries import (
+    acoustic_impedance,
+    air_water_spl_offset,
+    rayleigh_reflection_coeff,
+    westervelt_shock_distance,
+)
+
+offsets = air_water_spl_offset()  # 26.02 dB ref + 35.69 dB Z = 61.71 dB total
+R_sand = rayleigh_reflection_coeff(np.deg2rad(60.0), 1025.0, 1500.0, 1950.0, 1750.0)
+x_s_m = westervelt_shock_distance(freq_hz=100e3, p_peak_pa=np.sqrt(2.0) * 1e-6 * 10**(230/20))
+```
+
+**NASA GCMD Keywords:** [OCEAN ACOUSTICS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/0517ae1f-7617-4f3b-80cb-649178032825) · [SONAR](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/10040ca6-3809-4679-a41e-6a6efbb25ae8) · [MBES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/465e0298-da06-4bd8-bc57-b167a5253793) · [SEISMIC REFLECTION PROFILERS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/db06e3f6-e765-4498-a292-9efeb2ad4c4f) · [SEDIMENT THICKNESS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/6956aa5f-a54a-4335-a48c-8be363d267ac)
+
+## Key Pioneers and Institutions
+
+The equations in this chapter were forged over a century and a half by physicists, mathematicians, and marine geophysicists bridging theoretical mechanics and ocean instrumentation (@tbl-ch01-pioneers).
+
+| Pioneer | Lifespan & Affiliation | Foundational Contributions | Enduring Role in Modern Ocean Acoustics |
+|:---|:---|:---|:---|
+| John William Strutt (Lord Rayleigh) | 1842–1919; Cambridge / Royal Institution | *The Theory of Sound* (1877–1896) [@ch01_rayleigh1894; @ch01_rayleigh1896]; fluid–fluid reflection, surface waves, scattering, radiation pressure | Anchor of linear acoustics, boundary reflection $R(\theta_i)$, and rayl impedance unit |
+| Sir Horace Lamb | 1849–1934; University of Manchester | *Hydrodynamics* (1879–1932) [@ch01_lamb1932]; continuum wave mechanics, elastic plate (Lamb) waves, fluid–solid radiation | Rigorous fluid-mechanics formulation of wave propagation and hull structural acoustics |
+| Maurice Anthony Biot | 1905–1985; Columbia Univ. / Shell | Poroelastic wave theory (1956) [@ch01_biot1956a; @ch01_biot1956b]: fast P, slow P, and shear waves in fluid-saturated porous solids | Theoretical foundation of marine sediment acoustics and offshore reservoir geophysics |
+| Robert D. Stoll | 1932–2017; Lamont-Doherty Earth Observatory (LDEO), Columbia Univ. | Biot–Stoll sediment model (1977) [@ch01_stoll1977]: complex frame moduli, intergranular loss, sediment dispersion | Standard model for seabed reflection, attenuation, and high-frequency sand dispersion |
+| Peter J. Westervelt | 1919–2015; Brown University | Parametric acoustic array (1963) [@ch01_westervelt1963] and Westervelt nonlinear wave equation | Basis of every commercial parametric sub-bottom profiler and narrowband nonlinear sonar |
+| Leonid M. Brekhovskikh | 1917–2005; Andreev Acoustics Inst. / Shirshov Inst. of Oceanology | *Acoustics of Layered Media* [@ch01_brekhovskikh1990]; independent discovery of the SOFAR channel (1946) | Unified analytical theory of stratified ocean and seabed reflection and guided waves |
+
+: Key pioneers whose analytical frameworks underpin Chapter 1 and modern underwater acoustics engineering. {#tbl-ch01-pioneers tbl-colwidths="[20,21,31,28]"}
+
+Today, these physical fundamentals are advanced and translated into field hardware by an international network of research laboratories and industry leaders. Academic and government centers—including the Woods Hole Oceanographic Institution (WHOI), Scripps Institution of Oceanography (SIO), the Applied Physics Laboratory at the University of Washington (APL-UW, which led SAX99 poroelastic field validations), the Applied Research Laboratories at The University of Texas at Austin (ARL:UT, a center of excellence in nonlinear and sediment acoustics), the Lamont-Doherty Earth Observatory (LDEO), the Naval Postgraduate School (NPS), the Center for Coastal and Ocean Mapping / Joint Hydrographic Center at the University of New Hampshire (CCOM/JHC), and the North Atlantic Treaty Organization (NATO) Centre for Maritime Research and Experimentation (CMRE)—continuously refine seabed inversion, nonlinear beamforming, and ISO 18405 metrology. Commercial sonar manufacturers such as Kongsberg Discovery, Innomar Technologie, EdgeTech, and Teledyne Marine embed these exact reflection, impedance, and parametric-array equations directly into operational multibeam, chirp, and parametric seafloor-mapping systems examined in Chapters 6–10.
+
+**NASA GCMD Keywords:** [WHOI/AOPE/OAL](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/2ce7b9c3-440a-4e96-a548-d783bbc3f05a) · [UWA/APL](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/cd9fed35-fc69-4d0c-bbc1-cfb8dd874917) · [UTX-AUSTIN/ARL](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/86412c60-afa5-4aa7-b5df-6be3b2ffdc43) · [COLUMBIA/LDEO](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/f6751307-19d8-4672-b1d1-93de7d1cf1ca) · [UNH/CCOM-JHC](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/024cba86-f22e-4884-a481-7b33a672cf7c) · [SCRIPPS/IGPP](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/providers/13b739da-41c4-4dc4-93c4-95408d05a6db)
+
+## Further Reading, Wikipedia, and Video Resources
+
+**Primary Scholarly References**
+
+- **Foundational linear acoustics and ocean wave physics:** Rayleigh [-@ch01_rayleigh1894; -@ch01_rayleigh1896] and Lamb [-@ch01_lamb1932] provide the classical derivations; Kinsler et al. [-@kinsler2000] and Pierce [-@ch01_pierce2019] are the canonical graduate physics references; Jensen et al. [-@jensen2011] and Brekhovskikh and Godin [-@ch01_brekhovskikh1990] anchor ocean-acoustic reflection and layered-medium theory.
+- **Metrology, sediment poroelasticity, and nonlinear acoustics:** ISO 18405:2017 [@iso18405], Ainslie [-@ainslie2010], and Lurton [-@lurton2010] codify decibel definitions and air–water conversions; Biot [-@ch01_biot1956a; -@ch01_biot1956b], Stoll [-@ch01_stoll1977], Hamilton and Bachman [-@ch01_hamilton1982], Chotiros [-@ch01_chotiros1995], Williams et al. [-@ch01_williams2002], and Jackson and Richardson [-@jackson2007] govern marine sediment and poroelastic acoustics; Beyer [-@ch01_beyer1960], Westervelt [-@ch01_westervelt1963], and Hamilton and Blackstock [-@ch01_hamilton2024] establish nonlinear steepening, $B/A$, KZK, and parametric arrays.
+
+**Verified Wikipedia Companions**
+
+- *Linear Acoustics and the Three-Dimensional Wave Equation:* [Acoustic wave equation](https://en.wikipedia.org/wiki/Acoustic_wave_equation) and [Helmholtz equation](https://en.wikipedia.org/wiki/Helmholtz_equation).
+- *Canonical Wave Solutions, Acoustic Impedance, and Energy:* [Acoustic impedance](https://en.wikipedia.org/wiki/Acoustic_impedance), [Sound intensity](https://en.wikipedia.org/wiki/Sound_intensity), and [Group velocity](https://en.wikipedia.org/wiki/Group_velocity).
+- *Decibels and ISO 18405:2017 Reference Discipline:* [Decibel](https://en.wikipedia.org/wiki/Decibel), [Sound pressure](https://en.wikipedia.org/wiki/Sound_pressure), and [Sound exposure](https://en.wikipedia.org/wiki/Sound_exposure).
+- *Boundary Reflections: Sea Surface, Fluid Seabeds, Elastic Solids, and Poroelastic Sediments:* [Snell's law](https://en.wikipedia.org/wiki/Snell%27s_law), [Lloyd's mirror](https://en.wikipedia.org/wiki/Lloyd%27s_mirror), [Scholte wave](https://en.wikipedia.org/wiki/Scholte_wave), [Stoneley wave](https://en.wikipedia.org/wiki/Stoneley_wave), and [Poroelasticity](https://en.wikipedia.org/wiki/Poroelasticity).
+- *Nonlinear Acoustics and Parametric Arrays:* [Nonlinear acoustics](https://en.wikipedia.org/wiki/Nonlinear_acoustics) and [Parametric array](https://en.wikipedia.org/wiki/Parametric_array).
+- *Key Pioneers and Institutions:* [John William Strutt, 3rd Baron Rayleigh](https://en.wikipedia.org/wiki/John_William_Strutt,_3rd_Baron_Rayleigh), [Horace Lamb](https://en.wikipedia.org/wiki/Horace_Lamb), [Maurice Anthony Biot](https://en.wikipedia.org/wiki/Maurice_Anthony_Biot), [Peter Westervelt](https://en.wikipedia.org/wiki/Peter_Westervelt), and [Leonid Brekhovskikh](https://en.wikipedia.org/wiki/Leonid_Brekhovskikh).
+
+**Verified Video Resources**
+
+- [Acoustical Oceanography - Lecture 1: Deriving the wave eq'n](https://www.youtube.com/watch?v=QslkH3VYwNM) — *Acoustical Oceanography - Dalhousie University* (2020). Graduate oceanography lecture deriving the linearized continuity, Euler, and 3D acoustic wave equations from first principles (Linear Acoustics section).
+- [NPS Physics - Ph 3451: Acoustics - Lecture 1 - Introduction | fluid description | equation of state](https://www.youtube.com/watch?v=65WNqaXWGTM) — *NPS Physics* (2014). Naval Postgraduate School lecture by Dr. Bruce Denardo covering continuum fluid assumptions and isothermal versus adiabatic equations of state (Linear Acoustics and Impedance sections).
+- [PA Tutorial - Ultrasonic nonlinear propagation](https://www.youtube.com/watch?v=tDuKtBDLBK0) — *Precision Acoustics Ltd* (2021). Technical tutorial by Dr. Andrew Hurrell explaining finite-amplitude waveform steepening, harmonic generation, and shock formation in water (Nonlinear Acoustics section).
