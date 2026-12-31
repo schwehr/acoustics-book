@@ -83,7 +83,7 @@ GKV_LINK_RE = re.compile(
 )
 GKV_ANY_RE = re.compile(r"https://gkv-keyword\.earthdatacloud\.nasa\.gov/[^\s)\]]*")
 PLACEHOLDER_RE = re.compile(r"\b(?:TBD|TODO|FIXME)\b|<!--\s*STUB:")
-MATHRM_MU_RE = re.compile(r"\\mathrm\{[^}]*\\mu\b")
+MATHRM_MU_RE = re.compile(r"\\(?:mathrm|mathbf|mathit|mathsf|mathtt|boldsymbol)\{(?:[^{}]|\{[^{}]*\})*\\mu\b")
 UNICODE_GREEK_RE = re.compile(r"[\u03bc\u03c1\u03b8\u03bb\u0394\u03a9\u03b1\u03b2\u03b3\u03c3\u03c9\u03c6\u03c0]")
 
 REQUIRED_BUGS_SECTIONS = [

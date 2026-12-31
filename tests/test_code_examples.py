@@ -843,3 +843,48 @@ def test_ch18_data_formats_and_ml_pipeline(tmp_path: Path) -> None:
     out_png = tmp_path / "fig18.png"
     ch18.generate_figure(out_png)
     assert out_png.exists() and out_png.stat().st_size > 50000
+
+
+def test_appC_hydrophone_calibration_cookbook(tmp_path: Path) -> None:
+    import numpy as np
+    import pytest
+
+    sys.path.insert(0, str(ROOT / "code"))
+    import appC_hydrophone_calibration_cookbook as appC  # noqa: E402
+
+    # High-pass RC preamp & cable-loading check
+    r_short = appC.piezo_voltage_preamp_transfer(np.array([1.0, 100.0, 10000.0]), c_h_f=3.3e-9, c_cable_f=2.0e-10, r_in_ohm=1.0e7)
+    r_long = appC.piezo_voltage_preamp_transfer(np.array([1.0, 100.0, 10000.0]), c_h_f=3.3e-9, c_cable_f=3.3e-9, r_in_ohm=1.0e7)
+    assert r_long["k_cap_db"] < r_short["k_cap_db"] - 5.0
+    assert r_short["f_corner_hz"] > 0.0 and r_long["f_corner_hz"] < r_short["f_corner_hz"]
+
+    # Three-transducer spherical-wave reciprocity round-trip (< 1e-12 dB)
+    freqs = np.array([2000.0, 10000.0, 25000.0])
+    m1_db, m2_db, m3_db = np.array([-198.0, -197.5, -196.0]), np.array([-192.0, -191.5, -191.0]), np.array([-195.0, -194.0, -187.0])
+    m1, m2, m3 = (appC.sensitivity_db_to_v_per_pa(x) for x in (m1_db, m2_db, m3_db))
+    sim = appC.simulate_reciprocity_transfer_impedances(m1, m2, m3, freqs, d_m=1.0)
+    sol = appC.three_transducer_reciprocity_solve(sim["Z_12_ohm"], sim["Z_13_ohm"], sim["Z_23_ohm"], freqs, d_m=1.0)
+    assert np.max(np.abs(sol["M_1_db"] - m1_db)) < 1e-12
+    assert np.max(np.abs(sol["M_2_db"] - m2_db)) < 1e-12
+    assert np.max(np.abs(sol["M_3_db"] - m3_db)) < 1e-12
+
+    # Self-noise floor, WAV calibration, tank gating, Minnaert & TDOA
+    sn = appC.hydrophone_self_noise_psd(np.array([100.0, 1000.0, 10000.0]))
+    ss0 = appC.wenz_sea_state_psd_db(np.array([100.0, 1000.0, 10000.0]), sea_state=0)
+    assert np.all(sn["total_db"] < ss0)
+
+    sig = 0.5 * np.sin(2.0 * np.pi * 1000.0 * np.arange(4800) / 48000.0)
+    wav_res = appC.wav_samples_to_calibrated_pressure(sig, v_fs_peak_v=1.0, gain_db=20.0, m_h_db_re_1v_per_upa=-195.0)
+    assert wav_res["p_rms_pa"] > 0.0 and wav_res["spl_db_re_1upa"] == pytest.approx(20.0 * np.log10(wav_res["p_rms_pa"] / 1e-6), rel=1e-9)
+
+    gate = appC.tank_reflection_gate_window(d_direct_m=0.5, d_wall_m=0.6)
+    assert gate["t_gate_max_s"] > 0.0 and gate["f_min_hz"] > 0.0
+
+    f_minn = appC.minnaert_bubble_frequency(1.0e-3, depth_m=0.10)
+    assert 3000.0 < float(f_minn) < 3500.0
+    assert float(appC.tdoa_bearing_deg(0.0, baseline_m=0.20)) == pytest.approx(0.0, abs=1e-9)
+    assert float(appC.tdoa_bearing_deg(0.20 / 1482.3, baseline_m=0.20)) == pytest.approx(90.0, abs=1e-6)
+
+    out_png = tmp_path / "figC.png"
+    appC.generate_figure(out_png)
+    assert out_png.exists() and out_png.stat().st_size > 50000

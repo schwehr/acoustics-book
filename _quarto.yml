@@ -45,6 +45,12 @@ book:
         - chapters/18-open-source-software-data-formats-and-kaggle-ml.qmd
         - chapters/19-key-people-companies-institutions-and-chronology.qmd
     - references.qmd
+  appendices:
+    - appendices/A-sonar-equations-and-decibel-reference.qmd
+    - appendices/B-acoustic-systems-master-comparison-tables.qmd
+    - appendices/C-diy-hydrophone-and-field-experiments.qmd
+    - appendices/D-code-reproducibility-and-gcmd-index.qmd
+    - appendices/E-glossary-acronyms.qmd
 
 bibliography: references.bib
 cite-method: citeproc

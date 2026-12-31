@@ -1,0 +1,435 @@
+# Sonar Equations, Decibel Conversions, and Physical Constants {#sec-app-a}
+
+Underwater acoustics brings together oceanographers, sonar engineers, fisheries biologists, marine geophysicists, naval architects, and wildlife acousticians who all rely on the same wave physics yet frequently inherit conflicting legacy units and shorthand conventions. This appendix distills the book's foundational physical constants, **International Organization for Standardization (ISO)** 18405:2017 level definitions and decibel ($\mathrm{dB}$) conversions, cross-domain sonar and acoustic-link equations, canonical array directivity and shading formulas, and a self-checking numerical reference suite into a single desk-side manual [@urick1983; @ainslie2010; @iso18405; @lurton2010]. Every quantity uses the **International System of Units (SI)** alongside ISO 18405:2017 acoustic references, and every technical subsection concludes with verified metadata keywords from the **National Aeronautics and Space Administration (NASA)** **Global Change Master Directory (GCMD)** **Keyword Management System (KMS v25.5)**.
+
+## Fundamental Physical Constants and Reference Seawater Properties {#sec-app-a-constants}
+
+Before converting a single decibel or evaluating a sonar range budget, it helps to build intuition around one master parameter of any fluid: its **characteristic specific acoustic impedance** $Z_{0} = \rho_{0} c_{0}$. Think of $Z_{0}$ as the mechanical stiffness-times-inertia "resistance" a fluid presents to a passing sound wave. Because seawater is roughly $850$ times denser than air and carries sound $4.4$ times faster, seawater's acoustic impedance is more than $3{,}700$ times larger than air's. Pushing the same acoustic power through seawater therefore requires far higher pressure fluctuations and far smaller particle motions than in air—a physical asymmetry that governs transducer design, sea-surface reflections, and every air-to-water decibel comparison [@kinsler2000; @appA_carey2006].
+
+### Universal Physical Constants and Reference Acoustic Quantities {#sec-app-a-si-constants}
+
+@tbl-appA-constants compiles exact **Committee on Data of the International Science Council (CODATA)** 2022 SI constants [@appA_mohr2025], standard maritime and geophysical unit conversions, nominal reference seawater properties used throughout this book (Chapters 1–17), and the complete suite of ISO 18405:2017 underwater acoustic reference quantities [@iso18405; @appA_iso80000_8].
+
+| Category and Quantity | Symbol | Exact or Nominal Value | SI / Standard Units | Notes and Primary Use |
+|:---|:---|:---|:---|:---|
+| Boltzmann constant | $k_{B}$ | $1.380649 \times 10^{-23}$ | $\mathrm{J\,K^{-1}}$ | Exact (SI 2019 / CODATA 2022 [@appA_mohr2025]); Mellen thermal noise |
+| Molar gas constant | $R$ | $8.314462618\ldots$ | $\mathrm{J\,mol^{-1}\,K^{-1}}$ | Exact ($N_{A} k_{B}$); air sound speed, bubble gas law |
+| Avogadro constant | $N_{A}$ | $6.02214076 \times 10^{23}$ | $\mathrm{mol^{-1}}$ | Exact (CODATA 2022); chemical relaxation |
+| Standard gravity | $g_{n}$ | $9.80665$ | $\mathrm{m\,s^{-2}}$ | Exact; hydrostatic pressure $P = P_{\mathrm{atm}} + \rho_{0} g_{n} z$ |
+| Standard atmosphere | $P_{\mathrm{atm}}$ | $101{,}325$ | $\mathrm{Pa}$ | Exact ($1.01325\,\mathrm{bar} = 10.1325\,\mathrm{dbar}$) |
+| Vacuum light speed | $c_{\mathrm{EM}}$ | $299{,}792{,}458$ | $\mathrm{m\,s^{-1}}$ | Exact; RF vs. acoustic delay and Doppler ratios |
+| Absolute zero offset | $T_{0}$ | $273.15$ | $\mathrm{K}$ | Exact ($T_{\mathrm{K}} = T_{^{\circ}\mathrm{C}} + 273.15$) |
+| International nautical mile | $1\,\mathrm{nmi}$ | $1{,}852$ | $\mathrm{m}$ | Exact; fisheries NASC ($1\,\mathrm{kt} = 0.514444\,\mathrm{m\,s^{-1}}$) |
+| Seismic bar-meter | $1\,\mathrm{bar\,m}$ | $10^{5}\,\mathrm{Pa\,m}$ | $220.00\,\mathrm{dB\ re}$ $1\,\mu\mathrm{Pa\,m}$ | Exact ($1\,\mathrm{bar} = 10^{11}\,\mu\mathrm{Pa}$); airgun arrays |
+| Nominal seawater density | $\rho_{0}$ | $1{,}025$ | $\mathrm{kg\,m^{-3}}$ | Surface nominal ($S_{P} = 35$, $T \approx 15\text{--}20\,^{\circ}\mathrm{C}$; range $1{,}020\text{--}1{,}070$) |
+| Nominal seawater sound speed | $c_{0}$ | $1{,}500$ | $\mathrm{m\,s^{-1}}$ | Ocean nominal (typical range $1{,}445\text{--}1{,}555\,\mathrm{m\,s^{-1}}$) |
+| Seawater acoustic impedance | $Z_{0}$ | $1.5375 \times 10^{6}$ | $\mathrm{Pa\,s\,m^{-1}}$ | $Z_{0} = \rho_{0} c_{0} = 1.5375\,\mathrm{MRayl}$ (Urick nominal $1.50\,\mathrm{MRayl}$) |
+| Seawater adiabatic bulk modulus | $K_{s}$ | $2.306 \times 10^{9}$ | $\mathrm{Pa}$ | $K_{s} = \rho_{0} c_{0}^{2}$; nonlinear coeff. $\beta \approx 3.5\text{--}3.6$ |
+| Ref. sound pressure (water) | $p_{0}$ | $1\,\mu\mathrm{Pa} = 10^{-6}$ | $\mathrm{Pa}$ | ISO 18405:2017 ($p_{0}^{2} = 1\,\mu\mathrm{Pa^{2}} = 10^{-12}\,\mathrm{Pa^{2}}$) |
+| Ref. sound pressure (air) | $p_{0,\mathrm{air}}$ | $20\,\mu\mathrm{Pa} = 2\times 10^{-5}$ | $\mathrm{Pa}$ | Airborne acoustics standard ($26.02\,\mathrm{dB}$ above $1\,\mu\mathrm{Pa}$) |
+| Ref. sound intensity | $I_{0}$ | $1\,\mathrm{pW\,m^{-2}} = 10^{-12}$ | $\mathrm{W\,m^{-2}}$ | ISO 18405 / ISO 80000-8 (distinct from $p_{0}^{2}/Z_{0}$) |
+| Ref. sound power | $\Pi_{0}$ | $1\,\mathrm{pW} = 10^{-12}$ | $\mathrm{W}$ | ISO 18405 / ISO 80000-8 sound power level $L_{W}$ |
+| Ref. particle velocity | $v_{0}$ | $1\,\mathrm{nm\,s^{-1}} = 10^{-9}$ | $\mathrm{m\,s^{-1}}$ | ISO 18405:2017 ($v_{0}^{2} = 1\,\mathrm{nm^{2}\,s^{-2}}$) |
+| Ref. particle acceleration | $a_{0}$ | $1\,\mu\mathrm{m\,s^{-2}} = 10^{-6}$ | $\mathrm{m\,s^{-2}}$ | ISO 18405:2017 ($a_{0}^{2} = 1\,\mu\mathrm{m^{2}\,s^{-4}}$) |
+| Ref. particle displacement | $\delta_{0}$ | $1\,\mathrm{pm} = 10^{-12}$ | $\mathrm{m}$ | ISO 18405:2017 ($\delta_{0}^{2} = 1\,\mathrm{pm^{2}}$) |
+| Ref. freq., time, distance | $f_{0}, t_{0}, r_{0}$ | $1\,\mathrm{Hz},\, 1\,\mathrm{s},\, 1\,\mathrm{m}$ | $\mathrm{Hz},\,\mathrm{s},\,\mathrm{m}$ | ISO 18405:2017 ($A_{0} = 1\,\mathrm{m^{2}}$, $V_{0} = 1\,\mathrm{m^{3}}$) |
+
+: Fundamental physical constants, maritime conversions, nominal seawater acoustic parameters, and ISO 18405:2017 reference quantities [@appA_mohr2025; @iso18405; @appA_iso80000_8; @kinsler2000]. Abbreviations: Radio Frequency (RF), Nautical Area Scattering Coefficient (NASC), Practical Salinity ($S_{P}$). {#tbl-appA-constants tbl-colwidths="[21,10,17,22,30]"}
+
+A frequent source of error in bioacoustics and calibration is confusing the **ISO 18405:2017 reference intensity** ($I_{0} = 1\,\mathrm{pW\,m^{-2}} = 10^{-12}\,\mathrm{W\,m^{-2}}$) with the plane-wave intensity produced by a $1\,\mu\mathrm{Pa}$ underwater sound wave:
+
+$$
+I_{1\,\mu\mathrm{Pa}} = \frac{p_{0}^{2}}{\rho_{0} c_{0}} = \frac{10^{-12}\,\mathrm{Pa^{2}}}{1.5375 \times 10^{6}\,\mathrm{Pa\,s\,m^{-1}}} = 6.504 \times 10^{-19}\,\mathrm{W\,m^{-2}}
+$$ {#eq-appA-i1upa}
+
+where $I_{1\,\mu\mathrm{Pa}}$ is plane-wave acoustic intensity at $p_{\mathrm{rms}} = 1\,\mu\mathrm{Pa}$ in $\mathrm{W\,m^{-2}}$, $p_{0} = 10^{-6}\,\mathrm{Pa}$, and $\rho_{0} c_{0} = 1.5375 \times 10^{6}\,\mathrm{Pa\,s\,m^{-1}}$ (using the Urick nominal $Z_{0} = 1.50\,\mathrm{MRayl}$ yields $6.667 \times 10^{-19}\,\mathrm{W\,m^{-2}}$, a $0.11\,\mathrm{dB}$ difference). Consequently, for a free-field plane wave of angular frequency $\omega = 2\pi f$ (in $\mathrm{rad\,s^{-1}}$) in nominal seawater ($Z_{0} = 1.5375\,\mathrm{MRayl}$), the exact ISO 18405:2017 level offsets linking sound pressure level $L_{p}$ ($\mathrm{dB\ re\ }1\,\mu\mathrm{Pa}$) to sound intensity level $L_{I}$ ($\mathrm{dB\ re\ }1\,\mathrm{pW\,m^{-2}}$), particle velocity level $L_{v}$ ($\mathrm{dB\ re\ }1\,\mathrm{nm\,s^{-1}}$), particle acceleration level $L_{a}$ ($\mathrm{dB\ re\ }1\,\mu\mathrm{m\,s^{-2}}$), and particle displacement level $L_{\delta}$ ($\mathrm{dB\ re\ }1\,\mathrm{pm}$) are [@iso18405; @ainslie2010]:
+
+$$
+\begin{aligned}
+L_{I} &= L_{p} + 10\log_{10}\!\left(\frac{p_{0}^{2}}{Z_{0} I_{0}}\right) = L_{p} - 61.87\,\mathrm{dB} \qquad \left(\mathrm{dB\ re\ }1\,\mathrm{pW\,m^{-2}}\right) \\
+L_{v} &= L_{p} + 20\log_{10}\!\left(\frac{p_{0}}{Z_{0} v_{0}}\right) = L_{p} - 63.74\,\mathrm{dB} \qquad \left(\mathrm{dB\ re\ }1\,\mathrm{nm\,s^{-1}}\right) \\
+L_{a} &= L_{v} + 20\log_{10}\!\left(\frac{\omega v_{0}}{a_{0}}\right) = L_{p} - 107.77 + 20\log_{10}\!\left(\frac{f}{1\,\mathrm{Hz}}\right) \qquad \left(\mathrm{dB\ re\ }1\,\mu\mathrm{m\,s^{-2}}\right) \\
+L_{\delta} &= L_{v} + 20\log_{10}\!\left(\frac{v_{0}}{\omega \delta_{0}}\right) = L_{p} - 19.70 - 20\log_{10}\!\left(\frac{f}{1\,\mathrm{Hz}}\right) \qquad \left(\mathrm{dB\ re\ }1\,\mathrm{pm}\right)
+\end{aligned}
+$$ {#eq-appA-pw-offsets}
+
+where $f$ is cyclic frequency in $\mathrm{Hz}$. In the hydrodynamic near field of a source ($kr \ll 1$) or close to a pressure-release sea surface, reactive particle motion exceeds the plane-wave ratio $p / Z_{0}$ dramatically, so @eq-appA-pw-offsets holds strictly in the free far field ($kr \gg 1$). Similarly, the omnidirectional monopole acoustic power $\Pi_{\mathrm{ac}}$ (in $\mathrm{W}$) relates to free-field source level $L_{S}$ ($\mathrm{dB\ re\ }1\,\mu\mathrm{Pa\,m}$) and projector directivity index $DI$ ($\mathrm{dB}$) via:
+
+$$
+L_{S} = 10\log_{10}\!\left(\frac{\rho_{0} c_{0}}{4\pi r_{0}^{2} p_{0}^{2}}\right) + 10\log_{10}\!\left(\frac{\Pi_{\mathrm{ac}}}{1\,\mathrm{W}}\right) + DI = 170.88 + 10\log_{10}\!\left(\frac{\Pi_{\mathrm{ac}}}{1\,\mathrm{W}}\right) + DI
+$$ {#eq-appA-power-sl}
+
+where $170.88\,\mathrm{dB}$ applies for $Z_{0} = 1.5375\,\mathrm{MRayl}$ ($170.77\,\mathrm{dB}$ for $Z_{0} = 1.50\,\mathrm{MRayl}$, commonly rounded to $170.8$ or $170.9\,\mathrm{dB}$ across Chapters 4 and 17 [@urick1983; @lurton2010]).
+
+**NASA GCMD Keywords:** [OCEAN ACOUSTICS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/0517ae1f-7617-4f3b-80cb-649178032825) · [ACOUSTIC VELOCITY](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/e4aae1a4-b4d5-4b13-9cc0-c0df6234ce3b) · [OCEAN PRESSURE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/bfa56100-6fb5-4e49-9633-298fa3b45508) · [DENSITY](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/007ab607-2ee1-484d-85fb-0bfb89f18c9b)
+
+### Air versus Seawater Acoustic Impedance and Decibel Offsets {#sec-app-a-air-water}
+
+Direct comparison between an airborne sound pressure level ($\mathrm{dB\ re\ }20\,\mu\mathrm{Pa}$) and an underwater sound pressure level ($\mathrm{dB\ re\ }1\,\mu\mathrm{Pa}$) is invalid unless two physically separate offsets are accounted for [@kinsler2000; @appA_carey2006; @lurton2010]:
+
+1. **Equal-pressure reference offset ($\Delta L_{\mathrm{ref}}$, exact):** Because the underwater reference pressure $p_{0,w} = 1\,\mu\mathrm{Pa}$ is $20$ times smaller than the airborne reference $p_{0,a} = 20\,\mu\mathrm{Pa}$, identical root-mean-square (RMS) pressures yield an underwater level higher by:
+   $$
+   \Delta L_{\mathrm{ref}} = 20\log_{10}\!\left(\frac{p_{0,a}}{p_{0,w}}\right) = 20\log_{10}(20) = 26.0206\,\mathrm{dB} \approx 26.02\,\mathrm{dB}
+   $$ {#eq-appA-dlref}
+2. **Equal-intensity impedance offset ($\Delta L_{Z}$):** Matching plane-wave acoustic intensity $I_{w} = p_{\mathrm{rms},w}^{2}/Z_{w} = p_{\mathrm{rms},a}^{2}/Z_{a} = I_{a}$ requires $p_{\mathrm{rms},w}^{2} / p_{\mathrm{rms},a}^{2} = Z_{w} / Z_{a}$, adding a medium-dependent impedance term:
+   $$
+   \Delta L_{Z} = 10\log_{10}\!\left(\frac{Z_{w}}{Z_{a}}\right), \qquad \left(L_{p,w} - L_{p,a}\right)\Big|_{I_{w}=I_{a}} = \Delta L_{\mathrm{ref}} + \Delta L_{Z}
+   $$ {#eq-appA-dlz}
+
+Why do different underwater-acoustics textbooks quote $61.5\,\mathrm{dB}$, $61.6\,\mathrm{dB}$, or $61.7\,\mathrm{dB}$ for this total equal-intensity offset? As @tbl-appA-air-water demonstrates with exact arithmetic, the $0.24\,\mathrm{dB}$ spread arises solely from the choice of reference air temperature ($0\,^{\circ}\mathrm{C}$ to $20\,^{\circ}\mathrm{C}$) and nominal seawater impedance ($1.50$ versus $1.5375\,\mathrm{MRayl}$).
+
+| Reference Convention | Seawater $Z_{w}$ ($\mathrm{Pa\,s\,m^{-1}}$) | Dry Air $Z_{a}$ ($\mathrm{Pa\,s\,m^{-1}}$) | Ratio $Z_{w}/Z_{a}$ | $\Delta L_{Z}$ ($\mathrm{dB}$) | Total $\Delta L_{\mathrm{ref}} + \Delta L_{Z}$ ($\mathrm{dB}$) |
+|:---|:---|:---|:---|:---|:---|
+| Book nominal ($1{,}025 \times 1{,}500$; air $20\,^{\circ}\mathrm{C}$, $1.21 \times 343$) | $1{,}537{,}500$ | $415.03$ | $3{,}704.6$ | $35.69$ | $\mathbf{61.71}$ |
+| ISA air ($1{,}025 \times 1{,}500$; air $15\,^{\circ}\mathrm{C}$, $1.225 \times 340.3$) | $1{,}537{,}500$ | $416.86$ | $3{,}688.3$ | $35.67$ | $\mathbf{61.69}$ |
+| Urick nominal ($1.50\,\mathrm{MRayl}$; air $15\,^{\circ}\mathrm{C}$, $416.86$) | $1{,}500{,}000$ | $416.86$ | $3{,}598.3$ | $35.56$ | $\mathbf{61.58}$ |
+| Cold-air nominal ($1.50\,\mathrm{MRayl}$; air $0\,^{\circ}\mathrm{C}$, $428.0$) | $1{,}500{,}000$ | $428.00$ | $3{,}504.7$ | $35.45$ | $\mathbf{61.47}$ ($\approx 61.5$) |
+
+: Exact arithmetic reconciling the $61.5\text{--}61.7\,\mathrm{dB}$ equal-intensity offset between underwater ($\mathrm{dB\ re\ }1\,\mu\mathrm{Pa}$) and airborne ($\mathrm{dB\ re\ }20\,\mu\mathrm{Pa}$) plane-wave sound pressure levels [@kinsler2000; @urick1983; @appA_carey2006]. Abbreviation: International Standard Atmosphere (ISA). {#tbl-appA-air-water tbl-colwidths="[34,15,13,11,11,16]"}
+
+**NASA GCMD Keywords:** [OCEAN ACOUSTICS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/0517ae1f-7617-4f3b-80cb-649178032825) · [ACOUSTIC VELOCITY](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/e4aae1a4-b4d5-4b13-9cc0-c0df6234ce3b) · [ATMOSPHERIC PRESSURE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/08fd82a1-4370-46a2-82ea-94c0f91498a7) · [WATER PRESSURE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/dd025312-0d27-44e0-ae05-7cfcc1aa17f0)
+
+## ISO 18405:2017 Level Quantities and Decibel Conversion Reference {#sec-app-a-iso18405}
+
+Every decibel level is ten times the base-10 logarithm of a **power-like (quadratic) ratio**—or equivalently twenty times the base-10 logarithm of a **field (root-power) ratio**:
+
+$$
+L_{\text{power}} = 10\log_{10}\!\left(\frac{Q}{Q_{0}}\right), \qquad L_{\text{field}} = 20\log_{10}\!\left(\frac{F}{F_{0}}\right) = 10\log_{10}\!\left(\frac{F^{2}}{F_{0}^{2}}\right)
+$$ {#eq-appA-power-field}
+
+where $Q$ is a power, intensity, energy, mean-square pressure, or cross-section quantity ($Q_{0}$ its reference) and $F$ is a linear field amplitude such as pressure, voltage, current, or particle velocity ($F_{0}$ its reference). Because $10\log_{10}(F^{2}/F_{0}^{2})$ and $20\log_{10}(F/F_{0})$ are algebraically identical, ISO 18405:2017 writes level reference values explicitly in squared-field (power) units—such as $\mathrm{dB\ re\ }1\,\mu\mathrm{Pa^{2}}$—to prevent errors when integrating across time or frequency [@iso18405; @ainslie2010].
+
+### Standardized Underwater Acoustic Level Quantities and Conversions {#sec-app-a-levels}
+
+@tbl-appA-iso-levels provides a master lookup across every standardized acoustic level used in sonar, bioacoustics, ship quieting, fisheries, and marine geophysics.
+
+| Quantity | Symbol | Defining Equation | ISO 18405 Reference Unit | Key Conversion / Relationship |
+|:---|:---|:---|:---|:---|
+| Sound pressure level (RMS) | $L_{p}$ | $10\log_{10}(\overline{p^{2}}/p_{0}^{2})$ | $\mathrm{dB\ re\ }1\,\mu\mathrm{Pa^{2}}$ (or $1\,\mu\mathrm{Pa}$) | $L_{p,w} = L_{p,a} + 26.02$ (eq. $p$) or $+61.71$ (eq. $I$) |
+| Zero-to-peak SPL | $L_{p,\mathrm{pk}}$ | $20\log_{10}(\max|p(t)|/p_{0})$ | $\mathrm{dB\ re\ }1\,\mu\mathrm{Pa}$ (`0-pk`) | Sine wave: $L_{p,\mathrm{pk}} = L_{p} + 3.01\,\mathrm{dB}$ |
+| Peak-to-peak SPL | $L_{p,\mathrm{pk\text{-}pk}}$ | $20\log_{10}((p_{\max}-p_{\min})/p_{0})$ | $\mathrm{dB\ re\ }1\,\mu\mathrm{Pa}$ (`pk-pk`) | Sine wave: $L_{p,\mathrm{pk\text{-}pk}} = L_{p} + 9.03\,\mathrm{dB}$ |
+| Sound exposure level (SEL) | $L_{E}$ | $10\log_{10}\!\left(\int p^{2}\,\mathrm{d}t / E_{0}\right)$ | $\mathrm{dB\ re\ }1\,\mu\mathrm{Pa^{2}\,s}$ | Steady dur. $T$: $L_{E} = L_{p} + 10\log_{10}(T/1\,\mathrm{s})$ |
+| Mean-sq. pressure PSD | $L_{p,f}$ | $10\log_{10}(S_{p}(f) / [p_{0}^{2}/f_{0}])$ | $\mathrm{dB\ re\ }1\,\mu\mathrm{Pa^{2}\,Hz^{-1}}$ | Flat band $\Delta f$: $L_{p} = L_{p,f} + 10\log_{10}(\Delta f/1\,\mathrm{Hz})$ |
+| Monopole source level | $L_{S}$ | $10\log_{10}(\overline{(p_{\mathrm{ff}} r)^{2}}/S_{0}^{2})$ | $\mathrm{dB\ re\ }1\,\mu\mathrm{Pa^{2}\,m^{2}}$ (or $1\,\mu\mathrm{Pa\,m}$) | Unbounded free field; $1\,\mathrm{bar\,m} = 220.00\,\mathrm{dB}$ |
+| Spectral density source level | $L_{S,f}$ | $10\log_{10}(S_{S}(f)/[S_{0}^{2}/f_{0}])$ | $\mathrm{dB\ re\ }1\,\mu\mathrm{Pa^{2}\,m^{2}}$ $\mathrm{Hz^{-1}}$ | Flat band $\Delta f$: $L_{S} = L_{S,f} + 10\log_{10}(\Delta f/1\,\mathrm{Hz})$ |
+| Radiated noise level (RNL) | $L_{\mathrm{RN}}$ | $10\log_{10}\!\left(\frac{1}{3}\sum \frac{p_{i}^{2} r_{i}^{2}}{S_{0}^{2}}\right)$ | $\mathrm{dB\ re\ }1\,\mu\mathrm{Pa^{2}\,m^{2}}$ | Surface-affected (ISO 17208-1); $L_{S} = L_{\mathrm{RN}} + \Delta L_{\mathrm{LM}}$ |
+| Energy source level | $L_{S,E}$ | $10\log_{10}(r^{2}\!\int p_{\mathrm{ff}}^{2}\,\mathrm{d}t / S_{0}^{2} t_{0})$ | $\mathrm{dB\ re\ }1\,\mu\mathrm{Pa^{2}\,m^{2}\,s}$ | Single-shot airgun/pile; $L_{S,E} = L_{S} + 10\log_{10}(T_{90})$ |
+| Target strength | $TS$ | $10\log_{10}(\sigma_{\mathrm{bs}}/A_{0})$ | $\mathrm{dB\ re\ }1\,\mathrm{m^{2}}$ | $\sigma_{\mathrm{sp}} = 4\pi\sigma_{\mathrm{bs}}$ ($+10.99\,\mathrm{dB}$); medium-indep. |
+| Volume backscattering str. | $S_{v}$ | $10\log_{10}(s_{v}/1\,\mathrm{m^{-1}})$ | $\mathrm{dB\ re\ }1\,\mathrm{m^{-1}}$ | $s_{v} = \sum \sigma_{\mathrm{bs}}/V_{\mathrm{eff}}$; medium-indep. |
+| Area backscattering coeff. | $s_{a}$ | $\int_{z_{1}}^{z_{2}} s_{v}(z)\,\mathrm{d}z$ | Dimensionless ($\mathrm{m^{2}\,m^{-2}}$) | Logarithmic $S_{a} = 10\log_{10}(s_{a})$ ($\mathrm{dB\ re\ }1$) |
+| Nautical area scatt. coeff. | $s_{A}$ | $4\pi (1{,}852)^{2} s_{a}$ | $\mathrm{m^{2}\,nmi^{-2}}$ | $s_{A} \approx 4.3101 \times 10^{7}\,s_{a}$ ($+76.35\,\mathrm{dB}$ vs. $s_{a}$) |
+
+: Master conversion table of ISO 18405:2017, ISO 17208, and fisheries acoustic level quantities [@iso18405; @ch17_iso17208_1; @ch17_iso17208_2; @ch08_maclennan2002; @ainslie2010]. Note that $TS$ and $S_{v}$ are dimensionless-ratio scattering metrics normalized to $1\,\mathrm{m^{2}}$ and $1\,\mathrm{m^{-1}}$ respectively—they carry no $p_{0}$ or $Z_{0}$ factor, so their definitions are identical in air and water (though scatterer impedance contrast changes dramatically across media). Abbreviations: Sound Pressure Level (SPL), Power Spectral Density (PSD), Radiated Noise Level (RNL). {#tbl-appA-iso-levels tbl-colwidths="[18,9,27,22,24]"}
+
+Four operational rules prevent the most common decibel arithmetic mistakes across field reports:
+
+- **Incoherent versus coherent level addition:** Summing $N$ equal, statistically independent (random-phase) signals increases total level by $10\log_{10}(N)$ ($+3.01\,\mathrm{dB}$ for $N = 2$). Summing $N$ equal, phase-coherent signals (for example, $N$ phased-array elements on boresight) increases level by $20\log_{10}(N)$ ($+6.02\,\mathrm{dB}$ for $N = 2$). In general, incoherent addition is $L_{\mathrm{tot}} = 10\log_{10}\!\left(\sum_{n} 10^{L_{n}/10}\right)$.
+- **Energy averaging versus decibel averaging:** Always convert levels to linear mean-square pressure before averaging across time or hydrophones: $\bar{L} = 10\log_{10}\!\left(\frac{1}{N}\sum_{n=1}^{N} 10^{L_{n}/10}\right)$. Averaging $\mathrm{dB}$ numbers directly computes a geometric mean that systematically underestimates intermittent noise energy [@merchant2015].
+- **Cumulative multi-pulse SEL:** For $N$ identical transient impulses (such as airgun shots or pile strikes) each having single-strike sound exposure level $L_{E,\mathrm{ss}}$, the cumulative sound exposure level is $L_{E,\mathrm{cum}} = L_{E,\mathrm{ss}} + 10\log_{10}(N)$ [@southall2019].
+- **RNL versus monopole $L_{S}$ (ISO 17208-2:2019):** Converting deep-water surface-affected ship Radiated Noise Level $L_{\mathrm{RN}}$ (three hydrophones at $15^{\circ}, 30^{\circ}, 45^{\circ}$) to free-field monopole source level $L_{S} = L_{\mathrm{RN}} + \Delta L_{\mathrm{ISO}}(k d_{s})$ uses the smoothed Lloyd's mirror dipole correction at nominal source depth $d_{s} = 0.7 D$ ($D$ = mean vessel draught) [@ch17_iso17208_2; @ch17_ainslie2022]:
+  $$
+  \Delta L_{\mathrm{ISO}}(k d_{s}) = -10\log_{10}\!\left[\frac{2\,(k d_{s})^{4} + 14\,(k d_{s})^{2}}{14 + 2\,(k d_{s})^{2} + (k d_{s})^{4}}\right]
+  $$ {#eq-appA-iso17208}
+  where $k = 2\pi f_{c}/c_{0}$ is wavenumber in $\mathrm{rad\,m^{-1}}$; $\Delta L_{\mathrm{ISO}} \to -3.01\,\mathrm{dB}$ at high frequency ($k d_{s} \gg 1$) and rises as $-20\log_{10}(k d_{s})$ ($+20\,\mathrm{dB}$ per decade) at low frequency ($k d_{s} \ll 1$).
+
+**NASA GCMD Keywords:** [OCEAN ACOUSTICS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/0517ae1f-7617-4f3b-80cb-649178032825) · [AMBIENT NOISE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/a74abbc1-dd75-4f22-bbec-7d45091a4593) · [CALIBRATION](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/7995f479-ea09-43f2-b48f-a3ea7e9a8bcd) · [PRESSURE TRANSDUCERS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/4d2ed1b9-cd43-497b-97d8-c1fcbc37dbba)
+
+### Decidecade (One-Third Octave) Band Formulas {#sec-app-a-decidecade}
+
+Modern underwater noise standards (ISO 18405:2017, ISO 17208, and **International Electrotechnical Commission [IEC]** 61260-1:2014 [@iso18405; @appA_iec61260_1]) mandate **base-10 decidecade** (decimal one-third octave) filters rather than legacy base-2 one-third octaves, ensuring that exactly $10$ contiguous bands span every factor-of-ten frequency decade. Under IEC 61260-1:2014, the base-10 octave ratio is $G_{\mathrm{oct}} = 10^{3/10} \approx 1.99526$, so a $1/3$-octave (decidecade, bandwidth designator $b = 3$) has full band-edge ratio $f_{2}/f_{1} = G_{\mathrm{oct}}^{1/3} = 10^{1/10} \approx 1.25893$ and **half-band ratio** $G = 10^{1/20} \approx 1.12202$:
+
+$$
+\begin{aligned}
+f_{c,m} &= 10^{m/10}\,\mathrm{Hz}, \qquad f_{1,m} = \frac{f_{c,m}}{G}, \qquad f_{2,m} = f_{c,m}\,G, \\
+\Delta f_{m} &= f_{2,m} - f_{1,m} = f_{c,m}\!\left(G - G^{-1}\right) \approx 0.23077\,f_{c,m}
+\end{aligned}
+$$ {#eq-appA-decidecade}
+
+where $m \in \mathbb{Z}$ is the integer band index ($m = 30 \Rightarrow f_{c,30} = 1{,}000\,\mathrm{Hz}$), $G = 10^{1/20} \approx 1.122018$ is the dimensionless half-band ratio, $f_{1,m}$ and $f_{2,m}$ are exact lower and upper band-edge frequencies in $\mathrm{Hz}$ ($f_{c,m} = \sqrt{f_{1,m} f_{2,m}}$), and $\Delta f_{m}$ is exact band width in $\mathrm{Hz}$. Converting a flat $1\,\mathrm{Hz}$ spectral density level $L_{p,f}$ ($\mathrm{dB\ re\ }1\,\mu\mathrm{Pa^{2}\,Hz^{-1}}$) into a decidecade band level adds:
+
+$$
+L_{p,\mathrm{dec}}(f_{c}) = L_{p,f}(f_{c}) + 10\log_{10}\!\left(\frac{\Delta f}{1\,\mathrm{Hz}}\right) = L_{p,f}(f_{c}) + 10\log_{10}\!\left(\frac{f_{c}}{1\,\mathrm{Hz}}\right) - 6.37\,\mathrm{dB}
+$$ {#eq-appA-dec-psd}
+
+where $10\log_{10}(G - G^{-1}) = 10\log_{10}(0.230768) = -6.368\,\mathrm{dB}$. *(Legacy base-2 one-third octaves use half-band ratio $2^{1/6}$, yielding $\Delta f/f_{c} = 2^{1/6} - 2^{-1/6} = 0.23156$, or $-6.353\,\mathrm{dB}$—a negligible $0.015\,\mathrm{dB}$ difference per band, though band centers drift cumulatively across decades.)* @tbl-appA-decidecade lists key reference decidecades spanning the marine acoustic spectrum.
+
+| Band Index $m$ | Nominal Label | Exact $f_{c}$ ($\mathrm{Hz}$) | Lower $f_{1}$ ($\mathrm{Hz}$) | Upper $f_{2}$ ($\mathrm{Hz}$) | Bandwidth $\Delta f$ ($\mathrm{Hz}$) | $10\log_{10}(\Delta f/\mathrm{Hz})$ ($\mathrm{dB}$) |
+|:---|:---|:---|:---|:---|:---|:---|
+| $10$ | $10\,\mathrm{Hz}$ | $10.00$ | $8.91$ | $11.22$ | $2.31$ | $+3.63$ |
+| $18$ | $63\,\mathrm{Hz}$ | $63.10$ | $56.23$ | $70.79$ | $14.56$ | $+11.63$ |
+| $20$ | $100\,\mathrm{Hz}$ | $100.00$ | $89.13$ | $112.20$ | $23.08$ | $+13.63$ |
+| $21$ | $125\,\mathrm{Hz}$ | $125.89$ | $112.20$ | $141.25$ | $29.05$ | $+14.63$ |
+| $30$ | $1\,\mathrm{kHz}$ | $1{,}000.0$ | $891.3$ | $1{,}122.0$ | $230.8$ | $+23.63$ |
+| $40$ | $10\,\mathrm{kHz}$ | $10{,}000$ | $8{,}913$ | $11{,}220$ | $2{,}308$ | $+33.63$ |
+| $50$ | $100\,\mathrm{kHz}$ | $100{,}000$ | $89{,}125$ | $112{,}202$ | $23{,}077$ | $+43.63$ |
+
+: Selected IEC 61260-1:2014 / ISO 18405:2017 base-10 decidecade bands, including the $63\,\mathrm{Hz}$ and $125\,\mathrm{Hz}$ European Union Marine Strategy Framework Directive (MSFD) shipping-noise indicator bands [@appA_iec61260_1; @iso18405; @merchant2015]. {#tbl-appA-decidecade tbl-colwidths="[10,12,13,13,13,16,23]"}
+
+**NASA GCMD Keywords:** [OCEAN ACOUSTICS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/0517ae1f-7617-4f3b-80cb-649178032825) · [ACOUSTIC FREQUENCY](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/7bb3c4cd-cbb4-4c82-997b-d11ecc1cdb9f) · [AMBIENT NOISE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/a74abbc1-dd75-4f22-bbec-7d45091a4593) · [TOTAL AMBIENT NOISE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/f1f90445-4272-4390-92b1-2efc626a9ed1)
+
+## Complete Sonar, Fisheries, Seismic, and Acoustic-Link Equation Cheat Sheet {#sec-app-a-sonar-equations}
+
+Every underwater acoustic performance budget—whether hunting a submarine, weighing a school of pollock, imaging a buried salt dome, or decoding a subsea modem packet—answers one physical balance: **does the desired acoustic signal arriving at the processor clear the background noise and clutter by at least the required detection margin?** Converting multiplicative energy ratios into decibels reduces this balance to transparent addition and subtraction [@urick1983; @ch05_burdic1991; @ainslie2010].
+
+### Active, Passive, Bistatic, and Reverberation-Limited Sonar Equations {#sec-app-a-active-passive}
+
+Let $SE$ denote **signal excess** (detection occurs when $SE \ge 0\,\mathrm{dB}$), $SL$ **source level** ($\mathrm{dB\ re\ }1\,\mu\mathrm{Pa\,m}$, or spectral density $SL_{f}$ in $\mathrm{dB\ re\ }1\,\mu\mathrm{Pa^{2}\,m^{2}\,Hz^{-1}}$), $TL$ one-way **transmission loss** (propagation loss in ISO 18405:2017, $\mathrm{dB\ re\ }1\,\mathrm{m}$), $TS$ **target strength** ($\mathrm{dB\ re\ }1\,\mathrm{m^{2}}$), $NL$ omnidirectional **noise level** ($\mathrm{dB\ re\ }1\,\mu\mathrm{Pa}$, or spectral density $NL_{f}$ in $\mathrm{dB\ re\ }1\,\mu\mathrm{Pa^{2}\,Hz^{-1}}$), $AG$ receiving **array gain** ($\mathrm{dB}$, equal to $DI$ in 3-D isotropic noise), $RL$ beamformed **reverberation level** ($\mathrm{dB\ re\ }1\,\mu\mathrm{Pa}$), and $DT$ **detection threshold** ($\mathrm{dB}$, or $\mathrm{dB\ re\ }1\,\mathrm{Hz}$ in $1\,\mathrm{Hz}$ spectral-density form). The six canonical sonar budgets are [@urick1983; @ainslie2010; @lurton2010]:
+
+1. **Monostatic Active Sonar (Noise-Limited) and One-Way Figure of Merit ($FOM$):**
+   $$
+   SE_{\mathrm{act,noise}} = SL - 2\,TL + TS - (NL - AG) - DT \ge 0, \qquad FOM_{\mathrm{act}} = \frac{SL + TS - (NL - AG) - DT}{2}
+   $$ {#eq-appA-act-noise}
+   where $FOM_{\mathrm{act}}$ is maximum allowable one-way $TL$ in $\mathrm{dB\ re\ }1\,\mathrm{m}$ (state explicitly whether one-way or two-way $2\,TL$ is quoted).
+
+2. **Bistatic Active Sonar (Separated Transmitter and Receiver):**
+   $$
+   SE_{\mathrm{bistatic}} = SL - TL_{1} - TL_{2} + TS_{\mathrm{bi}}(\theta_{i}, \theta_{s}) - (NL - AG) - DT \ge 0
+   $$ {#eq-appA-bistatic}
+   where $TL_{1}$ and $TL_{2}$ are outbound (projector-to-target) and inbound (target-to-receiver) transmission losses in $\mathrm{dB\ re\ }1\,\mathrm{m}$, and $TS_{\mathrm{bi}}(\theta_{i},\theta_{s})$ is bistatic target strength in $\mathrm{dB\ re\ }1\,\mathrm{m^{2}}$ for incident direction $\theta_{i}$ and scattered direction $\theta_{s}$.
+
+3. **Monostatic Active Sonar (Reverberation-Limited and Combined Background):**
+   $$
+   SE_{\mathrm{act,rev}} = SL - 2\,TL + TS - RL - DT \ge 0, \qquad BL = 10\log_{10}\!\left(10^{(NL-AG)/10} + 10^{RL/10}\right)
+   $$ {#eq-appA-act-rev}
+   where $BL$ is combined noise-plus-reverberation background level in $\mathrm{dB\ re\ }1\,\mu\mathrm{Pa}$, and surface/bottom ($RL_{\mathrm{surf/bot}}$) and volume ($RL_{\mathrm{vol}}$) reverberation levels are:
+   $$
+   \begin{aligned}
+   RL_{\mathrm{surf/bot}} &= SL - 2\,TL + S_{s,b} + 10\log_{10}\!\left(\frac{R\,\Phi\,\Delta r}{1\,\mathrm{m^{2}}}\right) \\
+   RL_{\mathrm{vol}} &= SL - 2\,TL + S_{v} + 10\log_{10}\!\left(\frac{R^{2}\,\Psi\,\Delta r}{1\,\mathrm{m^{3}}}\right)
+   \end{aligned}
+   $$ {#eq-appA-rl-forms}
+   where $S_{s,b}$ is surface or bottom scattering strength ($\mathrm{dB\ re\ }1$), $S_{v}$ is volume backscattering strength ($\mathrm{dB\ re\ }1\,\mathrm{m^{-1}}$), $R$ is slant range ($\mathrm{m}$), $\Phi$ is two-way equivalent azimuthal beamwidth ($\mathrm{rad}$), $\Psi$ is two-way equivalent beam solid angle ($\mathrm{sr}$), and $\Delta r = c/(2B)$ is effective range resolution ($\mathrm{m}$; $c\tau/2$ for an unmodulated Continuous Wave [CW] pulse of length $\tau$, or $c/(2B)$ after matched-filter compression of bandwidth $B$). Because $SL - 2\,TL$ appears identically in echo and reverberation, **both $SL$ and $2\,TL$ cancel** in $SE_{\mathrm{act,rev}}$ for a target embedded in the same range cell!
+
+4. **Passive Sonar — Narrowband Tonal ($1\,\mathrm{Hz}$ Spectral Density) and Broadband Energy Detector:**
+   $$
+   \begin{aligned}
+   SE_{\mathrm{pass,NB}} &= SL_{\mathrm{tone}} - TL - (NL_{f} - AG) - DT_{\mathrm{NB}}, \\
+   DT_{\mathrm{NB}} &= 10\log_{10}\!\left(\frac{d}{2\,T}\right) \quad [\mathrm{dB\ re\ }1\,\mathrm{Hz}] \\
+   SE_{\mathrm{pass,BB}} &= SL_{B} - TL - \bigl(NL_{f} + 10\log_{10}(B/1\,\mathrm{Hz}) - AG\bigr) - DT_{\mathrm{BB}}, \\
+   DT_{\mathrm{BB}} &= 5\log_{10}\!\left(\frac{d}{B\,T}\right) \quad [\mathrm{dB}]
+   \end{aligned}
+   $$ {#eq-appA-passive-nb-bb}
+   where $SL_{\mathrm{tone}}$ is total tonal source level ($\mathrm{dB\ re\ }1\,\mu\mathrm{Pa\,m}$), $SL_{B}$ is band-integrated target source level across processing bandwidth $B$ ($\mathrm{Hz}$), $T$ is coherent or incoherent integration time ($\mathrm{s}$, with $BT \gg 1$ for broadband radiometry), and $d$ is the dimensionless Gaussian detection index (Chapter 5: $P_{d} = Q[Q^{-1}(P_{fa}) - \sqrt{d}]$; e.g., $d = 10$ gives $P_{d} = 0.50$ at $P_{fa} = 8\times 10^{-4}$). Note that in $1\,\mathrm{Hz}$ broadband notation ($SL_{f}, NL_{f}$), $DT_{\mathrm{BB},1\,\mathrm{Hz}} = 5\log_{10}(d B/T)$ in $\mathrm{dB\ re\ }1\,\mathrm{Hz}$, reflecting the classic $\sqrt{BT}$ radiometer gain [@urick1983].
+
+5. **Canonical Transmission Loss ($TL$) Models:**
+   $$
+   \begin{aligned}
+   TL(R) &= k_{\mathrm{sp}}\log_{10}\!\left(\frac{R}{r_{0}}\right) + \alpha\,R \\
+   \text{Transition at } R_{t}:\quad TL(R) &= 20\log_{10}\!\left(\frac{R_{t}}{r_{0}}\right) + k_{\mathrm{far}}\log_{10}\!\left(\frac{R}{R_{t}}\right) + \alpha\,R
+   \end{aligned}
+   $$ {#eq-appA-tl}
+   where $r_{0} = 1\,\mathrm{m}$, $\alpha$ is seawater absorption in $\mathrm{dB\,m^{-1}}$ (Francois–Garrison [@francois1982a; @francois1982b]), and spreading coefficient $k_{\mathrm{sp}} = 20$ for 3-D spherical spreading, $15$ for shallow-water mode-stripping transition, or $10$ for 2-D cylindrical ducting beyond transition range $R_{t} \sim H/2\text{--}H$ ($H$ = waveguide thickness).
+
+| Regime | Governing Budget ($SE \ge 0$) | Bandwidth Convention | Primary Limiting Lever |
+|:---|:---|:---|:---|
+| Monostatic active (noise) | $SL - 2TL + TS - (NL - AG) - DT$ | Matched band $B$ or $1\,\mathrm{Hz}$ $N_{0}$ | Transmit energy $P_{\mathrm{tx}} T$, $AG$, $\alpha(f)$ |
+| Bistatic active (noise) | $SL - TL_{1} - TL_{2} + TS_{\mathrm{bi}} - (NL - AG) - DT$ | Matched band $B$ | Bistatic aspect $TS_{\mathrm{bi}}$, direct-blast blanking |
+| Active (surface/bottom rev.) | $TS - S_{s,b} - 10\log_{10}(R\Phi\Delta r) - DT$ | Pulse bandwidth $B$ ($\Delta r = c/2B$) | Narrow beam $\Phi$, wide $B$, Doppler notch |
+| Active (volume rev.) | $TS - S_{v} - 10\log_{10}(R^{2}\Psi\Delta r) - DT$ | Pulse bandwidth $B$ ($\Delta r = c/2B$) | Narrow solid angle $\Psi$, wide $B$ |
+| Passive narrowband (tonal) | $SL_{\mathrm{tone}} - TL - (NL_{f} - AG) - 10\log_{10}(d/2T)$ | $1\,\mathrm{Hz}$ PSD ($NL_{f}$) | Integration time $T$ ($10\log_{10} T$), $AG$ |
+| Passive broadband (energy) | $SL_{B} - TL - (NL_{B} - AG) - 5\log_{10}(d/BT)$ | Full passband $B$ ($BT \gg 1$) | Time-bandwidth product ($5\log_{10} BT$), $AG$ |
+
+: Summary of canonical active, bistatic, reverberation-limited, and passive sonar equations [@urick1983; @ainslie2010; @lurton2010]. {#tbl-appA-sonar-eqs tbl-colwidths="[22,36,20,22]"}
+
+**NASA GCMD Keywords:** [OCEAN ACOUSTICS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/0517ae1f-7617-4f3b-80cb-649178032825) · [ACOUSTIC ATTENUATION/TRANSMISSION](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/025c1e31-1a97-4a30-a887-0b9a5127fd4d) · [ACOUSTIC SCATTERING](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/b4a924bb-0d42-4169-bad7-3856f69f0c4a) · [SONAR](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/10040ca6-3809-4679-a41e-6a6efbb25ae8)
+
+### Fisheries Echo Integration, Marine Seismic, and Acoustic-Link Budgets {#sec-app-a-domain-eqs}
+
+Three specialized ocean-acoustics communities adapt the active and one-way sonar equations into domain-standard working formulas:
+
+1. **Fisheries Echo Integration ($S_{v}$, $s_{a}$, $s_{A}$ / NASC, and Biomass):** Following MacLennan, Fernandes, and Dalen [-@ch08_maclennan2002], Simmonds and MacLennan [-@simmonds2005], and Demer et al. [-@ch08_demer2015] (Chapter 8), lowercase letters denote linear quantities and uppercase letters denote decibels. The calibrated Simrad EK60/EK80 volume backscattering equation and biomass conversions are:
+   $$
+   \begin{aligned}
+   S_{v} &= P_{r} + 20\log_{10}(R) + 2\alpha R - 10\log_{10}\!\left(\frac{p_{tr}\,G_{0}^{2}\,\lambda^{2}\,c\,\tau\,\psi}{32\pi^{2}}\right) - 2\,s_{a,\mathrm{corr}} \quad \left[\mathrm{dB\ re\ }1\,\mathrm{m^{-1}}\right] \\
+   s_{v} &= 10^{S_{v}/10}\ \left[\mathrm{m^{-1}}\right], \qquad s_{a} = \int_{z_{1}}^{z_{2}} s_{v}(z)\,\mathrm{d}z, \qquad s_{A} = 4\pi (1{,}852)^{2}\,s_{a} \approx 4.3101 \times 10^{7}\,s_{a}\ \left[\mathrm{m^{2}\,nmi^{-2}}\right] \\
+   \rho_{a,\mathrm{nmi}} &= \frac{s_{A}}{4\pi\,\bar{\sigma}_{\mathrm{bs}}} = \frac{s_{A}}{\bar{\sigma}_{\mathrm{sp}}}\ \left[\mathrm{fish\,nmi^{-2}}\right], \qquad \bar{\sigma}_{\mathrm{bs}} = 10^{\overline{TS}/10}\ \left[\mathrm{m^{2}}\right]
+   \end{aligned}
+   $$ {#eq-appA-fisheries}
+   where $P_{r} = 10\log_{10}(p_{er}/1\,\mathrm{W})$ is received electrical power in $\mathrm{dB\ re\ }1\,\mathrm{W}$, $R$ is range in $\mathrm{m}$, $\alpha$ is absorption in $\mathrm{dB\,m^{-1}}$, $p_{tr}$ is transmit electrical power in $\mathrm{W}$, $G_{0} = 10^{G/10}$ is linear on-axis transducer gain (dimensionless), $\lambda = c/f$ is wavelength in $\mathrm{m}$, $\tau$ is nominal pulse length in $\mathrm{s}$, $\psi$ is equivalent two-way beam solid angle in $\mathrm{sr}$ ($\Psi = 10\log_{10}\psi$ in $\mathrm{dB\ re\ }1\,\mathrm{sr}$), $2\,s_{a,\mathrm{corr}} = 10\log_{10}(\tau_{\mathrm{eff}}/\tau)$ is pulse-integration correction in $\mathrm{dB}$, $\rho_{a,\mathrm{nmi}}$ is areal fish density per square nautical mile, and $\bar{\sigma}_{\mathrm{sp}} = 4\pi\bar{\sigma}_{\mathrm{bs}}$ is mean spherical scattering cross-section in $\mathrm{m^{2}}$. Always remember the $4\pi$ factor ($10.99\,\mathrm{dB}$) when dividing $s_{A}$ by $\bar{\sigma}_{\mathrm{bs}}$!
+
+2. **Marine Seismic Source-Array and Streamer Energy Equation:** In multichannel seismic (MCS) reflection profiling (Chapter 11 [@sheriff1995; @yilmaz2001]), an airgun array at depth $d_{s}$ with free-field single-shot energy source level $L_{S,E}$ ($\mathrm{dB\ re\ }1\,\mu\mathrm{Pa^{2}\,m^{2}\,s}$) illuminates a subsurface reflector of acoustic reflection coefficient $R_{\mathrm{refl}}$ ($BL_{\mathrm{refl}} = -20\log_{10}|R_{\mathrm{refl}}|$ in $\mathrm{dB}$) and returns to a towed hydrophone streamer at depth $d_{r}$. Accounting for the sea-surface source and receiver ghost comb filters $G_{s}(f,\theta_{s})$ and $G_{r}(f,\theta_{r})$, two-way geometric spreading $TL_{\mathrm{geom}}$ (in $\mathrm{dB}$), anelastic earth attenuation along travel time $t$ with seismic quality factor $Q$ ($\alpha_{\mathrm{seis}} = 27.29\,f / Q$ in $\mathrm{dB\,s^{-1}}$, since $20\log_{10}(e^{-\pi f t / Q}) = -27.288\,f t / Q$), and **Common Midpoint (CMP)** stack gain across $N_{\mathrm{fold}}$ traces yields the post-stack received reflection energy level $L_{E,\mathrm{stack}}(f)$:
+   $$
+   \begin{aligned}
+   L_{E,\mathrm{stack}}(f) &= L_{S,E}(f) + 20\log_{10}|G_{s}(f,\theta_{s})| + 20\log_{10}|G_{r}(f,\theta_{r})| - TL_{\mathrm{geom}} - \frac{27.29\,f\,t}{Q} \\
+   &\quad + 20\log_{10}|R_{\mathrm{refl}}| + 10\log_{10}(N_{\mathrm{grp}}) + 10\log_{10}(N_{\mathrm{fold}})
+   \end{aligned}
+   $$ {#eq-appA-seismic}
+   where $|G_{s,r}(f,\theta)| = 2\left|\sin\!\left(\frac{2\pi f d_{s,r}\cos\theta}{c_{0}}\right)\right|$ is the dimensionless sea-surface ghost response (notches at $f_{\mathrm{notch},n} = n c_{0}/[2 d_{s,r}\cos\theta]$), $N_{\mathrm{grp}}$ is the number of hydrophones summed per streamer group (contributing up to $10\log_{10} N_{\mathrm{grp}}$ incoherent-noise rejection), and $N_{\mathrm{fold}}$ is CMP fold (raising signal-to-uncorrelated-noise power ratio by $10\log_{10} N_{\mathrm{fold}}$, or $+17.8\,\mathrm{dB}$ for 60-fold stacking).
+
+3. **Underwater Acoustic Communications (ACOMMS) and Positioning Link SNR Budget:** For one-way subsea telemetry, Ultra-Short Baseline (USBL), or Long Baseline (LBL) interrogation across range $R$ over passband $B$ (Chapter 9 [@ch09_stojanovic2007; @ch09_stojanovic2009]), the received band **Signal-to-Noise Ratio (SNR)** and bit-energy-to-noise-density ratio $E_{b}/N_{0}$ (both in $\mathrm{dB}$) are:
+   $$
+   \begin{aligned}
+   \mathrm{SNR}_{\mathrm{dB}} &= SL - TL(R, f_{c}) - \left(NL_{f}(f_{c}) + 10\log_{10}\!\left(\frac{B}{1\,\mathrm{Hz}}\right) - AG\right) - M_{\mathrm{fade}} \\
+   \left(\frac{E_{b}}{N_{0}}\right)_{\mathrm{dB}} &= \mathrm{SNR}_{\mathrm{dB}} + 10\log_{10}\!\left(\frac{B}{R_{b}}\right), \qquad C = B\log_{2}\!\left(1 + 10^{\mathrm{SNR}_{\mathrm{dB}}/10}\right)
+   \end{aligned}
+   $$ {#eq-appA-acomms}
+   where $SL$ is modem/beacon band source level in $\mathrm{dB\ re\ }1\,\mu\mathrm{Pa\,m}$, $TL(R, f_{c})$ is one-way transmission loss at center frequency $f_{c}$ in $\mathrm{dB\ re\ }1\,\mathrm{m}$, $NL_{f}(f_{c})$ is ambient plus self-noise spectral density in $\mathrm{dB\ re\ }1\,\mu\mathrm{Pa^{2}\,Hz^{-1}}$, $B$ is signal bandwidth in $\mathrm{Hz}$, $M_{\mathrm{fade}}$ is multipath/impulsive-noise fading margin in $\mathrm{dB}$ (typically $6\text{--}15\,\mathrm{dB}$), $R_{b}$ is net information bit rate in $\mathrm{bit\,s^{-1}}$, and $C$ is the additive white Gaussian noise Shannon channel capacity ceiling in $\mathrm{bit\,s^{-1}}$.
+
+**NASA GCMD Keywords:** [FISHERIES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/fa57b0a0-9723-4195-bdd1-4f26aefa0e07) · [BIOMASS DYNAMICS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/a0eb9268-0333-4442-9bc6-efbe338d9836) · [MARINE GEOPHYSICS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/bb04ee83-bf49-4f96-898d-20bb6e92bc93) · [ECHO SOUNDERS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/9b547aa7-4980-42dc-9f6b-4d35e2cc625c) · [AIRGUN ARRAYS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/424afb3c-b8d2-444d-b884-27e002a10374) · [TRANSPONDERS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/3ceae8e3-4f8d-49d7-b07a-d779b5fb33c2)
+
+## Canonical Array Geometry, Directivity Index, and Beamwidth Formulas {#sec-app-a-arrays}
+
+An acoustic array works like a magnifying glass for sound: by combining signals across a physical aperture spanning many wavelengths ($L \gg \lambda$), it concentrates radiated power—or listening sensitivity—into a narrow angular beam while rejecting off-axis ambient noise. Formally, for normalized directional intensity pattern $b(\theta, \phi) = |p(\theta,\phi)/p_{\mathrm{axis}}|^{2}$, the **directivity factor** $D$ (dimensionless) and **directivity index** $DI$ ($\mathrm{dB}$) are [@kinsler2000; @ch04_butler2016; @ch05_vantrees2002]:
+
+$$
+D = \frac{4\pi}{\displaystyle\int_{0}^{2\pi}\int_{0}^{\pi} b(\theta, \phi)\,\sin\theta\,\mathrm{d}\theta\,\mathrm{d}\phi}, \qquad DI = 10\log_{10} D \quad [\mathrm{dB}]
+$$ {#eq-appA-di-def}
+
+where $\theta$ is polar angle ($\mathrm{rad}$) and $\phi$ is azimuth angle ($\mathrm{rad}$). In a 3-D isotropic ambient noise field, receiving array gain equals directivity index identically ($AG = DI$). For discrete arrays of element spacing $d$, avoiding phantom $0\,\mathrm{dB}$ spatial-aliasing **grating lobes** across all steering angles requires the spatial Nyquist criterion $d \le \lambda/2$ (Chapter 5).
+
+### Directivity Index and Beamwidth by Array Geometry {#sec-app-a-array-geom}
+
+@tbl-appA-array-geom gathers closed-form directivity indices, half-power ($-3\,\mathrm{dB}$) full beamwidths, and key caveats for every canonical sonar aperture and compact vector sensor [@urick1983; @kinsler2000; @ch04_cray2001; @ch05_vantrees2002; @ch04_butler2016].
+
+| Array / Sensor Geometry | Directivity Factor $D$ ($DI = 10\log_{10} D$) | Full $-3\,\mathrm{dB}$ Beamwidth | First Sidelobe / Key Caveat |
+|:---|:---|:---|:---|
+| Omnidirectional monopole ($ka \ll 1$) | $D = 1$ ($DI = 0.00\,\mathrm{dB}$) | $360^{\circ}$ (isotropic) | Reference baseline; no angular discrimination |
+| Uniform line array, broadside ($L \gg \lambda$) | $D \approx 2L/\lambda$ ($M$ for $d = \lambda/2$) | $0.886\,\lambda/L\,\mathrm{rad}$ ($50.8^{\circ}\lambda/L$) | $-13.3\,\mathrm{dB}$; steered $\theta_{0}$: divide BW by $\cos\theta_{0}$ |
+| Uniform line array, ordinary endfire ($L \gg \lambda$) | $D \approx 4L/\lambda$ (cont. or $d \le \lambda/4$) | $1.882\sqrt{\lambda/L}\,\mathrm{rad}$ ($107.9^{\circ}\sqrt{\lambda/L}$) | Caution: discrete $d = \lambda/2$ has back-lobe so $D = M = 2L/\lambda$ |
+| Baffled rectangular piston ($A = L_{x} L_{y} \gg \lambda^{2}$) | $D \approx 4\pi A/\lambda^{2} \approx 32{,}400/(\Delta\theta_{x}^{\circ}\Delta\theta_{y}^{\circ})$ | $\Delta\theta_{x} \approx 0.886\,\lambda/L_{x}$, $\Delta\theta_{y} \approx 0.886\,\lambda/L_{y}$ | $-13.3\,\mathrm{dB}$ on axes; unbaffled two-sided: $-3.01\,\mathrm{dB}$ in $DI$ |
+| Baffled circular piston ($D_{p} = 2a$, $A = \pi a^{2}$) | Exact: $(ka)^{2}/[1 - 2J_{1}(2ka)/(2ka)]$; $ka \gg 1$: $(ka)^{2} = 4\pi A/\lambda^{2}$ | $1.029\,\lambda/D_{p}\,\mathrm{rad}$ ($59.0^{\circ}\lambda/D_{p}$) | $-17.6\,\mathrm{dB}$; $ka \ll 1 \Rightarrow D = 2$ ($3.01\,\mathrm{dB}$); 2-way $\psi \approx 5.78/(ka)^{2}\,\mathrm{sr}$ |
+| Cylindrical array (active baffled sector $\Phi_{\mathrm{act}}$, height $H_{c}$) | $D \approx 4\pi L_{\mathrm{eff}} H_{c}/\lambda^{2}$, $L_{\mathrm{eff}} \approx 2R_{c}\sin(\Phi_{\mathrm{act}}/2)$ | Az. $\approx 0.9\text{--}1.0\,\lambda/L_{\mathrm{eff}}$; El. $\approx 0.886\,\lambda/H_{c}$ | Uniform $360^{\circ}$ azimuth scan; full omni ring ($360^{\circ}$): $D \approx 2H_{c}/\lambda$ |
+| Spherical array (baffled hemisphere, diam. $D_{s}$) | $D \approx \pi^{2} D_{s}^{2}/\lambda^{2}$ ($DI \approx 20\log_{10}[\pi D_{s}/\lambda]$) | $\approx 1.03\,\lambda/D_{s}\,\mathrm{rad}$ (all steers) | Full 3-D azimuth and elevation steering without foreshortening |
+| Unbaffled dipole ($b = \cos^{2}\theta$, $ka \ll 1$) | $D = 3$ ($DI = 4.77\,\mathrm{dB}$) | $90.0^{\circ}$ (bidirectional figure-8) | Null at $\pm 90^{\circ}$; single-axis velocity / gradient sensor |
+| Cardioid ($b = \frac{1}{4}(1+\cos\theta)^{2}$, $ka \ll 1$) | $D = 3$ ($DI = 4.77\,\mathrm{dB}$) | $131.1^{\circ}$ (unidirectional) | Single $180^{\circ}$ null; $p + \rho_{0} c u_{x}$ resolves port-starboard |
+| Hypercardioid ($b = (\frac{1}{4}+\frac{3}{4}\cos\theta)^{2}$, $ka \ll 1$) | $D = 4$ ($DI = 6.02\,\mathrm{dB}$) | $104.9^{\circ}$ (max 1st-order $DI$) | Nulls at $\pm 109.5^{\circ}$; $-6.0\,\mathrm{dB}$ rear lobe |
+
+: Canonical acoustic array and directional point-sensor directivity factors, directivity indices, and half-power beamwidths [@urick1983; @kinsler2000; @ch04_cray2001; @ch05_vantrees2002; @ch04_butler2016]. Symbols: $L$ = line length, $M$ = element count, $d$ = element spacing, $k = 2\pi/\lambda$ = wavenumber, $J_{1}$ = first-order cylindrical Bessel function, $R_{c}$ = cylinder radius, BW = beamwidth. {#tbl-appA-array-geom tbl-colwidths="[24,25,24,27]"}
+
+**NASA GCMD Keywords:** [OCEAN ACOUSTICS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/0517ae1f-7617-4f3b-80cb-649178032825) · [SENSOR CHARACTERISTICS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/8799f524-e313-4d2d-9428-8d672d123513) · [PHASE AND AMPLITUDE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/a4a3d233-581b-4171-bf16-41a1528a7dda) · [SONAR](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/10040ca6-3809-4679-a41e-6a6efbb25ae8) · [HYDROPHONES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/8adf0af6-f62f-4559-a17b-d9d7cb1bba14)
+
+### Array Shading Windows: Sidelobes, Beam Broadening, and White-Noise Gain Loss {#sec-app-a-windows}
+
+Applying real amplitude weights (shading) $w_{m}$ across an array suppresses high sidelobes that would otherwise let strong interferers leak into the main beam, at the unavoidable cost of a wider main lobe and slightly lower **White-Noise Gain (WNG)**—equivalently a taper loss $L_{\mathrm{taper}} = 10\log_{10}\!\left[M \sum w_{m}^{2} / (\sum w_{m})^{2}\right]$ in $\mathrm{dB}$ [@ch05_dolph1946; @ch05_taylor1955; @appA_harris1978; @ch05_vantrees2002]. @tbl-appA-windows lists exact verified trade-offs for standard sonar array tapers.
+
+| Shading Window | Peak Sidelobe Level ($\mathrm{dB}$) | $-3\,\mathrm{dB}$ BW Coeff. ($\mathrm{rad}\cdot\lambda/L$) | Broadening Factor (vs. Unif.) | Taper / WNG Loss ($\mathrm{dB}$) | Operational Use |
+|:---|:---|:---|:---|:---|:---|
+| Uniform (Rectangular) | $-13.3$ | $0.886$ | $1.00\times$ | $0.00$ | Maximum WNG and sharpest Rayleigh resolution |
+| Dolph–Chebyshev ($-25\,\mathrm{dB}$, $M=32$) | $-25.0$ | $1.007$ | $1.14\times$ | $0.36$ | Minimum main-lobe width for $-25\,\mathrm{dB}$ equiripple sidelobes |
+| Dolph–Chebyshev ($-30\,\mathrm{dB}$, $M=32$) | $-30.0$ | $1.088$ | $1.23\times$ | $0.58$ | Optimal narrow-beam sidelobe cap for finite arrays |
+| Taylor ($\bar{n}=4$, $-30\,\mathrm{dB}$) | $-30.3$ | $1.125$ | $1.27\times$ | $0.69$ | Smooth decaying far sidelobes; multibeam / towed arrays |
+| Dolph–Chebyshev ($-40\,\mathrm{dB}$, $M=32$) | $-40.0$ | $1.233$ | $1.39\times$ | $1.10$ | High-clutter littoral sonar (watch end-element spikes) |
+| Taylor ($\bar{n}=6$, $-40\,\mathrm{dB}$) | $-40.2$ | $1.248$ | $1.41\times$ | $1.15$ | Preferred continuous approximation to $-40\,\mathrm{dB}$ Chebyshev |
+| Hamming | $-42.7$ | $1.303$ | $1.47\times$ | $1.34$ | Simple cosine-on-pedestal taper; cancels first sidelobe |
+| Hann (raised cosine, $\cos^{2}$) | $-31.5$ | $1.441$ | $1.63\times$ | $1.76$ | Steep $-18\,\mathrm{dB/octave}$ far-sidelobe roll-off; FFT spectra |
+| Blackman | $-58.1$ | $1.644$ | $1.86\times$ | $2.37$ | Extreme dynamic-range spectral and beam sidelobe rejection |
+
+: Verified sidelobe levels, broadside $-3\,\mathrm{dB}$ beamwidth coefficients ($\Delta\theta_{3\,\mathrm{dB}} = \mathrm{coeff}\cdot \lambda/L$), beam-broadening factors, and white-noise gain (taper) losses for canonical array shading windows [@ch05_dolph1946; @ch05_taylor1955; @appA_harris1978; @ch05_vantrees2002]. Continuous-aperture asymptotic values are given except for finite-$M$ Dolph–Chebyshev ($M = 32$). Abbreviations: Beamwidth (BW), White-Noise Gain (WNG), Fast Fourier Transform (FFT). {#tbl-appA-windows tbl-colwidths="[24,13,15,13,12,23]"}
+
+**NASA GCMD Keywords:** [OCEAN ACOUSTICS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/0517ae1f-7617-4f3b-80cb-649178032825) · [SENSOR CHARACTERISTICS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/8799f524-e313-4d2d-9428-8d672d123513) · [PHASE AND AMPLITUDE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/a4a3d233-581b-4171-bf16-41a1528a7dda) · [ACOUSTIC RECEIVERS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/b15d263b-6c51-4005-ba45-bfd2958fcd7d)
+
+## Worked Cross-Domain Numerical Verification Checklist {#sec-app-a-checklist}
+
+Before trusting any complex acoustic propagation solver or spreadsheet, run a quick back-of-the-envelope check to confirm that reference units, bandwidths, and spreading laws behave sensibly. The three worked examples below—each verified numerically in Python—exercise the most common cross-domain calculations in underwater acoustics.
+
+### Example 1: In-Air versus In-Water $120\,\mathrm{dB}$ Conversion {#sec-app-a-ex1}
+
+**Problem:** Convert (a) an airborne plane wave at $L_{p,a} = 120.0\,\mathrm{dB\ re\ }20\,\mu\mathrm{Pa}$ ($20\,^{\circ}\mathrm{C}$ dry air, $Z_{a} = 415.03\,\mathrm{Pa\,s\,m^{-1}}$) into its equivalent underwater levels in nominal seawater ($Z_{w} = 1.5375 \times 10^{6}\,\mathrm{Pa\,s\,m^{-1}}$), and (b) an underwater plane wave at $L_{p,w} = 120.0\,\mathrm{dB\ re\ }1\,\mu\mathrm{Pa}$ into airborne levels.
+
+- **(a) $120.0\,\mathrm{dB\ re\ }20\,\mu\mathrm{Pa}$ in air:**
+  - RMS pressure: $p_{\mathrm{rms},a} = 20\,\mu\mathrm{Pa} \times 10^{120/20} = \mathbf{20.00\,\mathrm{Pa}}$.
+  - Plane-wave intensity: $I_{a} = p_{\mathrm{rms},a}^{2}/Z_{a} = 400 / 415.03 = \mathbf{0.9638\,\mathrm{W\,m^{-2}}}$; RMS particle velocity: $u_{\mathrm{rms},a} = 20.00 / 415.03 = \mathbf{48.19\,\mathrm{mm\,s^{-1}}}$.
+  - **Equal-pressure** underwater SPL: $L_{p,w} = 120.0 + 26.02 = \mathbf{146.02}\,\mathrm{dB\ re\ }1\,\mu\mathrm{Pa}$ (carrying only $I_{w} = 400 / 1.5375\times 10^{6} = 2.602\times 10^{-4}\,\mathrm{W\,m^{-2}}$ in seawater!).
+  - **Equal-intensity** underwater SPL: $L_{p,w} = 120.0 + 26.02 + 35.69 = \mathbf{181.71}\,\mathrm{dB\ re\ }1\,\mu\mathrm{Pa}$ ($p_{\mathrm{rms},w} = 1{,}217.3\,\mathrm{Pa}$, yet RMS particle velocity is only $u_{\mathrm{rms},w} = 0.7917\,\mathrm{mm\,s^{-1}}$—$61$ times smaller than in air for the exact same energy flux!).
+- **(b) $120.0\,\mathrm{dB\ re\ }1\,\mu\mathrm{Pa}$ in seawater:**
+  - RMS pressure: $p_{\mathrm{rms},w} = 1\,\mu\mathrm{Pa} \times 10^{120/20} = \mathbf{1.00\,\mathrm{Pa}}$; intensity: $I_{w} = 1.00^{2}/1.5375\times 10^{6} = \mathbf{6.504 \times 10^{-7}\,\mathrm{W\,m^{-2}}}$.
+  - **Equal-pressure** airborne SPL: $120.0 - 26.02 = \mathbf{93.98}\,\mathrm{dB\ re\ }20\,\mu\mathrm{Pa}$.
+  - **Equal-intensity** airborne SPL: $120.0 - 61.71 = \mathbf{58.29}\,\mathrm{dB\ re\ }20\,\mu\mathrm{Pa}$ (comparable to quiet office conversation, not a rock concert!).
+
+**NASA GCMD Keywords:** [OCEAN ACOUSTICS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/0517ae1f-7617-4f3b-80cb-649178032825) · [OCEAN PRESSURE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/bfa56100-6fb5-4e49-9633-298fa3b45508) · [ATMOSPHERIC PRESSURE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/08fd82a1-4370-46a2-82ea-94c0f91498a7) · [ACOUSTIC VELOCITY](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/e4aae1a4-b4d5-4b13-9cc0-c0df6234ce3b)
+
+### Example 2: Active $38\,\mathrm{kHz}$ Fisheries Echo Sounder Range and SNR Check {#sec-app-a-ex2}
+
+**Problem:** Evaluate the noise-limited detection margin at $R = 300\,\mathrm{m}$ and maximum single-fish detection range $R_{\max}$ for a $38\,\mathrm{kHz}$ baffled circular fisheries transducer ($D_{p} = 0.330\,\mathrm{m}$, $\Delta\theta_{3\,\mathrm{dB}} = 7.0^{\circ}$, $P_{\mathrm{el}} = 2{,}000\,\mathrm{W}$, $\eta_{\mathrm{ea}} = 0.55$, receiver bandwidth $B = 1{,}000\,\mathrm{Hz}$, $DT = 10.0\,\mathrm{dB}$) illuminating an individual cod ($TS = -40.0\,\mathrm{dB\ re\ }1\,\mathrm{m^{2}}$) in seawater ($c = 1{,}490\,\mathrm{m\,s^{-1}}$, $\rho_{0} = 1{,}025\,\mathrm{kg\,m^{-3}}$, Francois–Garrison $\alpha = 9.8\,\mathrm{dB\,km^{-1}}$ [@francois1982b]) under Sea State 3 ambient noise ($NL_{f} = 32.0\,\mathrm{dB\ re\ }1\,\mu\mathrm{Pa^{2}\,Hz^{-1}}$, well above the Mellen thermal floor $-15 + 20\log_{10}(38) = +16.60\,\mathrm{dB}$ [@mellen1952]).
+
+1. **Wavelength, $ka$, and Directivity Index:** $\lambda = 1{,}490 / 38{,}000 = 39.21\,\mathrm{mm}$; $ka = \pi D_{p}/\lambda = 26.44$; baffled circular piston $DI = 10\log_{10}\!\left[(ka)^{2}/(1 - 2J_{1}(2ka)/[2ka])\right] = \mathbf{28.46\,\mathrm{dB}}$ (and two-way $\Psi \approx 10\log_{10}[5.78/(ka)^{2}] = -20.8\,\mathrm{dB\ re\ }1\,\mathrm{sr}$).
+2. **Source Level:** Radiated acoustic power $\Pi_{\mathrm{ac}} = 0.55 \times 2{,}000 = 1{,}100\,\mathrm{W}$. With $Z_{0} = 1{,}025 \times 1{,}490 = 1.52725\,\mathrm{MRayl}$, $10\log_{10}(Z_{0}/[4\pi p_{0}^{2}]) = 170.85\,\mathrm{dB}$, yielding $SL = 170.85 + 10\log_{10}(1{,}100) + 28.46 = \mathbf{229.72}\,\mathrm{dB\ re\ }1\,\mu\mathrm{Pa\,m}$.
+3. **Two-Way Transmission Loss and Echo Level at $R = 300\,\mathrm{m}$:** One-way $TL = 20\log_{10}(300) + 0.0098 \times 300 = 49.54 + 2.94 = \mathbf{52.48\,\mathrm{dB}}$; two-way $2\,TL = 104.96\,\mathrm{dB}$; echo level $EL = SL - 2\,TL + TS = 229.72 - 104.96 - 40.0 = \mathbf{84.76}\,\mathrm{dB\ re\ }1\,\mu\mathrm{Pa}$.
+4. **Post-Beamformer Noise, Output SNR, and $R_{\max}$:** Band noise $NL_{B} = 32.0 + 10\log_{10}(1{,}000) = 62.0\,\mathrm{dB\ re\ }1\,\mu\mathrm{Pa}$; with $AG = DI = 28.46\,\mathrm{dB}$, effective noise is $NL_{B} - AG = \mathbf{33.54}\,\mathrm{dB\ re\ }1\,\mu\mathrm{Pa}$. Output $\mathrm{SNR} = 84.76 - 33.54 = \mathbf{+51.22\,\mathrm{dB}}$ and signal excess $SE = \mathbf{+41.22\,\mathrm{dB}}$. Setting $SE = 0$ gives one-way $FOM_{\mathrm{act}} = (229.72 - 40.0 - 33.54 - 10.0)/2 = \mathbf{73.09\,\mathrm{dB}}$; solving $20\log_{10}(R_{\max}) + 0.0098 R_{\max} = 73.09$ yields **$R_{\max} = 1{,}185\,\mathrm{m}$** (confirming why $38\,\mathrm{kHz}$ is the global workhorse for $0\text{--}1{,}000\,\mathrm{m}$ shelf and slope fisheries surveys [@simmonds2005]).
+
+**NASA GCMD Keywords:** [OCEAN ACOUSTICS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/0517ae1f-7617-4f3b-80cb-649178032825) · [ACOUSTIC SCATTERING](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/b4a924bb-0d42-4169-bad7-3856f69f0c4a) · [FISHERIES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/fa57b0a0-9723-4195-bdd1-4f26aefa0e07) · [ECHO SOUNDERS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/9b547aa7-4980-42dc-9f6b-4d35e2cc625c)
+
+### Example 3: Passive Ship-to-Whale Range and Exposure Check ($63\,\mathrm{Hz}$ Decidecade) {#sec-app-a-ex3}
+
+**Problem:** A large merchant ship radiates an effective $63\,\mathrm{Hz}$ decidecade band source level $SL = 178.0\,\mathrm{dB\ re\ }1\,\mu\mathrm{Pa\,m}$ [@ross1976; @clark2009]. Estimate the received SPL, SNR above Wenz moderate-shipping ambient noise ($NL_{f} = 72.0\,\mathrm{dB\ re\ }1\,\mu\mathrm{Pa^{2}\,Hz^{-1}}$ [@wenz1962]), $1$-hour cumulative SEL, and audibility range ($\mathrm{SNR} = 0\,\mathrm{dB}$, $AG = 0\,\mathrm{dB}$) for a baleen whale listening at $R = 20\,\mathrm{km}$ along a continental slope modeled with spherical spreading to $R_{t} = 1{,}000\,\mathrm{m}$, mode-stripping $15\log_{10}(R/R_{t})$ beyond $R_{t}$, and low-frequency absorption $\alpha = 0.0005\,\mathrm{dB\,km^{-1}}$ (comparing also against pure spherical spreading).
+
+1. **Decidecade Bandwidth and Ambient Band Noise:** From @eq-appA-decidecade at $m = 18$, $f_{c} = 10^{1.8} = 63.10\,\mathrm{Hz}$ and $\Delta f = 63.10 \times 0.23077 = \mathbf{14.56\,\mathrm{Hz}}$ ($10\log_{10}\Delta f = +11.63\,\mathrm{dB}$). Ambient noise in the whale's $63\,\mathrm{Hz}$ critical band is $NL_{\mathrm{dec}} = 72.0 + 11.63 = \mathbf{83.63}\,\mathrm{dB\ re\ }1\,\mu\mathrm{Pa}$.
+2. **Transmission Loss, Received SPL, and SNR at $R = 20\,\mathrm{km}$:** $TL(20\,\mathrm{km}) = 20\log_{10}(1{,}000) + 15\log_{10}(20) + 0.0005(20) = 60.00 + 19.52 + 0.01 = \mathbf{79.53\,\mathrm{dB}}$ (note that absorption contributes just $0.01\,\mathrm{dB}$ at $63\,\mathrm{Hz}$!). Received level is $RL = 178.0 - 79.53 = \mathbf{98.47}\,\mathrm{dB\ re\ }1\,\mu\mathrm{Pa}$, standing **$\mathrm{SNR} = +14.84\,\mathrm{dB}$** above background noise. (Under pure spherical spreading, $TL = 86.03\,\mathrm{dB}$, $RL = 91.97\,\mathrm{dB}$, and $\mathrm{SNR} = +8.34\,\mathrm{dB}$.)
+3. **Cumulative $1$-Hour Exposure and Maximum Audibility Range:** Holding $RL = 98.47\,\mathrm{dB\ re\ }1\,\mu\mathrm{Pa}$ for $T = 3{,}600\,\mathrm{s}$ ($10\log_{10} T = 35.56\,\mathrm{dB}$) produces $L_{E,1\,\mathrm{h}} = 98.47 + 35.56 = \mathbf{134.04}\,\mathrm{dB\ re\ }1\,\mu\mathrm{Pa^{2}\,s}$. Setting $\mathrm{SNR} = 0\,\mathrm{dB}$ yields $TL_{\max} = 178.0 - 83.63 = \mathbf{94.37\,\mathrm{dB}}$, giving an audibility radius of **$R_{\max} = 192.7\,\mathrm{km}$** under $15\log_{10}$ waveguide spreading—versus **$52.1\,\mathrm{km}$** under pure spherical spreading—illustrating why low-frequency ship noise masks baleen whale communication across entire coastal basins [@clark2009; @erbe2016].
+
+The self-contained Python snippet below (standard library `math` only; no external dependencies) reproduces every numerical result in Examples 1–3 verbatim:
+
+```python
+# Non-executed offline verification snippet (Python 3 stdlib only)
+import math
+
+def bisection(fn, lo, hi, tol=1e-6):
+    for _ in range(80):
+        mid = 0.5 * (lo + hi)
+        if fn(lo) * fn(mid) <= 0.0:
+            hi = mid
+        else:
+            lo = mid
+        if hi - lo < tol:
+            break
+    return 0.5 * (lo + hi)
+
+# 1. In-air vs. in-water 120 dB conversion (20 deg C air, nom. seawater)
+Z_w, Z_a = 1025.0 * 1500.0, 1.21 * 343.0
+dL_ref = 20.0 * math.log10(20.0)          # 26.02 dB
+dL_Z = 10.0 * math.log10(Z_w / Z_a)       # 35.69 dB
+dL_tot = dL_ref + dL_Z                    # 61.71 dB
+print(f"Ex1: 120 dB air -> {120+dL_ref:.2f} (eq p), "
+      f"{120+dL_tot:.2f} dB water (eq I)")
+print(f"Ex1: 120 dB H2O -> {120-dL_ref:.2f} (eq p), "
+      f"{120-dL_tot:.2f} dB air (eq I)")
+
+# 2. Active 38 kHz fisheries sonar (R = 300 m, alpha = 9.8 dB/km)
+SL, TS, NL_f, B, DI, DT = 229.72, -40.0, 32.0, 1000.0, 28.46, 10.0
+alpha = 0.0098                            # dB/m
+TL_300 = 20.0 * math.log10(300.0) + alpha * 300.0
+N_post = NL_f + 10.0 * math.log10(B) - DI
+SNR_300 = SL - 2.0 * TL_300 + TS - N_post
+FOM_1w = 0.5 * (SL + TS - N_post - DT)
+R_max_m = bisection(
+    lambda r: 20.0 * math.log10(r) + alpha * r - FOM_1w, 1.0, 5000.0
+)
+print(f"Ex2: TL={TL_300:.2f} dB, SNR={SNR_300:.2f} dB, "
+      f"R_max={R_max_m:.1f} m")
+
+# 3. Passive ship-to-whale 63 Hz decidecade (R = 20 km, 15 log R)
+G = 10.0 ** (1.0 / 20.0)
+fc = 10.0 ** (18.0 / 10.0)                # 63.10 Hz
+df = fc * (G - 1.0 / G)                   # 14.56 Hz
+NL_dec = 72.0 + 10.0 * math.log10(df)     # 83.63 dB re 1 uPa
+TL_20 = 60.0 + 15.0 * math.log10(20.0) + 0.0005 * 20.0
+RL_20 = 178.0 - TL_20
+TL_max = 178.0 - NL_dec
+R_max_km = bisection(
+    lambda rk: 60.0 + 15.0 * math.log10(rk) + 0.0005 * rk - TL_max,
+    1.0, 5000.0,
+)
+print(f"Ex3: RL={RL_20:.2f} dB, SNR={RL_20-NL_dec:.2f} dB, "
+      f"R_max={R_max_km:.1f} km")
+```
+
+**NASA GCMD Keywords:** [OCEAN ACOUSTICS](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/0517ae1f-7617-4f3b-80cb-649178032825) · [AMBIENT NOISE](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/a74abbc1-dd75-4f22-bbec-7d45091a4593) · [ACOUSTIC ATTENUATION/TRANSMISSION](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/sciencekeywords/025c1e31-1a97-4a30-a887-0b9a5127fd4d) · [HYDROPHONES](https://gkv-keyword.earthdatacloud.nasa.gov/scheme/instruments/8adf0af6-f62f-4559-a17b-d9d7cb1bba14)
+
+## Further Reading, Wikipedia, and Video Resources
+
+**Primary Scholarly References**
+
+- **Standards, physical constants, and acoustic terminology:** ISO 18405:2017 [-@iso18405], ISO 80000-8:2020 [-@appA_iso80000_8], IEC 61260-1:2014 [-@appA_iec61260_1], and Mohr et al. [-@appA_mohr2025] define exact SI constants, underwater acoustic reference quantities, and base-10 decidecade filter specifications; Carey [-@appA_carey2006], Ainslie [-@ainslie2010], and Ainslie et al. [-@ch17_ainslie2022] reconcile legacy decibel conventions with modern SI metrology; and ISO 17208-1/2/3 [-@ch17_iso17208_1; -@ch17_iso17208_2; -@ch17_iso17208_3] standardize ship radiated noise and monopole source levels.
+- **Sonar equations, array directivity, and cross-domain budgets:** Urick [-@urick1983], Kinsler et al. [-@kinsler2000], Lurton [-@lurton2010], Burdic [-@ch05_burdic1991], Butler and Sherman [-@ch04_butler2016], and Van Trees [-@ch05_vantrees2002] provide foundational derivations of active/passive sonar budgets and array directivity; Dolph [-@ch05_dolph1946], Taylor [-@ch05_taylor1955], and Harris [-@appA_harris1978] establish shading-window metrics; MacLennan, Fernandes, and Dalen [-@ch08_maclennan2002], Simmonds and MacLennan [-@simmonds2005], and Demer et al. [-@ch08_demer2015] codify fisheries echo integration; Sheriff and Geldart [-@sheriff1995] and Yilmaz [-@yilmaz2001] cover marine seismic budgets; and Stojanovic [-@ch09_stojanovic2007] and Stojanovic and Preisig [-@ch09_stojanovic2009] formalize acoustic communications link SNR.
+
+**Verified Wikipedia Companions**
+
+- *Physical Constants and Air-vs-Water Impedance:* [Physical constant](https://en.wikipedia.org/wiki/Physical_constant), [CODATA](https://en.wikipedia.org/wiki/CODATA), [Acoustic impedance](https://en.wikipedia.org/wiki/Acoustic_impedance), and [Sound intensity](https://en.wikipedia.org/wiki/Sound_intensity).
+- *Decibels, Levels, and Decidecade Bands:* [Decibel](https://en.wikipedia.org/wiki/Decibel), [Sound pressure](https://en.wikipedia.org/wiki/Sound_pressure), [Sound exposure level](https://en.wikipedia.org/wiki/Sound_exposure_level), [Decidecade](https://en.wikipedia.org/wiki/Decidecade), and [Octave band](https://en.wikipedia.org/wiki/Octave_band). *(Note: Standalone English Wikipedia entries for `Source_level`, `Sonar_equation`, and `Directivity_index` do not currently exist—see `BUGS.md`.)*
+- *Sonar Equations and Array Directivity:* [Underwater acoustics](https://en.wikipedia.org/wiki/Underwater_acoustics), [Sonar](https://en.wikipedia.org/wiki/Sonar), [Target strength](https://en.wikipedia.org/wiki/Target_strength), [Directivity](https://en.wikipedia.org/wiki/Directivity), [Array gain](https://en.wikipedia.org/wiki/Array_gain), [Beamforming](https://en.wikipedia.org/wiki/Beamforming), and [Window function](https://en.wikipedia.org/wiki/Window_function).
+
+**Verified Video Resources**
+
+- [Physics of Underwater Sound](https://www.youtube.com/watch?v=DW5EDSZ3xz0) — *OceanTrackingNetwork* (2020). Invited workshop lecture by Prof. David Barclay (Dalhousie University) explaining underwater sound propagation, decibel budgets, sonar detection range, and modeling uncertainty (*Fundamental Physical Constants* and *Sonar Equation Cheat Sheet*).
+- [Underwater Acoustics](https://www.youtube.com/watch?v=FYk1tbTKkVI) — *The Institute of Marine Engineering, Science and Technology (IMarEST)* (2019). Technical seminar by Graham Smith (QinetiQ / former Royal Navy METOC) covering sound-speed structure, decibel transmission loss, ambient noise, and reverberation (*Sonar Equations and Worked Numerical Checklist*).
+- [Undergrad Antennas Course - Lecture 20 - Directivity of the Array Factor](https://www.youtube.com/watch?v=aE9vx-UbJGE) — *Puyan Mojabi* (2022). University of Manitoba lecture deriving broadside ($2L/\lambda$) and endfire ($4L/\lambda$) array directivity factors, directivity index, and half-power beamwidth formulas (*Canonical Array Geometry and Directivity Index*).
