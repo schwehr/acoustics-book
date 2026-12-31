@@ -38,6 +38,12 @@ book:
       chapters:
         - chapters/14-marine-bioacoustics-and-biological-systems.qmd
         - chapters/15-anthropogenic-noise-impacts-and-mitigation.qmd
+    - part: "Part VI: Quiet Platforms, Standards, Open Software, and History"
+      chapters:
+        - chapters/16-sonar-platform-design-ships-and-auvs.qmd
+        - chapters/17-ship-noise-standards-measurement-and-quieting.qmd
+        - chapters/18-open-source-software-data-formats-and-kaggle-ml.qmd
+        - chapters/19-key-people-companies-institutions-and-chronology.qmd
     - references.qmd
 
 bibliography: references.bib

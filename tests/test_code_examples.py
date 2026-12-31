@@ -744,3 +744,102 @@ def test_ch15_auditory_weighting_and_sel(tmp_path: Path) -> None:
     out_png = tmp_path / "fig15.png"
     ch15.generate_figure(out_png)
     assert out_png.exists() and out_png.stat().st_size > 20000
+
+
+def test_ch16_platform_self_noise_and_window(tmp_path: Path) -> None:
+    import numpy as np
+    import pytest
+
+    sys.path.insert(0, str(ROOT / "code"))
+    import ch16_platform_self_noise_and_window as ch16  # noqa: E402
+
+    # Half-wavelength exact transparency & impedance-match invariance
+    for name, mat in ch16.WINDOW_MATERIALS.items():
+        f_hw = ch16.half_wave_frequency_hz(mat["thickness_m"], mat["c_p"])
+        tl_hw = ch16.acoustic_window_transmission_loss_db(
+            f_hw, mat["thickness_m"], mat["rho"], mat["c_p"]
+        )
+        assert float(np.asarray(tl_hw).item()) == pytest.approx(0.0, abs=1e-9), name
+
+    tl_match = ch16.acoustic_window_transmission_loss_db(
+        np.array([1e3, 12e3, 100e3]), 0.01, ch16.RHO_WATER, ch16.C_WATER
+    )
+    assert np.allclose(tl_match, 0.0, atol=1e-12)
+    tl1 = ch16.acoustic_window_transmission_loss_db(12e3, 0.004, 4430.0, 6100.0, two_way=False)
+    tl2 = ch16.acoustic_window_transmission_loss_db(12e3, 0.004, 4430.0, 6100.0, two_way=True)
+    assert tl2 == pytest.approx(2.0 * tl1, rel=1e-12)
+
+    # Platform self-noise physical ordering at 1 kHz
+    f1k = np.array([1000.0])
+    s_c12 = float(ch16.platform_self_noise_psd_db(f1k, speed_kt=12.0, platform_type="conventional_rv")[0])
+    s_c6 = float(ch16.platform_self_noise_psd_db(f1k, speed_kt=6.0, platform_type="conventional_rv")[0])
+    s_q11 = float(ch16.platform_self_noise_psd_db(f1k, speed_kt=11.0, platform_type="ices209_rv")[0])
+    s_g = float(ch16.platform_self_noise_psd_db(f1k, speed_kt=0.6, platform_type="glider")[0])
+    assert s_c12 > s_c6 > s_q11 > s_g
+
+    # Bubble sweepdown attenuation monotonicity
+    assert ch16.bubble_layer_attenuation_db_per_m(38e3, 0.0, 5.0) == pytest.approx(0.0)
+    a1 = ch16.bubble_layer_attenuation_db_per_m(38e3, 1e-6, 5.0)
+    a2 = ch16.bubble_layer_attenuation_db_per_m(38e3, 1e-5, 5.0)
+    a3 = ch16.bubble_layer_attenuation_db_per_m(38e3, 1e-4, 5.0)
+    assert 0.0 < a1 < a2 < a3
+    assert 2.0 * 0.2 * a3 > 20.0
+
+    out_png = tmp_path / "fig16.png"
+    res = ch16.generate_figure(out_png)
+    assert out_png.exists() and out_png.stat().st_size > 20000
+    assert res["grp_half_wave_khz"] == pytest.approx(90.0, abs=0.5)
+    assert res["steel_half_wave_khz"] == pytest.approx(295.0, abs=1.0)
+
+
+def test_ch17_ship_noise_standards_and_quieting(tmp_path: Path) -> None:
+    import pytest
+
+    sys.path.insert(0, str(ROOT / "code"))
+    import ch17_ship_noise_standards_and_quieting as ch17  # noqa: E402
+
+    assert ch17.ices_209_1hz(1000.0) == pytest.approx(130.02, abs=0.05)
+    assert ch17.ices_209_1hz(10000.0) == pytest.approx(108.0, abs=0.05)
+    assert abs(ch17.ices_209_third_octave(1000.0) - ch17.dnv_silent_limit(1000.0, "R")) < 0.1
+    assert (
+        ch17.dnv_silent_limit(100.0, "R")
+        < ch17.dnv_silent_limit(100.0, "F_light")
+        < ch17.dnv_silent_limit(100.0, "E_quiet")
+        < ch17.dnv_silent_limit(100.0, "E_transit")
+    )
+    assert ch17.iso17208_2_correction_db(10000.0, 6.0) == pytest.approx(-3.0103, abs=0.01)
+    assert ch17.iso17208_2_correction_db(10.0, 6.0) > 10.0
+    d_sel = ch17.transit_sel_delta_db(11.0, 15.0, exponent=5.0)
+    d_sl = ch17.ross_speed_scaling_db(11.0, 15.0, exponent=5.0)
+    assert d_sel < -5.0 and d_sel > d_sl
+    assert ch17.cavitation_number(141546.0, 1900.0, 1025.0, 35.38) == pytest.approx(0.218, abs=0.005)
+
+    out_png = tmp_path / "fig17.png"
+    ch17.generate_figure(out_png)
+    assert out_png.exists() and out_png.stat().st_size > 50000
+
+
+def test_ch18_data_formats_and_ml_pipeline(tmp_path: Path) -> None:
+    import numpy as np
+
+    sys.path.insert(0, str(ROOT / "code"))
+    import ch18_data_formats_and_ml_pipeline as ch18  # noqa: E402
+
+    res = ch18.run_benchmark(seed=18042)
+    assert res["roc_leaky"][2] > res["roc_grp_raw"][2] + 0.05
+    assert res["roc_grp_phys"][2] > res["roc_grp_raw"][2] + 0.04
+    assert res["pr_grp_phys"][2] > res["pr_grp_raw"][2] + 0.15
+    assert res["brier_grp_phys"] < res["brier_grp_raw"]
+    assert 0.0 <= res["ece_grp_phys"] <= 0.15
+    assert int(res["cm_grp_phys"].sum()) == res["n_test_grp"] == 480
+
+    # Bayes prevalence scaling check
+    y_true = np.array([1, 1, 0, 0, 1, 0, 0, 0])
+    scores = np.array([0.9, 0.7, 0.8, 0.3, 0.6, 0.2, 0.1, 0.4])
+    _, _, ap_high = ch18.compute_pr_curve(y_true, scores, target_prevalence=0.50)
+    _, _, ap_low = ch18.compute_pr_curve(y_true, scores, target_prevalence=0.05)
+    assert ap_low < ap_high
+
+    out_png = tmp_path / "fig18.png"
+    ch18.generate_figure(out_png)
+    assert out_png.exists() and out_png.stat().st_size > 50000
